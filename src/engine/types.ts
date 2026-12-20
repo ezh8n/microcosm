@@ -13,7 +13,7 @@ export interface Plan {
   route: number[]
 }
 export interface Point { x: number; y: number }
-export interface Options { information: boolean; aid: boolean; legacy: boolean }
+export interface Options { information: boolean; aid: boolean; legacy: boolean; generations: boolean }
 export type SocialKind = 'share' | 'aid' | 'repay' | 'refuse' | 'compete' | 'meet' | 'discover' | 'verify'
 export interface Memory extends Point {
   event: number
@@ -68,7 +68,33 @@ export interface SocialState {
     repaid: number; refused: number; contested: number; met: number
   }
 }
+export const TICKS_PER_YEAR = TICKS_PER_DAY * DAYS_PER_SEASON * 4
+export const MAX_ACTIVE = 1000
+export const MAX_RESIDENTS = 10000
+export type LifeKind = 'arrival' | 'partner' | 'birth' | 'child' | 'care' | 'learn' | 'adult' | 'loss' | 'death' | 'home'
+export interface LifeEntry extends Point {
+  tick: number
+  event: number | null
+  kind: LifeKind
+  actors: number[]
+  text: string
+  cause: string
+}
+export interface Life {
+  generation: number
+  parents: [] | [number, number]
+  children: number[]
+  partner: number | null
+  pairedAt: number | null
+  born: number | null
+  died: number | null
+  cause: 'thirst' | 'hunger' | 'age' | 'unknown' | null
+  lifespan: number
+  care: number
+  records: LifeEntry[]
+}
 export interface Resident extends Point {
+  life: Life
   id: number
   name: string
   age: number
@@ -89,7 +115,7 @@ export interface House extends Point { id: number; owner: number | null }
 export interface WorldEvent extends Point {
   id: number
   tick: number
-  kind: 'start' | 'build' | 'death' | 'gather' | 'season' | 'weather' | 'other' | SocialKind
+  kind: 'start' | 'build' | 'death' | 'gather' | 'season' | 'weather' | 'other' | SocialKind | 'partner' | 'birth' | 'adult' | 'care' | 'learn'
   actors: number[]
   text: string
   cause: string
@@ -98,7 +124,8 @@ export interface WorldEvent extends Point {
   resource?: Item
 }
 export interface World {
-  version: 2
+  version: 3
+  founders: number
   social: SocialState
   seed: string
   tick: number

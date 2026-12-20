@@ -1,4 +1,4 @@
-import { Resource, DAYS_PER_SEASON, SIZE, Terrain, TICKS_PER_DAY,
+import { Resource, TICKS_PER_YEAR, DAYS_PER_SEASON, SIZE, Terrain, TICKS_PER_DAY,
   type House, type Item, type Resident, type World } from './types.ts'
 import { CAPACITY, ITEMS, ITEM_LABELS, RESOURCE_MAX, BEDS, tile } from './rules.ts'
 import { decide, buildable } from './decide.ts'
@@ -6,6 +6,8 @@ import { environmentalDraw, random } from './random.ts'
 import { createLog } from './history.ts'
 import { compete, observe, socialStep } from './social.ts'
 import { indexFor, type SpatialIndex } from './spatial.ts'
+import { birthday, endLife, familyStep, record, teach, tend } from './life.ts'
+import { probes } from './probes.ts'
 
 const dayOf = (tick: number) => Math.floor((tick + 32) / TICKS_PER_DAY)
 const season = (tick: number) => Math.floor(dayOf(tick) / DAYS_PER_SEASON) % 4
@@ -18,7 +20,7 @@ function midnight(w: World) {
   const current = season(w.tick), day = dayOf(w.tick)
   const centre = { x: SIZE / 2, y: SIZE / 2 }
   if (day % (DAYS_PER_SEASON * 4) === 0) {
-    for (const p of w.residents) if (p.health > 0) p.age++
+    for (const p of w.residents) if (p.health > 0 && p.life.born===null) birthday(w,p)
   }
   const old = w.weather, sky = environment(w,-1)
   w.weather = sky < .55 ? '맑음' : sky < .8 ? '흐림' : current === 3 ? '눈' : '비'
@@ -36,11 +38,13 @@ function midnight(w: World) {
 function regrow(w: World) {
   const wet = w.weather === '비' || w.weather === '눈'
   const growth = [.3, .27, .38, .1][season(w.tick)] + (wet ? .08 : 0)
+  const probe = probes.get(w)
   let remaining = 0
   for (const i of w.depleted) {
     const kind = w.resource[i]
     const delta = kind === Resource.Water ? (wet ? 6 : 3) : Number(environment(w,i) < (kind === Resource.Food ? growth : .06))
-    const restored = Math.min(delta, RESOURCE_MAX[kind] - w.amount[i])
+    const extra = kind === Resource.Water ? probe?.doubleWater : kind === Resource.Food && probe?.doubleFood
+    const restored = Math.min(extra ? 2*delta : delta, RESOURCE_MAX[kind] - w.amount[i])
     w.amount[i] += restored
     w.totals.regrown[ITEMS[kind - 1]] += restored
     if (w.amount[i] < RESOURCE_MAX[kind]) w.depleted[remaining++] = i
@@ -54,18 +58,23 @@ function cancelPlan(p: Resident, index: SpatialIndex) {
 }
 
 function survive(w: World, p: Resident, index: SpatialIndex) {
+  const generations = w.social.options.generations
+  if (generations && p.life.born!==null && (w.tick-p.life.born)%TICKS_PER_YEAR===0) birthday(w,p)
+  const old = generations && p.age>=p.life.lifespan
+  const factor = !generations ? 1 : p.age<2 ? .4 : p.age<12 ? .72 : p.age>=65 ? 1.08 : 1
   const resting = p.action === 'rest'
-  p.hunger = Math.min(100, p.hunger + (resting ? .55 : .85) + (w.temperature < 5 && !p.home ? .2 : 0))
-  p.thirst = Math.min(100, p.thirst + (resting ? .72 : 1.06) + (w.temperature >= 27 ? .2 : 0))
+  p.hunger = Math.min(100, p.hunger + factor * (resting ? .55 : .85) + (w.temperature < 5 && !p.home ? .2 : 0))
+  p.thirst = Math.min(100, p.thirst + factor * (resting ? .72 : 1.06) + (w.temperature >= 27 ? .2 : 0))
   p.fatigue = Math.min(100, Math.max(0, p.fatigue + (resting ? -6 : .86)))
   if (p.hunger >= 100 || p.thirst >= 100) {
     p.health = Math.max(0, p.health - (p.thirst >= 100 ? 1.6 : 1))
   } else if (p.hunger < 65 && p.thirst < 65) {
     p.health = Math.min(100, p.health + (resting ? .45 : .08))
   }
+  if (old) p.health=0
   if (p.health > 0) return true
   p.action = 'dead'
-  p.reason = p.thirst >= 100 ? '물을 구하지 못해 탈수로 숨졌습니다.' : '먹을 것을 구하지 못해 굶주림으로 숨졌습니다.'
+  p.reason = old ? '노쇠로 삶을 마쳤습니다.' : p.thirst >= 100 ? '물을 구하지 못해 탈수로 숨졌습니다.' : '먹을 것을 구하지 못해 굶주림으로 숨졌습니다.'
   cancelPlan(p, index)
   index.remove(p)
   if (p.home) {
@@ -73,7 +82,8 @@ function survive(w: World, p: Resident, index: SpatialIndex) {
     const home = w.houses[p.home - 1]
     if (home.owner === p.id) home.owner = null
   }
-  createLog(w, 'death', p, [p.id], p.name + '의 삶이 끝났습니다.', p.reason, '섬의 주민이 한 명 줄었습니다.')
+  const event=createLog(w, 'death', p, [p.id], p.name + '의 삶이 끝났습니다.', p.reason, '섬의 주민이 한 명 줄었습니다.')
+  endLife(w,p,event,old ? 'age' : p.thirst>=100 ? 'thirst':'hunger')
   return false
 }
 
@@ -96,6 +106,7 @@ function gather(w: World, p: Resident) {
     return
   }
   if (kind !== Resource.Stone && w.amount[i] === RESOURCE_MAX[kind]) w.depleted.push(i)
+  probes.get(w)?.onGather?.(p,i,count)
   w.amount[i] -= count
   p.inventory[item] += count
   p.action = 'gather'
@@ -104,6 +115,7 @@ function gather(w: World, p: Resident) {
     p.spring = i
     p.mind.firstDrinkableTick ??= w.tick
     if (!w.social.options.legacy) observe(w,p,i)
+    if (p.life.children.length) teach(w,p,i)
   }
   // Retain the first harvest of each material per day, not every pick.
   const label = ITEM_LABELS[kind - 1]
@@ -138,8 +150,10 @@ function arrive(w: World, p: Resident, index: SpatialIndex) {
     }
     settle(p, h, index)
     p.reason = '빈자리를 찾아 이곳에 짐을 풀었습니다.'
-    if (h.owner === p.id) createLog(w, 'other', p, [p.id], p.name + '의 첫 보금자리',
-      '강가에서 비어 있는 오두막을 찾았습니다.', '이제 피곤할 때 집에 돌아와 쉴 수 있습니다.')
+    const reason = '강가에서 쉴 자리가 남은 오두막을 찾았습니다.'
+    const event = h.owner === p.id ? createLog(w,'other',p,[p.id],p.name+'의 첫 보금자리',
+      reason,'이제 피곤할 때 집에 돌아와 쉴 수 있습니다.') : null
+    record(w,p,'home',event,[p.id],h.id+'번 오두막에 정착했습니다.',reason)
   }
   if (goal === 'build') {
     if (!buildable(w, target, index.nearby(p))) return
@@ -153,13 +167,31 @@ function arrive(w: World, p: Resident, index: SpatialIndex) {
     settle(p, h, index)
     p.action = 'build'
     p.until += 7
-    createLog(w, 'build', p, [p.id], p.name + '의 새 오두막이 세워졌습니다.', p.reason,
+    const event=createLog(w, 'build', p, [p.id], p.name + '의 새 오두막이 세워졌습니다.', p.reason,
       '목재 4단위와 돌 2단위로 세 명이 쉴 공간을 마련했습니다.')
+    record(w,p,'home',event,[p.id],h.id+'번 오두막을 지었습니다.',p.reason)
   }
 }
 
 function act(w: World, p: Resident, index: SpatialIndex) {
   if (p.action === 'dead' || !survive(w, p, index)) return
+  const carried = p.age<12 && p.life.parents.length && tend(w,p,index)
+  if (p.age<2 && p.life.parents.length) {
+    cancelPlan(p,index)
+    if (p.inventory.water && p.thirst>=50 || p.inventory.food && p.hunger>=52) {
+      const water=p.inventory.water && p.thirst>=50
+      const need=water?'thirst':'hunger', item=water?'water':'food'
+      p.inventory[item]--
+      p[need]-=50
+      w.totals.consumed[item]++
+      p.action=water?'drink':'eat'
+      p.reason=water?'챙겨 준 물을 마십니다.':'가족 곁에서 열매를 먹습니다.'
+    } else {
+      p.action='rest'
+      p.reason=carried ? '아직 어려서 가까운 부모의 품에서 쉽니다.' : '아직 어려서 가까운 이웃의 도움을 기다립니다.'
+    }
+    return
+  }
   if (w.tick < p.until) return
   if (p.plan?.goal === 'gather' && !w.amount[p.plan.target]) {
     compete(w,p,p.plan.target,index)
@@ -207,5 +239,6 @@ export function step(w: World, ticks = 1): void {
       act(w, w.residents[(w.tick + j) % w.residents.length], index)
     }
     if (!w.social.options.legacy) socialStep(w,index)
+    if (w.social.options.generations) familyStep(w,index)
   }
 }

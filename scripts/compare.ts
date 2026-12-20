@@ -44,16 +44,16 @@ export function compare(seed: string, population = 1000, ticks = YEAR) {
   let initial: World | undefined
   const climate: string[] = []
   const snapshots = new Set([1, 2, 7, 15, 30, 60])
-  function trial(settings: Omit<Options, 'legacy'>) {
+  function trial(settings: Pick<Options, 'information' | 'aid'>) {
     const checkpoints: Record<number, number> = {}
-    const result = run(seed, population, ticks, settings, (world, alive) => {
+    const result = run(seed, population, ticks, { ...settings, generations: false }, (world, alive) => {
       if (world.tick === 0) {
         const copy = structuredClone(world)
         const { information, aid, legacy } = copy.social.options
         if (legacy || information !== settings.information || aid !== settings.aid) {
           throw Error(seed + ' · 실험 조건 적용 실패')
         }
-        copy.social.options = { ...arms.none, legacy: false }
+        copy.social.options = { ...arms.none, legacy: false, generations: false }
         initial ??= copy
         if (!isDeepStrictEqual(copy, initial)) throw Error(seed + ' · 초기 조건 불일치')
       }

@@ -1,6 +1,7 @@
 import { Resource, SIZE, Terrain, type Resident, type World } from './types.ts'
 import { RESOURCE_MAX, distance, emptyStock, point, tile } from './rules.ts'
 import { random, seedOf } from './random.ts'
+import { founderLife } from './life.ts'
 import { createLog } from './history.ts'
 import { createMind, createSocial } from './mind.ts'
 import type { Options } from './types.ts'
@@ -102,14 +103,14 @@ function spawn(w: World, count: number) {
     const inventory = emptyStock()
     inventory.food = Math.floor(random(w) * 3)
     inventory.water = Math.floor(random(w) * 3)
-    const p: Resident = {
+    const p: Omit<Resident, 'life'> = {
       ...pos, id: i + 1, name: names[i % names.length] + (i < names.length ? '' : Math.floor(i / names.length) + 1),
       age: 16 + Math.floor(random(w) * 40), health: 100,
       hunger: Math.floor(random(w) * 56), thirst: Math.floor(random(w) * 58), fatigue: Math.floor(random(w) * 55),
       inventory, action: 'explore', reason: '주변에 먹을거리와 쉴 곳이 있는지 살펴봅니다.',
       home: null, until: 0, spring: null, plan: null, mind: createMind(w.seed, i+1),
     }
-    w.residents.push(p)
+    w.residents.push({...p,life:founderLife(w.seed,p)})
   }
 }
 
@@ -118,7 +119,7 @@ export function createWorld(seed: string, population = 30, options: Partial<Opti
     throw new RangeError('초기 주민 수는 1~1000명이어야 합니다.')
   }
   const w: World = {
-    seed, tick: 0, version: 2, rng: seedOf(seed), social: createSocial(seed,options),
+    seed, tick: 0, version: 3, founders: population, rng: seedOf(seed), social: createSocial(seed,options),
     terrain: new Uint8Array(SIZE ** 2), resource: new Uint8Array(SIZE ** 2), amount: new Uint8Array(SIZE ** 2),
     residents: [], houses: [], depleted: [], events: [], weather: '맑음', temperature: 17,
     totals: { gathered: emptyStock(), regrown: emptyStock(), consumed: emptyStock(), steps: 0 },

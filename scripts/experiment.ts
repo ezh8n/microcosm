@@ -3,7 +3,7 @@ import { createWorld, step } from '../src/engine/index.ts'
 import { CAPACITY, ITEMS, RESOURCE_MAX, emptyStock } from '../src/engine/rules.ts'
 import { SpatialIndex } from '../src/engine/spatial.ts'
 import {
-  DAYS_PER_SEASON, Resource, SIZE, TICKS_PER_DAY, type Options, type Stock, type World,
+  DAYS_PER_SEASON, MAX_ACTIVE, MAX_RESIDENTS, Resource, SIZE, TICKS_PER_DAY, type Options, type Stock, type World,
 } from '../src/engine/types.ts'
 
 export const YEAR = TICKS_PER_DAY * DAYS_PER_SEASON * 4
@@ -27,6 +27,7 @@ export function options(args: string[]) {
       ticks: { type: 'string' },
       json: { type: 'boolean' },
       legacy: { type: 'boolean' },
+      m2: { type: 'boolean' },
     },
   })
   if (values.years !== undefined && values.ticks !== undefined) {
@@ -37,7 +38,7 @@ export function options(args: string[]) {
   const population = positive(values.population)
   if (population > 1000) throw Error('주민 수 범위는 1~1000명입니다.')
   const ticks = positive(values.ticks ?? positive(values.years ?? 10) * YEAR)
-  return { seeds, population, ticks, json: values.json, legacy: !!values.legacy }
+  return { seeds, population, ticks, json: values.json, legacy: !!values.legacy, m2: !!values.m2 }
 }
 
 // Inspect the physical stocks independently of the counters maintained by the engine.
@@ -118,6 +119,7 @@ export function run(seed: string, population: number, ticks: number,
   const atStart = new SpatialIndex(world)
   const sawWater = world.residents.filter(r => atStart.nearest(world, r, Resource.Water) >= 0)
   let last = initial
+  let peakAlive = population
   let peakInventory = initial.richest
   let firstLossSample: number | null = null
   let extinctionSample: number | null = null
@@ -131,11 +133,19 @@ export function run(seed: string, population: number, ticks: number,
     elapsed += performance.now() - before
     if (world.tick !== t + delta) throw Error(`${seed} / ${t}틱 · 시계 오류`)
     const current = sample(world, initial)
-    if (world.residents.length !== population || current.alive > last.alive) {
+    if (!world.social.options.generations && (world.residents.length !== population || current.alive > last.alive)) {
       throw Error(`${seed} / ${world.tick}틱 · 출산이 없는 세계에서 예상하지 않은 인구 변화`)
     }
+    const deaths = world.residents.filter(r=>r.life.died!==null).length
+    const births = world.residents.length - world.founders
+    if (population+births-deaths!==current.alive || current.alive>MAX_ACTIVE || world.residents.length>MAX_RESIDENTS) {
+      throw Error(`${seed} / ${world.tick}틱 · 인구 수지 불일치`)
+    }
+    if (world.residents.length===MAX_RESIDENTS || current.alive===MAX_ACTIVE && world.tick>YEAR) warnings.add('인구 제한 도달')
+    if (current.alive>population*5) warnings.add('초기 인구의 5배 초과')
+    peakAlive = Math.max(peakAlive,current.alive)
     observe?.(world, current.alive)
-    if (current.alive < population) firstLossSample ??= world.tick
+    if (deaths) firstLossSample ??= world.tick
     if (current.alive === 0) {
       extinctionSample ??= world.tick
       warnings.add('멸종')
@@ -149,6 +159,15 @@ export function run(seed: string, population: number, ticks: number,
     seed, population, ticks, initial, last, peakInventory, houses: world.houses.length,
     waterInSightAtStart: { count: sawWater.length, survived: sawWater.filter(r => r.health > 0).length },
     social: world.social.options.legacy ? null : socialMeasures(world),
+    populationHistory: {
+      births: world.residents.length - population, deaths: world.residents.length - last.alive,
+      foundersAlive: world.residents.slice(0,population).filter(r=>r.health).length,
+      descendantsAlive: world.residents.slice(population).filter(r=>r.health).length,
+      peakAlive, generation: Math.max(...world.residents.map(r=>r.life.generation)),
+      aged: world.residents.filter(r=>r.life.cause==='age').length,
+      thirst: world.residents.filter(r=>r.life.cause==='thirst').length,
+      hunger: world.residents.filter(r=>r.life.cause==='hunger').length,
+    },
     totals: world.totals, firstLossSample, extinctionSample, warnings: [...warnings],
     timing: {
       setupMs: +setupMs.toFixed(2), stepMs: +elapsed.toFixed(2),
@@ -159,10 +178,10 @@ export function run(seed: string, population: number, ticks: number,
 
 if (import.meta.filename === process.argv[1]) {
   const config = options(process.argv.slice(2))
-  const results = config.seeds.map(seed => run(seed, config.population, config.ticks, { legacy: config.legacy }))
+  const results = config.seeds.map(seed => run(seed, config.population, config.ticks, { legacy: config.legacy, generations: !config.m2 }))
   if (config.json) console.log(JSON.stringify(results, null, 2))
   else console.table(results.map(r => ({
-    시드: r.seed, 틱: r.ticks, 시작: r.population, 생존: r.last.alive, 주택: r.houses,
+    시드: r.seed, 틱: r.ticks, 시작: r.population, 생존: r.last.alive, 출생:r.populationHistory.births, 사망:r.populationHistory.deaths, 세대:r.populationHistory.generation, 주택: r.houses,
     이동: r.totals.steps, '식량 채집': r.totals.gathered.food, '식량 소비': r.totals.consumed.food,
     '수원 정보': r.social?.shared, '물 지원': r.social?.water, '식량 지원': r.social?.food,
     '최대 소지량': r.peakInventory, '틱/초': r.timing.ticksPerSecond, 경고: r.warnings.join(', ') || '없음',

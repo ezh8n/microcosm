@@ -163,12 +163,12 @@ describe('independent survival and settlement', () => {
     for (let season=1; season<=4; season++) {
       const boundary = season*span - 32
       step(w,boundary - 1 - w.tick)
-      expect(w.residents.map(p => p.age)).toEqual(ages)
+      expect(w.residents.slice(0,w.founders).map(p => p.age)).toEqual(ages)
       step(w)
       expect(w.events.some(e => e.kind === 'season' && e.tick === boundary)).toBe(true)
       weather ||= w.events.some(e => e.kind === 'weather')
     }
-    expect(w.residents.every((p, i) => p.age === ages[i] + Number(p.health > 0))).toBe(true)
+    expect(w.residents.slice(0,w.founders).every((p, i) => p.age === ages[i] + Number(p.health > 0))).toBe(true)
     if (legacy) expect(w.events.filter(e => e.kind === 'season')).toHaveLength(4)
     expect(weather).toBe(true)
     step(w, 60 * TICKS_PER_DAY)

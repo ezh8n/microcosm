@@ -3,6 +3,7 @@ import { createLog } from './history.ts'
 import { distance, point, tile, VISION } from './rules.ts'
 import { Resource, TICKS_PER_DAY, type Bond, type Exchange, type Resident, type SocialKind, type World } from './types.ts'
 import type { SpatialIndex } from './spatial.ts'
+import { probes } from './probes.ts'
 
 const TALK = 4
 const REACH = 2
@@ -92,12 +93,13 @@ export function aidScore(donor: Resident, recipient: Resident, item: 'food' | 'w
 
 function deliverAid(w: World, donor: Resident, r: Resident, item: 'water' | 'food') {
   const need = item === 'water' ? 'thirst' : 'hunger'
-  if (distance(donor,r) > REACH || donor.inventory[item] < 1 || r.inventory[item] || r[need] < 35) return
+  if (donor.age < 12 || distance(donor,r) > REACH || donor.inventory[item] < 1 || r.inventory[item] || r[need] < 35) return
   const label = item === 'water' ? '물' : '열매'
   const object = item === 'water' ? '물을' : '열매를'
   const cause = `${r.name}의 ${item === 'water' ? '갈증' : '허기'} 수치는 ${Math.round(r[need])}입니다. 남은 ${label} 수량이 0이라 도움을 청했습니다.`
   const counters = w.social.counters
-  if (aidScore(donor,r,item) <= 0) {
+  if (aidScore(donor,r,item) <= 0 || (probes.get(w)?.keepLast && donor.inventory[item] === 1) ||
+      probes.get(w)?.refuse?.(donor,r,item)) {
     const id = createLog(w,'refuse',donor,[donor.id,r.id],donor.name+'의 지원 거절',cause,
       '자기 몫을 남기는 편이 낫다고 판단했습니다.')
     experience(w,r,donor,id,'refuse',`${donor.name}에게 ${object} 부탁했지만 거절당했습니다.`,-7,-6)
@@ -108,6 +110,7 @@ function deliverAid(w: World, donor: Resident, r: Resident, item: 'water' | 'foo
   const repay = !!bondTo(donor,r.id)?.debt
   const kind = repay ? 'repay' : 'aid'
   const title = repay ? '보답' : '나눔'
+  probes.get(w)?.onAid?.(donor,r,item)
   donor.inventory[item]--
   r.inventory[item]++
   counters[item]++
@@ -150,7 +153,7 @@ function request(w: World, p: Resident, peers: Resident[], item: 'food' | 'water
   if (p.inventory[item] || p[need] < 35) return false
   let source: Resident | undefined, best = -Infinity
   for (const q of peers) {
-    if (distance(p,q)>REACH || !q.inventory[item]) continue
+    if (q.age<12 || distance(p,q)>REACH || !q.inventory[item]) continue
     const trust = bondTo(p,q.id)?.trust ?? 0
     const score = 12*q.inventory[item] + trust - distance(p,q)*4
     if (score>best && (trust > -20 || p[need] > 85)) {
@@ -217,6 +220,7 @@ export function compete(w: World, p: Resident, target: number, index: SpatialInd
   if (w.social.options.legacy || distance(p,point(target))>TALK) return
   const q = index.neighbors(w,p,TALK).find(q=>tile(q)===target && (house ? q.home : q.action==='gather'))
   if (!q) return
+  probes.get(w)?.onCompete?.(p,target,house)
   const reason = house ? '먼저 입주한 사람들로 집이 찼습니다.' : '다른 주민이 마지막 자원을 먼저 가져갔습니다.'
   const id = createLog(w,'compete',p,[p.id,q.id],p.name+'의 경쟁',reason,'다른 목표를 찾게 됐습니다.')
   experience(w,p,q,id,'compete',q.name+' · '+reason,-9,-8)

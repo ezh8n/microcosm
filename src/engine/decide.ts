@@ -109,7 +109,7 @@ export const decide: Policy = (w, p, index) => {
     add('gather', index.nearest(w, p, Resource.Food), inv.food ? 24 : 42 + p.hunger * 1.25,
       inv.food ? '끼니를 미리 마련하려고 열매를 땁니다.' : '먹을 것이 떨어져 열매를 찾았습니다.')
   }
-  if (p.home === null) {
+  if (p.home === null && p.age>=12) {
     const nearby = index.nearby(p)
     for (const h of nearby) {
       if ((index.occupants.get(h.id) ?? 0) + index.reservations[tile(h)] < BEDS) {
