@@ -112,6 +112,14 @@ function updateControls() {
 }
 
 worker.onmessage = ({ data }: MessageEvent<Snapshot>) => {
+  try {
+    receive(data)
+  } finally {
+    command({type:'received'})
+  }
+}
+
+function receive(data: Snapshot) {
   const changed = speed !== data.speed
   world = data.world
   speed = data.speed

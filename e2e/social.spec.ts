@@ -11,8 +11,7 @@ test.beforeEach(async ({page}) => {
 
 test('성격, 기분, 방향별 신뢰와 개인 기억은 같은 시드의 엔진 결과와 일치한다', async ({page}) => {
   await page.locator('[data-speed="50"]').click()
-  // Social state is compared at the same simulated tick, independent of host speed.
-  await expect.poll(()=>tick(page),{timeout:30_000}).toBeGreaterThan(200)
+  await expect.poll(()=>tick(page)).toBeGreaterThan(200)
   await page.locator('#pause').click()
   await expect(page.locator('#app')).toHaveClass(/paused/)
   const w = createWorld('해솔섬')

@@ -8,8 +8,10 @@ let speed: Speed | 0 = 0
 let last = 0
 let remainder = 0
 let timer: ReturnType<typeof setInterval> | undefined
+let outstanding = 0
 
 function send(reset = false,advanced?:Snapshot['advanced']) {
+  outstanding++
   self.postMessage({ world, speed, reset, advanced } satisfies Snapshot)
 }
 
@@ -23,10 +25,17 @@ function advance() {
   const n = Math.floor(remainder / dt)
   remainder -= n * dt
   step(world, n)
-  send()
+  // At 50× we simulate 200 ticks/s. Never queue the next periodic world
+  // copy while the observer is still processing a previous one.
+  if (!outstanding) send()
 }
 
 self.onmessage = ({ data }: MessageEvent<Command>) => {
+  if (data.type === 'received') {
+    outstanding = Math.max(0, outstanding - 1)
+    return
+  }
+  // Control commands always reply, even with an unacknowledged snapshot.
   clearInterval(timer)
   remainder = 0
   switch (data.type) {
@@ -52,5 +61,5 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
   }
   send(data.type === 'create' || data.type === 'restore')
   last = performance.now()
-  if (speed) timer = setInterval(advance, Math.min(50, tickDuration(speed)))
+  if (speed) timer = setInterval(advance, speed === 10 ? 25 : 50)
 }
