@@ -50,5 +50,22 @@ describe('저장 형식 v1', () => {
   it('선택한 주민이 없거나 즐겨찾기 목록이 손상되면 거부한다', () => {
     expect(() => decode({ ...save, selected: 999 })).toThrow()
     expect(() => decode({ ...save, favorites: null })).toThrow()
+    expect(() => decode({ ...save, favorites: [999] })).toThrow()
+  })
+
+  it('잘못된 재고, 주민 상태, 위치와 사건 데이터는 실행 전에 거부한다', () => {
+    const changes = [
+      (s: Save) => { s.world.amount[0] = 255 },
+      (s: Save) => { s.world.totals.consumed.stone = -1 },
+      (s: Save) => { s.world.residents[0].inventory.food = 100 },
+      (s: Save) => { s.world.residents[0].thirst = NaN },
+      (s: Save) => { s.world.residents[1].x = SIZE },
+      (s: Save) => { s.world.events[0].actors.push(999) },
+    ]
+    for (const change of changes) {
+      const copy = structuredClone(save)
+      change(copy)
+      expect(() => decode(copy)).toThrow()
+    }
   })
 })

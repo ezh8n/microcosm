@@ -82,22 +82,30 @@ export function showWorld(w: World) {
   const settled = alive.filter(p => p.home)
   const stock = w.totals
   const box = byId('body')
-  const scroll = box.scrollTop
-  box.innerHTML = `<section class="stats">
+  if (!byId('ticks')) box.innerHTML = `<section class="stats">
     <h2>${sprite('island',34)}${safe(w.seed)}</h2>
-    <div class="stat"><span>생존 주민</span><b>${alive.length} / ${w.residents.length}명</b></div>
-    <div class="stat"><span>정착한 주민</span><b>${settled.length}명</b></div>
-    <div class="stat"><span>오두막</span><b>${w.houses.length}채</b></div>
-    <div class="stat"><span>날씨</span><b>${w.weather} · ${w.temperature}°C</b></div>
+    <div class="stat"><span>생존 주민</span><b id="alive"></b></div>
+    <div class="stat"><span>정착한 주민</span><b id="settled"></b></div>
+    <div class="stat"><span>오두막</span><b id="cottages"></b></div>
+    <div class="stat"><span>날씨</span><b id="weather"></b></div>
     <h3>${icon('Sprout')}자원 변화</h3>
     <table><thead><tr><th>자원</th><th>채집</th><th>소비</th><th>재생</th></tr></thead>
     <tbody>${items.map(key=>`<tr><td>${sprite(key,16)}${labels[key]}</td>
-      <td>${stock.gathered[key]}</td><td>${stock.consumed[key]}</td><td>${stock.regrown[key]}</td></tr>`).join('')}</tbody></table>
+      <td id="g-${key}"></td><td id="c-${key}"></td><td id="r-${key}"></td></tr>`).join('')}</tbody></table>
     <small>섬이 만들어진 이후 누적 수량</small>
-    <div class="stat"><span>경과 틱</span><b id="ticks">${w.tick.toLocaleString('ko-KR')}</b></div>
+    <div class="stat"><span>경과 틱</span><b id="ticks"></b></div>
     <button id="new" class="primary">${icon('Plus')}새 세계 만들기</button>
   </section>`
-  box.scrollTop = scroll
+  byId('alive').textContent = alive.length+' / '+w.residents.length+'명'
+  byId('settled').textContent = settled.length+'명'
+  byId('cottages').textContent = w.houses.length+'채'
+  byId('weather').textContent = w.weather+' · '+w.temperature+'°C'
+  byId('ticks').textContent = w.tick.toLocaleString('ko-KR')
+  for (const key of items) {
+    byId('g-'+key).textContent = String(stock.gathered[key])
+    byId('c-'+key).textContent = String(stock.consumed[key])
+    byId('r-'+key).textContent = String(stock.regrown[key])
+  }
 }
 
 export function showHistory(w: World) {

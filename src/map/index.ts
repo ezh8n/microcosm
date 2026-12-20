@@ -1,7 +1,7 @@
 import { Brush, cottage, hash } from './art.ts'
 import { Landscape, TILE, decor } from './land.ts'
 import { drawCursor, drawRest, person } from './people.ts'
-import { SIZE, type Point, type Resident, type World } from '../engine/types.ts'
+import { SIZE, TICKS_PER_DAY, type Point, type Resident, type World } from '../engine/types.ts'
 
 interface Motion extends Point { targetX:number;targetY:number;start:number;duration:number;left:boolean }
 interface Marker extends Point { id:number }
@@ -243,6 +243,27 @@ export class WorldMap {
       const x=px(house.x), y=px(house.y)
       g.drawImage(cottage(house.id%4),x-32,y-48)
       if(detail) this.smoke(x+12,y-49,house.id)
+    }
+    // Keep the map legible and avoid rapid light pulses at very high speeds.
+    if (detail && (!this.tickMs || this.tickMs >= 25)) {
+      const hour = (world.tick / TICKS_PER_DAY * 24 + 8) % 24
+      const night = limit((Math.abs(hour-12)-5)/3,0,1)
+      if (night>0) {
+        g.fillStyle = 'rgba(35,41,109,' + (.35*night) + ')'
+        g.fillRect(ox-1,oy-1,width+3,height+3)
+        g.globalAlpha = night
+        for (const h of world.houses) {
+          if(h.x<minX||h.x>maxX||h.y<minY||h.y>maxY) continue
+          for (const dx of [-15,9]) {
+            const x=px(h.x)+dx,y=px(h.y)-16
+            p.box(x-2,y-2,10,11,'#ffb33842')
+            p.box(x,y,6,7,'#ffed82')
+            p.box(x+2,y,1,7,'#b16839')
+            p.box(x,y+3,6,1,'#b16839')
+          }
+        }
+        g.globalAlpha=1
+      }
     }
     this.markers=[]
     const selected=world.residents.find(a=>a.id===this.selected)

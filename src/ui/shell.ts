@@ -46,6 +46,7 @@ export function mount() {
       <i></i><button id="settlement" title="정착 현황" aria-label="정착 현황">${sprite('house',21)}<span id="houses"></span></button>
     </div>
     <button class="panel" id="reopen" aria-label="관찰 패널 열기">${icon('PanelRightOpen')}</button>
+    <button id="follow-label" aria-label="추적하는 주민 보기"></button>
     <aside class="panel" id="inspector" aria-label="관찰 패널">
       <nav id="tabs" aria-label="관찰 대상">
         <button data-tab="person">${icon('Eye',17)}주민</button>

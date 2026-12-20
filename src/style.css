@@ -49,6 +49,8 @@ header .calendar{position:absolute;left:50%;transform:translateX(-50%);padding:0
 .counter i{height:17px}
 .counter button{height:30px}
 #reopen{right:var(--gap);top:calc(var(--gap) + 72px);height:44px;padding:0 12px 2px}
+#follow-label{position:absolute;left:50%;top:calc(50% + 25px);transform:translateX(-50%);padding:5px 10px;background:#38291dda;color:var(--paper);height:30px;font-size:13px}
+#follow-label:empty,#reopen[hidden]+#follow-label{display:none}
 aside{right:var(--gap);top:calc(var(--gap) + 76px);width:306px;display:flex;flex-direction:column;max-height:calc(100% - var(--gap)*2 - 82px);overflow:hidden}
 #tabs{padding:7px 7px 6px;gap:3px;background:#efdfb8;border-bottom:2px solid #cab280;flex-shrink:0}
 #tabs button{font-size:14px;padding:0 9px;flex:1;gap:6px;height:34px}
@@ -196,6 +198,7 @@ input{height:40px;padding:5px 12px;background:#fffdf6;border:2px solid #ad945c;b
   #reopen{top:68px;height:40px}
   aside{top:unset;bottom:85px;width:min(306px,calc(100% - 24px));max-height:calc(100% - 156px);z-index:2}
   .navigation{bottom:86px}
+  aside:not([hidden])+.navigation{visibility:hidden}
   #mini{width:90px;height:90px}
   .zoom button{width:30px;height:29px}
   .controls{padding:5px 6px 7px;height:58px}

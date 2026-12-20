@@ -17,6 +17,7 @@ const dialog = byId<HTMLDialogElement>('dialog')
 const map = new WorldMap(byId('map'), id => select(id, false), stopFollow)
 const mini = new Minimap(map, stopFollow)
 const compact = matchMedia('(max-width: 780px)')
+compact.addEventListener('change', () => showPanel(!compact.matches))
 let world: World
 let selected = 1
 let favorites = new Set<number>()
@@ -47,6 +48,7 @@ function redraw(reset = false) {
   map.update(world, selected, following, tickDuration(speed))
   mini.draw(world, selected, reset)
   const current = world.residents.find(p => p.id === selected)!
+  byId('follow-label').textContent = following ? current.name+' 추적 중' : ''
   if (tab === 'person') showPerson(current, following, favorites.has(selected))
   if (tab === 'world') showWorld(world)
   if (tab === 'events') showHistory(world)
@@ -253,7 +255,11 @@ const controls: Record<string, () => void> = {
   pause:()=>command({type:'play',speed:speed ? 0 : preferred}),
   plus:()=>map.zoom(1.3), minus:()=>map.zoom(1/1.3),
   reset:()=>{ stopFollow(); map.reset() },
-  follow:()=>{ following = !following; redraw() },
+  follow:()=>{
+    following = !following
+    if (compact.matches && following) showPanel(false)
+    redraw()
+  },
   locate:()=>{ const p=world.residents.find(p=>p.id===selected)!; map.center(p.x,p.y) },
   star:()=>{
     if (favorites.has(selected)) favorites.delete(selected)
@@ -263,7 +269,7 @@ const controls: Record<string, () => void> = {
   people:()=>modal('주민 목록', directory(world,favorites)),
   list:()=>controls.people(),
   settlement:()=>switchTab('world'),
-  close:()=>showPanel(false), reopen:()=>showPanel(true),
+  close:()=>showPanel(false), reopen:()=>showPanel(true), 'follow-label':()=>switchTab('person'),
 }
 
 document.addEventListener('click', event => {

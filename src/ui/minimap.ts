@@ -16,10 +16,12 @@ export class Minimap {
       onPan()
       map.center(e.offsetX / this.canvas.clientWidth * SIZE, e.offsetY / this.canvas.clientHeight * SIZE)
     }
+    let previous = ''
     const refresh = () => {
       const {x, y, width, height} = map.view
       const s = this.canvas.clientWidth / SIZE
-      this.box.style.cssText = `width:${width*s}px;height:${height*s}px;left:${(x-width/2)*s+this.canvas.offsetLeft}px;top:${(y-height/2)*s+this.canvas.offsetTop}px`
+      const css = `width:${width*s}px;height:${height*s}px;left:${(x-width/2)*s+this.canvas.offsetLeft}px;top:${(y-height/2)*s+this.canvas.offsetTop}px`
+      if (previous !== css) this.box.style.cssText = previous = css
       requestAnimationFrame(refresh)
     }
     requestAnimationFrame(refresh)
