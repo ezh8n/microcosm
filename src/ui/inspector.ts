@@ -8,7 +8,7 @@ const states = [
   ['health', '체력', 'heart'], ['hunger', '허기', 'food'],
   ['thirst', '갈증', 'water'], ['fatigue', '피로', 'moon'],
 ] as const
-const labels: Record<Item,string> = { food:'열매', water:'물', wood:'목재', stone:'돌' }
+export const labels: Record<Item,string> = { food:'열매', water:'물', wood:'목재', stone:'돌' }
 const items = Object.keys(labels) as Item[]
 const actions: Record<Action,string> = {
   explore:'탐색 중', move:'이동 중', gather:'채집 중', drink:'물 마시는 중', eat:'식사 중',
@@ -19,7 +19,7 @@ export const dateLabel = (tick: number) => {
   return `${year}년 ${season} ${day}일`
 }
 
-export type Tab = 'person' | 'social' | 'family' | 'world' | 'events'
+export type Tab = 'person' | 'social' | 'family' | 'economy' | 'world' | 'events'
 export function setupPerson() {
   byId('body').innerHTML = `<section class="person">
     <div class="profile">
@@ -37,7 +37,7 @@ export function setupPerson() {
     ${states.map(([key,label,glyph])=> `<div class="meter ${key}">${sprite(glyph,19)}
       ${label}<div class="track"><div id="bar-${key}"></div></div><b id="${key}"></b></div>`).join('')}
     </div>
-    <h3>${icon('Backpack',17)}소지품</h3>
+    <h3>${icon('Backpack',17)}소지품<button id="assets-link" data-economy="personal">재산과 비축량 ${icon('ChevronRight',14)}</button></h3>
     <div class="inventory">
     ${items.map(key => `<div title="${labels[key]}" aria-label="${labels[key]}">${sprite(key,22)}<b id="${key}"></b></div>`).join('')}
     </div>
@@ -168,6 +168,7 @@ const filters = {
   aid: { label:'나눔', kinds:['aid','refuse','repay'] },
   compete: { label:'경쟁', kinds:['compete'] },
   family: { label:'가족', kinds:['partner','birth','adult','care','learn','death'] },
+  economy: { label:'경제', kinds:['deposit','withdraw','redistribute','trade','decline','inherit'] },
 }
 export type HistoryFilter = keyof typeof filters
 

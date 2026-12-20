@@ -11,6 +11,8 @@ import { mount, byId, icon, button, safe } from './ui/shell.ts'
 import { dateLabel, detail, directory, showHistory, showPerson, showWorld, type HistoryFilter, type Tab } from './ui/inspector.ts'
 import { bondDetail, memoryDetail, showSocial, type SocialPage } from './ui/social.ts'
 import { showFamily, lifeDetail, lineage, type FamilyPage } from './ui/family.ts'
+import { showEconomy, findFlow, flowDetail, type EconomyPage } from './ui/economy.ts'
+import { openEconomyReport } from './ui/economy-report.ts'
 import { openPressure } from './ui/pressure.ts'
 import { openComparison } from './ui/comparison.ts'
 
@@ -29,6 +31,7 @@ let following = false
 let tab: Tab = 'person'
 let socialPage: SocialPage = 'trust'
 let familyPage: FamilyPage = 'tree'
+let economyPage: EconomyPage = 'island'
 type Advance = Extract<Command,{type:'advance'}>['until']
 let advancing: Advance | undefined
 let historyFilter: HistoryFilter = 'all'
@@ -62,6 +65,7 @@ function redraw(reset = false) {
   if (tab === 'person') showPerson(current, following, favorites.has(selected))
   if (tab === 'social') showSocial(world, current, socialPage)
   if (tab === 'family') showFamily(world, current, familyPage, favorites.has(selected))
+  if (tab === 'economy') showEconomy(world,current,economyPage)
   if (tab === 'world') showWorld(world)
   if (tab === 'events') showHistory(world,historyFilter)
 }
@@ -78,10 +82,11 @@ function switchTab(next: Tab) {
 
 function select(id: number, center: boolean, next:Tab = 'person') {
   if (dialog.open) dialog.close()
-  if (tab===next && (tab==='social'||tab==='family')) byId('body').replaceChildren()
+  if (tab===next && (tab==='social'||tab==='family'||tab==='economy')) byId('body').replaceChildren()
   selected = id
   familyPage = 'tree'
   socialPage = 'trust'
+  economyPage = next==='economy' ? 'personal' : 'island'
   following = false
   const p = world.residents.find(r => r.id === id)!
   if (center) map.center(p.x,p.y)
@@ -115,6 +120,7 @@ worker.onmessage = ({ data }: MessageEvent<Snapshot>) => {
     following = false
     socialPage = 'trust'
     familyPage = 'tree'
+    economyPage = 'island'
     historyFilter = 'all'
     favorites = new Set(pending?.favorites)
     const nearest = world.residents.reduce((best,p) => {
@@ -155,6 +161,25 @@ worker.onmessage = ({ data }: MessageEvent<Snapshot>) => {
     const entry = world.events.find(e=>e.id===event)
     advancing = undefined
     byId('app').inert = false
+    if (target==='winter' || target==='trade') {
+      if (entry) {
+        following = false
+        selected = entry.actors[0]
+        socialPage = 'trust'
+        familyPage = 'tree'
+        map.center(entry.x,entry.y)
+      }
+      economyPage = entry ? 'ledger' : 'island'
+      byId('body').replaceChildren()
+      switchTab('economy')
+      if (entry) {
+        byId<HTMLSelectElement>('flow-kind').value = 'trade'
+        redraw()
+      }
+      const message = target==='winter' ? '겨울이 시작됐습니다.' : entry?.text ?? '1년 동안 성사된 교환이 없습니다.'
+      notify(message+' · 일시정지')
+      return
+    }
     const id = child ?? entry?.actors[0]
     if (id && target !== 'year') select(id,true,'family')
     const none = target === 'birth' ? '1년 동안 출생이 없었습니다.' : '1년 동안 가족 사건이 없었습니다.'
@@ -201,8 +226,13 @@ function newWorld() {
       <label><input type="checkbox" id="share" checked>${sprite('water',17)}수원 위치 공유</label>
       <label><input type="checkbox" id="aid" checked>${sprite('food',17)}물과 식량 나눔</label>
     </fieldset>
+    <fieldset class="social-options">
+      <legend>경제 활동</legend>
+      <label><input type="checkbox" id="stockpile" checked>${sprite('house',17)}집에 열매 비축</label>
+      <label><input type="checkbox" id="barter" checked>${icon('ArrowRightLeft',17)}이웃과 물물교환</label>
+    </fieldset>
     <button type="button" id="example">${sprite('water',16)}수원 공유 관찰용 설정 · 해솔섬 100명</button>
-    <p>시드와 인원을 유지하고 교류 조건만 바꿔 비교할 수 있습니다.</p>
+    <p>시드와 인원은 그대로 두고 조건을 하나씩 바꿔 비교해 보세요.</p>
     <p>현재 세계의 저장하지 않은 진행 상황은 사라집니다.</p>
     <button class="primary">세계 생성</button>
   </form>`)
@@ -212,6 +242,8 @@ function newWorld() {
     byId<HTMLInputElement>('count').value = '100'
     byId<HTMLInputElement>('share').checked = true
     byId<HTMLInputElement>('aid').checked = true
+    byId<HTMLInputElement>('stockpile').checked = true
+    byId<HTMLInputElement>('barter').checked = true
   }
   byId('random').onclick = () => { input.value = '새섬-'+Math.floor(Math.random()*1e6) }
   byId('generate').onsubmit = e => {
@@ -221,7 +253,8 @@ function newWorld() {
     resume = 0
     preferred = 1
     command({type:'create',seed,population:byId<HTMLInputElement>('count').valueAsNumber,
-      options:{information:byId<HTMLInputElement>('share').checked,aid:byId<HTMLInputElement>('aid').checked}})
+      options:{information:byId<HTMLInputElement>('share').checked,aid:byId<HTMLInputElement>('aid').checked,
+        stockpile:byId<HTMLInputElement>('stockpile').checked,barter:byId<HTMLInputElement>('barter').checked}})
     dialog.close()
   }
 }
@@ -268,7 +301,7 @@ async function slots(mode: 'save'|'load') {
 async function store(slot: number) {
   try {
     const tick = world.tick
-    await writeSave(slot, { version:3, world, selected, favorites:[...favorites], savedAt:Date.now() })
+    await writeSave(slot, { version:4, world, selected, favorites:[...favorites], savedAt:Date.now() })
     dialog.close()
     notify(`${slot}번 칸에 저장했습니다 · ${tick}틱`)
   } catch {
@@ -307,12 +340,17 @@ function inspectBond(id:number) {
 }
 
 const controls: Record<string, () => void> = {
+  'economy-report':()=>openEconomyReport(modal,dialog),
   compare:()=>openComparison(modal,dialog),
   pressure:()=>openPressure(modal,dialog),
   create:newWorld, new:newWorld, save:()=>void slots('save'), load:()=>void slots('load'),
   help:()=>modal('관찰 안내',`
     <h3>주민을 따라가 보세요</h3>
     <p>지도에서 주민을 고르면 선택 이유와 소지품을 볼 수 있습니다. 별을 누르면 주민 목록 맨 위에 표시됩니다. 추적 중 지도를 끌면 추적을 멈춥니다.</p>
+    <h3>비축과 물물교환</h3>
+    <p>경제 탭에서 겨울 첫날로 건너뛰면 섬에 남은 열매와 주민 간 재산 격차를 볼 수 있습니다. 다음 교환을 누르면 최대 1년 동안 거래를 기다렸다가 장부를 엽니다.</p>
+    <p>장부에서 거래를 누르면 두 주민이 무엇을 주고받았는지, 왜 거절했는지 알 수 있습니다. 개인 화면에서는 채집 숙련도와 집에 비축한 열매를 확인하세요.</p>
+    <p>지도의 청록색 화살표는 물물교환, 상자는 비축분이 오간 순간을 뜻합니다. 줄무늬 천막은 여러 가구가 거래하는 시장 후보지입니다.</p>
     <h3>가족과 생애</h3>
     <p>가족 탭의 다음 출생을 누르면 섬 전체에서 다음 아이가 태어날 때까지 최대 1년을 진행하고 멈춥니다. 가계도에서 부모나 자녀를 누르면 그 주민의 가계도가 열립니다. 생애에서는 주요 사건과 당시 위치를 볼 수 있습니다.</p>
     <p>별을 누른 주민은 사망 후에도 주민 목록의 즐겨찾기와 후손에서 다시 찾을 수 있습니다.</p>
@@ -358,6 +396,23 @@ document.addEventListener('click', event => {
     command({type:'advance',until:advancing})
   }
   else if (data.kin) select(Number(data.kin),true,'family')
+  else if (data.economy) {
+    economyPage = data.economy as EconomyPage
+    switchTab('economy')
+  }
+  else if (data.assets) select(Number(data.assets),true,'economy')
+  else if (data.flow) {
+    const flow = findFlow(world,world.residents[selected-1],data.flow)
+    if (!flow) return notify('더 이상 장부에 남아 있지 않습니다.')
+    modal('장부 상세',flowDetail(world,flow))
+    linkPlace(flow)
+  }
+  else if (data.place) {
+    const [x,y] = data.place.split(',').map(Number)
+    stopFollow()
+    map.center(x,y)
+    if (compact.matches) showPanel(false)
+  }
   else if (data.family) {
     familyPage = data.family as FamilyPage
     switchTab('family')
@@ -402,6 +457,7 @@ document.addEventListener('click', event => {
 const keys: Record<string,string> = { ' ':'pause','.':'step','+':'plus','=':'plus','-':'minus','h':'reset' }
 document.addEventListener('keydown', event => {
   if (!world || advancing || dialog.open || event.ctrlKey || event.altKey || event.metaKey) return
+  if (event.target instanceof HTMLSelectElement) return
   const key = keys[event.key.toLowerCase()]
   if (!key) return
   event.preventDefault()

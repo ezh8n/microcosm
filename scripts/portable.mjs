@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { bindAnalysis } from '../src/ui/analysis.ts'
+import { bindEconomy } from '../src/ui/economy-study.ts'
 import { join } from 'node:path'
 import { bindComparison, comparisonMarkup } from '../src/ui/comparison.ts'
 
@@ -51,3 +52,14 @@ ${read('src/ui/pressure.css')}
 <div class="analysis"></div></main>
 <script>(${bindAnalysis.toString()})(document.querySelector('.analysis'),JSON.parse(${inline('docs/PRESSURE.json')}),${inline('docs/PRESSURE_SOURCES.csv')},JSON.parse(${inline('docs/M3_CENTURY.json')}),JSON.parse(${inline('docs/M3_CROWDED.json')}))</script></html>`
 writeFileSync('dist/M3-analysis.html',study)
+
+const economy = report.slice(0,report.indexOf('<style>'))
+  .replace('1,000명 실험 결과','비축과 교환 · 첫겨울 실험') +
+  report.slice(report.indexOf('<style>'),report.indexOf('</style>')) + `
+${read('src/ui/economy-report.css')}
+</style>
+<main><aside>Microcosm &nbsp; / &nbsp; M4 경제 · 1,000명 실험</aside>
+<h1>비축과 교환이 바꾼 첫겨울</h1>
+<div class="winter-study"></div></main>
+<script>(${bindEconomy.toString()})(document.querySelector('.winter-study'),JSON.parse(${inline('docs/M4_RESULTS.json')}))</script></html>`
+writeFileSync('dist/M4-economy.html',economy)

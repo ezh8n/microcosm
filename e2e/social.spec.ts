@@ -11,7 +11,8 @@ test.beforeEach(async ({page}) => {
 
 test('성격, 기분, 방향별 신뢰와 개인 기억은 같은 시드의 엔진 결과와 일치한다', async ({page}) => {
   await page.locator('[data-speed="50"]').click()
-  await expect.poll(()=>tick(page)).toBeGreaterThan(200)
+  // Social state is compared at the same simulated tick, independent of host speed.
+  await expect.poll(()=>tick(page),{timeout:30_000}).toBeGreaterThan(200)
   await page.locator('#pause').click()
   await expect(page.locator('#app')).toHaveClass(/paused/)
   const w = createWorld('해솔섬')
@@ -139,7 +140,7 @@ test('같은 시드와 틱의 다른 저장본을 연 뒤 새 위치에서 주�
       tx.onabort = () => reject(tx.error)
       const worlds = JSON.parse(slots,(k,v)=>['amount','terrain','resource'].includes(k) && Array.isArray(v) ? Uint8Array.from(v) : v)
       worlds.forEach((world:unknown,i:number) => tx.objectStore('saves').put({
-        version:3,world,selected,favorites:[],savedAt:Date.now(),
+        version:4,world,selected,favorites:[],savedAt:Date.now(),
       },i+1))
       open.result.close()
     }

@@ -1,6 +1,7 @@
 import { Brush, cottage, hash } from './art.ts'
 import { Landscape, TILE, decor } from './land.ts'
 import { drawCursor, drawRest, person } from './people.ts'
+import { markets } from '../engine/wealth.ts'
 import { SIZE, TICKS_PER_DAY, Terrain, type Point, type Resident, type World } from '../engine/types.ts'
 
 interface Motion extends Point { targetX:number;targetY:number;start:number;duration:number;left:boolean }
@@ -34,6 +35,7 @@ export class WorldMap {
   private following=false
   private tickMs=0
   private markers:Marker[]=[]
+  private stalls:Point[]=[]
   private moves=new Map<number,Motion>()
   private readonly pointers=new Map<number,Pointer>()
   private dragged=false
@@ -102,6 +104,7 @@ export class WorldMap {
           left:a.x===start.x?prev?.left??a.id%2===0:a.x<start.x})
       }
     }
+    if (world!==old) this.stalls=markets(world)
     this.world=world
     this.selected=selected
     this.following=follow
@@ -272,6 +275,12 @@ export class WorldMap {
         g.globalAlpha=1
       }
     }
+    if(detail && this.scale>=1) {
+      for(const m of this.stalls) {
+        if(m.x<minX||m.x>maxX||m.y<minY||m.y>maxY) continue
+        this.stall(px(m.x)+13,px(m.y)+12)
+      }
+    }
     this.markers=[]
     const selected=world.residents.find(a=>a.id===this.selected)
     for(const a of world.residents) if(a!==selected) this.resident(a,now,ox,oy,detail,world.tick)
@@ -327,8 +336,12 @@ export class WorldMap {
       const memory=a.mind.memories.findLast(m=>m.received || m.source==='heard' ||
         ((m.kind==='compete' || m.kind==='refuse') && m.trustDelta < -1))
       const milestone=a.life.records.at(-1)
+      const flow=a.account.last
       if (milestone && ['birth','child','partner','care'].includes(milestone.kind) && tick-milestone.tick<20 && this.scale>=1) {
         this.signal(x+3,y-(infant?23:34),'aid')
+      } else if(flow && this.scale>=1 && tick-flow.tick<8 &&
+        (flow.kind==='trade'||flow.kind==='deposit'||flow.kind==='withdraw'||flow.kind==='redistribute')) {
+        this.signal(x+10,y-29,flow.kind==='trade'?'trade':flow.kind==='redistribute'?'aid':'store')
       } else if(memory && tick-memory.tick<8 && this.scale>=1) {
         this.signal(x+10,y-29, memory.received ? 'aid' : memory.source==='heard' ? 'tip' : 'conflict')
       }
@@ -336,14 +349,50 @@ export class WorldMap {
     if(selected) drawCursor(p,x,y-34+Math.round(Math.sin(this.clock/220)))
   }
 
-  private signal(x:number,y:number,kind:'aid'|'tip'|'conflict') {
+  // Draw at the latest exchange, not a building or a pathfinding target.
+  private stall(x:number,y:number) {
+    const p=this.p, edge='#54372c'
+    p.shadow(x,y,12,3)
+    for(const dx of [-8,6]){
+      p.box(x+dx,y-14,3,15,edge)
+      p.box(x+dx+1,y-11,1,9,'#d9964c')
+    }
+    p.box(x-9,y-18,19,3,edge)
+    p.box(x-11,y-16,23,6,edge)
+    for(let i=0;i<5;i++){
+      const dx=x-10+i*4
+      p.box(dx+1,y-17,3,3,i%2?'#ffda8c':'#da4332')
+      p.box(dx,y-15,4,4,i%2?'#fff3c3':'#f15e3b')
+      p.box(dx,y-12,4,2,i%2?'#e8b45e':'#c73a2c')
+      p.box(dx+1,y-10,3,1,edge)
+    }
+    p.box(x-9,y-5,19,5,edge)
+    p.box(x-8,y-4,17,2,'#da8544')
+    p.box(x-10,y-6,21,2,'#ffce70')
+    for(const dx of [-5,-2,3]) p.box(x+dx,y-8,3,3,dx===3?'#86bd42':'#d54130')
+    p.box(x-4,y-9,3,2,'#497532')
+  }
+
+  private signal(x:number,y:number,kind:'aid'|'tip'|'conflict'|'trade'|'store') {
     const p=this.p
     p.box(x-1,y-1,13,11,'#493428')
     p.box(x-2,y,15,9,'#493428')
     p.box(x,y+9,4,2,'#493428')
     p.box(x-1,y,13,9,'#fffae6')
     p.box(x+1,y+9,2,1,'#fffae6')
-    if(kind==='tip') {
+    if(kind==='trade') {
+      for(let j=0;j<2;j++){
+        const c=j?'#c95b26':'#087b70',dy=y+2+j*4
+        p.box(x+1,dy,9,1,c)
+        for(let k=1;k<3;k++) p.box(x+(j?1+k:9-k),dy-k,1,k*2+1,c)
+      }
+    } else if(kind==='store') {
+      p.box(x+1,y+2,9,6,'#82492b')
+      p.box(x+2,y+3,7,4,'#ea9a40')
+      p.box(x+1,y+4,9,1,'#99512f')
+      p.box(x+4,y+4,3,2,'#fff494')
+      p.box(x+2,y+1,7,1,'#be652a')
+    } else if(kind==='tip') {
       for(let j=0;j<4;j++) p.box(x+5-j,y+j+1,1+2*j,3,'#2685b4')
       p.box(x+3,y+7,5,1,'#26669a')
       p.box(x+4,y+4,2,2,'#83ddeb')

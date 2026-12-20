@@ -1,0 +1,40 @@
+dialog:has(.winter-study){width:596px}
+.winter-study{color:#433425;line-height:1.55;word-break:keep-all;font-size:14px;font-variant-numeric:tabular-nums}
+.ws-head,.ws-bar,.ws-tabs,.ws-group{display:flex;align-items:center;gap:8px}
+.ws-head{justify-content:space-between}
+.ws-head strong{font-size:17px;color:#2b6649}
+.ws-head select,.ws-tabs button{font:inherit;cursor:pointer;border:1px solid #c29f68;border-radius:6px;color:#4b3724;background:#fffaeb;padding:6px 8px}
+.ws-caption,.winter-study p,.modal-body .winter-study p{font-size:13px;color:#715638;margin:6px 0 14px}
+.ws-tabs{margin:0 0 15px;border-bottom:2px solid #d4b777;gap:4px}
+.ws-tabs button{flex:1;display:block;border-radius:6px 6px 0 0;font-weight:bold;border-bottom:0;min-height:38px}
+.ws-tabs button:hover{background:#f7e6ba}
+.ws-tabs button[aria-pressed=true]{background:#356148;border-color:#284b36;color:#fffbed}
+.ws-group{padding:10px 0;background:#f5ebcd;border-radius:7px;border:1px solid #e4c483;gap:0}
+.ws-group div{flex:1;text-align:center;font-size:12px;color:#705633}
+.ws-group div+div{border-left:1px solid #d4ba82}
+.ws-group b{font-size:18px;color:#344c39;display:block}
+.winter-study h3,.modal-body .winter-study h3{font-size:15px;display:block;margin:20px 0 8px;color:#423327;line-height:1.45}
+.ws-bar{margin:5px 0;font-size:13px}
+.ws-bar span,.ws-bar b{width:76px}
+.ws-bar b{text-align:right}
+.ws-bar i{flex:1;display:block;height:11px;background:#e9dcb8;box-shadow:inset 0 1px #d9c49b;border-radius:3px;overflow:hidden}
+.ws-bar em{display:block;height:11px;background:#876f50;border-bottom:2px solid #45352733}
+.ws-bar+.ws-bar em{background:#d38a38}
+.ws-bar+.ws-bar+.ws-bar em{background:#468097}
+.ws-bar+.ws-bar+.ws-bar+.ws-bar em{background:#477840}
+.winter-study table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0;text-align:right}
+.winter-study td,.winter-study th{padding:6px 4px;border-bottom:1px solid #e4cd9c}
+.winter-study th:first-child{text-align:left}
+.winter-study thead th{background:#f0e1bb;font-weight:normal;color:#684b28}
+.winter-study tbody tr:last-child{background:#e5eccb;color:#305037;font-weight:700}
+.winter-study p.ws-note{border-left:3px solid #607e58;background:#f5edda;padding:10px 13px}
+@media(max-width:480px){
+  dialog:has(.winter-study) .modal-body{padding:14px 10px 18px}
+  .ws-group b{font-size:15px}
+  .ws-bar span,.ws-bar b{width:67px}
+  .ws-tabs button{padding:5px 0;font-size:12px}
+  .ws-head select{font-size:13px;padding:4px}
+  .ws-group div,.winter-study table{font-size:12px}
+  .winter-study th,.winter-study td{padding:6px 2px}
+  .ws-head strong{font-size:15px}
+}

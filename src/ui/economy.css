@@ -1,0 +1,63 @@
+.economy{padding:9px 15px 15px}
+.economy .segments{margin:0 0 12px}
+.economy .segments button{width:calc(100% / 3);padding:0 4px}
+#assets-link,.economy h3 button{height:25px;font-size:13px;padding:0 2px;gap:3px;margin:-3px -1px -3px auto;color:#416b39}
+#economy-view>h3{margin:13px 0 8px;padding-top:12px;border-top:2px dashed #d6c699}
+#economy-view>small,#home-stock small{display:block;font-size:12px;margin:7px 0 1px;word-break:keep-all;line-height:1.55}
+#economy-view .stat{font-size:13px;margin:9px 0}
+#economy-view [data-place],#regulars button,#economy-report,#economy-view [data-until="winter"]{
+  background:#f5e8c3;border:1px solid #ceb47c;font-size:13px
+}
+#economy-view .leap{margin:12px 0 14px}
+#economy-view [data-until]{padding:0 6px}
+#economy-view [data-until="winter"]{border:2px solid #917045;box-shadow:inset 0 2px #fff6,inset 0 -2px #d9c595,0 2px #684e29}
+#economy-view [data-place],#regulars button,#economy-report{margin-top:8px;justify-content:flex-start;gap:6px;width:100%}
+#economy-report{color:#365d34;background:#e1ebc7;border-color:#a2b578;height:38px}
+#economy-view [data-place]:hover,#regulars button:hover,#economy-view [data-until="winter"]:hover{background:#f8df95}
+#economy-report:hover{background:#d1e4ac}
+#economy-view [data-place] span,#regulars span,#economy-report svg:last-child,#market-count{margin-left:auto}
+#market-count{color:var(--leaf)}
+.food-summary{display:flex;align-items:center;gap:11px;padding:9px 11px;background:#f7edce;border:1px solid #d9c595;border-radius:7px}
+.food-summary>div:last-child{flex:1;display:grid;gap:3px;font-size:13px;color:#634a28}
+.food-summary h3{justify-content:space-between;color:var(--ink)}
+.food-summary strong{font-size:18px;color:#396339}
+.crate{width:50px;height:46px;position:relative;flex:none}
+.crate svg{position:absolute;left:14px;top:0}
+.crate svg:nth-child(2){left:3px;top:7px}
+.crate svg:last-child{left:23px;top:6px}
+.crate::before,.crate::after{
+  content:'';position:absolute;background:#e39749;border:2px solid #462c20;z-index:1;
+  box-shadow:inset 0 2px #ffcd79,inset 0 -2px #ac592d
+}
+.crate::before{top:20px;bottom:1px;left:3px;right:3px;background:repeating-linear-gradient(90deg,#e29846 0 8px,#96492a 8px 10px)}
+.crate::after{top:17px;left:0;right:0;height:6px;border-radius:2px}
+.economy .profile{margin:0 0 11px}
+.economy .kin-name small{color:#416b39;font-weight:700}
+.economy #list{margin-left:auto;font-size:13px;padding:0 4px}
+.skills{width:100%;border-collapse:collapse;text-align:right;font-size:13px}
+.skills td:first-child{font-weight:700}
+.skills td:first-child svg{vertical-align:middle;margin-right:5px}
+.skill-steps{display:flex;justify-content:flex-end;gap:3px}
+.skill-steps span{width:13px;height:11px;background:#e9ddbd;border:1px solid #b39a68;border-radius:2px}
+.skill-steps .trained{background:#76a54a;border-color:#395331;box-shadow:inset 0 2px #b0cc76,inset 0 -2px #50853c}
+#regulars img{width:29px}
+.ledger-filter{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.ledger-filter label{margin:0}
+.ledger-filter select{font:inherit;font-weight:700;color:var(--ink);background:var(--paper);border:2px solid #bc9958;padding:6px;border-radius:6px;min-width:113px}
+.flow{width:100%;display:grid;grid-template-columns:41px 1fr 16px;text-align:left;height:auto;gap:10px;padding:10px 2px;border-bottom:1px solid #d6c397;border-radius:0;font-size:13px}
+.flow-icon{display:flex;align-items:center;justify-content:center;flex:none;border:1px solid #ceb47c;background:#f6e6bd;width:41px;height:41px;border-radius:7px;box-shadow:inset 0 2px #ddc38b}
+.flow-icon svg:first-child:not(:last-child){transform:translate(3px,-4px)}
+.flow-icon svg+svg{transform:translate(-3px,5px)}
+.flow>span:nth-child(2){display:grid;gap:3px;font-weight:400}
+.flow b{font-size:14px}
+.flow small{font-size:12px}
+.transfer{display:grid;gap:7px;background:#f7edce;border:1px solid #d9c595;border-radius:7px;padding:10px 15px;margin-top:9px}
+.transfer div{display:flex;align-items:center;gap:8px}
+.transfer img{width:32px}
+.transfer b{margin-right:auto}
+@media(max-width:375px){
+  .economy{padding:8px 11px 13px}
+  .food-summary{padding:8px;gap:8px}
+  .food-summary strong{font-size:16px}
+  .flow{gap:7px}
+}
