@@ -1,0 +1,5881 @@
+{
+  "population": 1000,
+  "ticks": 5760,
+  "winterStart": 4288,
+  "winterEnd": 5727,
+  "summary": {
+    "none": {
+      "pre": {
+        "founders": 2345,
+        "alive": 2389,
+        "births": 44,
+        "wealthGini": 0.19374117719947898,
+        "foodGini": 0.21269988475731486,
+        "topShare": 0.14277613957122343,
+        "pocketGini": 0.19374117719947898,
+        "storedFood": 0,
+        "storers": 0,
+        "foodless": 63,
+        "housed": 1572,
+        "wealth": 18669,
+        "food": 4253
+      },
+      "end": {
+        "founders": 997,
+        "alive": 1015,
+        "births": 50,
+        "wealthGini": 0.18746205087454468,
+        "foodGini": 0.46996075630274337,
+        "topShare": 0.14372784504605446,
+        "pocketGini": 0.18746205087454468,
+        "storedFood": 0,
+        "storers": 0,
+        "foodless": 344,
+        "housed": 997,
+        "wealth": 7060,
+        "food": 978
+      },
+      "day60": {
+        "founders": 988,
+        "alive": 1006,
+        "births": 50,
+        "wealthGini": 0.18676198967658203,
+        "foodGini": 0.39738868763967145,
+        "topShare": 0.14492789525071248,
+        "pocketGini": 0.18676198967658203,
+        "storedFood": 0,
+        "storers": 0,
+        "foodless": 253,
+        "housed": 988,
+        "wealth": 7103,
+        "food": 1126
+      },
+      "day30": 2351,
+      "annual": {
+        "trades": 0,
+        "foodTrades": 0,
+        "offered": 0,
+        "declined": 0,
+        "expired": 0,
+        "repeated": 0,
+        "deposited": 0,
+        "withdrawn": 0,
+        "redistributed": 0,
+        "inherited": 2366,
+        "gathered": 223762,
+        "consumed": 221970,
+        "donated": 15982,
+        "unclaimed": 25224
+      },
+      "winter": {
+        "personTicks": 2565740,
+        "hungryTicks": 135568,
+        "criticalTicks": 63624,
+        "emptyTicks": 1014078,
+        "starvedTicks": 121711,
+        "thirstTicks": 89241,
+        "trades": 0,
+        "foodTrades": 0,
+        "offered": 0,
+        "declined": 0,
+        "expired": 0,
+        "repeated": 0,
+        "deposited": 0,
+        "withdrawn": 0,
+        "redistributed": 0,
+        "inherited": 1927,
+        "gathered": 39095,
+        "consumed": 41297,
+        "donated": 4323,
+        "unclaimed": 6850,
+        "housed": {
+          "n": 1572,
+          "survived": 748
+        },
+        "unhoused": {
+          "n": 773,
+          "survived": 249
+        },
+        "stored": {
+          "n": 0,
+          "survived": 0
+        },
+        "noStore": {
+          "n": 2345,
+          "survived": 997
+        },
+        "poor": {
+          "n": 638,
+          "survived": 301
+        },
+        "rich": {
+          "n": 814,
+          "survived": 329
+        },
+        "hungerDeaths": 290,
+        "thirstDeaths": 1090
+      },
+      "survivors": {
+        "n": 988,
+        "preGini": 0.18939532464853812,
+        "finalGini": 0.17977638918486874
+      },
+      "common": {
+        "n": 77,
+        "preGini": 0.17348110906577546,
+        "finalGini": 0.19881237948007452
+      }
+    },
+    "stockpile": {
+      "pre": {
+        "founders": 2362,
+        "alive": 2402,
+        "births": 40,
+        "wealthGini": 0.23388529299769895,
+        "foodGini": 0.4403136134691554,
+        "topShare": 0.18298117974061462,
+        "pocketGini": 0.1996523131347462,
+        "storedFood": 13800,
+        "storers": 1544,
+        "foodless": 43,
+        "housed": 1578,
+        "wealth": 32043,
+        "food": 17803
+      },
+      "end": {
+        "founders": 1372,
+        "alive": 1424,
+        "births": 74,
+        "wealthGini": 0.2470758069482588,
+        "foodGini": 0.6772497290174735,
+        "topShare": 0.15955866017072673,
+        "pocketGini": 0.2443621727628257,
+        "storedFood": 35,
+        "storers": 8,
+        "foodless": 835,
+        "housed": 1258,
+        "wealth": 8386,
+        "food": 874
+      },
+      "day60": {
+        "founders": 1321,
+        "alive": 1372,
+        "births": 74,
+        "wealthGini": 0.24332860178882382,
+        "foodGini": 0.5745207521245757,
+        "topShare": 0.15826503614045892,
+        "pocketGini": 0.24085665925861174,
+        "storedFood": 38,
+        "storers": 11,
+        "foodless": 638,
+        "housed": 1220,
+        "wealth": 8258,
+        "food": 1093
+      },
+      "day30": 2369,
+      "annual": {
+        "trades": 0,
+        "foodTrades": 0,
+        "offered": 0,
+        "declined": 0,
+        "expired": 0,
+        "repeated": 0,
+        "deposited": 14212,
+        "withdrawn": 14060,
+        "redistributed": 0,
+        "inherited": 1952,
+        "gathered": 234474,
+        "consumed": 233008,
+        "donated": 17502,
+        "unclaimed": 23565
+      },
+      "winter": {
+        "personTicks": 3153729,
+        "hungryTicks": 109693,
+        "criticalTicks": 48616,
+        "emptyTicks": 948962,
+        "starvedTicks": 97664,
+        "thirstTicks": 73179,
+        "trades": 0,
+        "foodTrades": 0,
+        "offered": 0,
+        "declined": 0,
+        "expired": 0,
+        "repeated": 0,
+        "deposited": 0,
+        "withdrawn": 13757,
+        "redistributed": 0,
+        "inherited": 1540,
+        "gathered": 35645,
+        "consumed": 51820,
+        "donated": 4926,
+        "unclaimed": 5045,
+        "housed": {
+          "n": 1578,
+          "survived": 1043
+        },
+        "unhoused": {
+          "n": 784,
+          "survived": 329
+        },
+        "stored": {
+          "n": 1544,
+          "survived": 1028
+        },
+        "noStore": {
+          "n": 818,
+          "survived": 344
+        },
+        "poor": {
+          "n": 745,
+          "survived": 353
+        },
+        "rich": {
+          "n": 631,
+          "survived": 478
+        },
+        "hungerDeaths": 199,
+        "thirstDeaths": 813
+      },
+      "survivors": {
+        "n": 1321,
+        "preGini": 0.2240488142730674,
+        "finalGini": 0.22618611575798386
+      },
+      "common": {
+        "n": 77,
+        "preGini": 0.19058315151104493,
+        "finalGini": 0.2568070759424312
+      }
+    },
+    "barter": {
+      "pre": {
+        "founders": 2347,
+        "alive": 2428,
+        "births": 81,
+        "wealthGini": 0.19366052308351184,
+        "foodGini": 0.22751590968484506,
+        "topShare": 0.143619224490742,
+        "pocketGini": 0.19366052308351184,
+        "storedFood": 0,
+        "storers": 0,
+        "foodless": 78,
+        "housed": 1611,
+        "wealth": 19389,
+        "food": 4708
+      },
+      "end": {
+        "founders": 1012,
+        "alive": 1047,
+        "births": 90,
+        "wealthGini": 0.20346757811862207,
+        "foodGini": 0.46864994568566665,
+        "topShare": 0.150505912113266,
+        "pocketGini": 0.20346757811862207,
+        "storedFood": 0,
+        "storers": 0,
+        "foodless": 360,
+        "housed": 1010,
+        "wealth": 7132,
+        "food": 1019
+      },
+      "day60": {
+        "founders": 1007,
+        "alive": 1041,
+        "births": 90,
+        "wealthGini": 0.2049103166383169,
+        "foodGini": 0.40652829310128097,
+        "topShare": 0.1502464828110375,
+        "pocketGini": 0.2049103166383169,
+        "storedFood": 0,
+        "storers": 0,
+        "foodless": 284,
+        "housed": 1006,
+        "wealth": 7248,
+        "food": 1140
+      },
+      "day30": 2351,
+      "annual": {
+        "trades": 32574,
+        "foodTrades": 29866,
+        "offered": 258827,
+        "declined": 188002,
+        "expired": 38238,
+        "repeated": 3615,
+        "deposited": 0,
+        "withdrawn": 0,
+        "redistributed": 0,
+        "inherited": 2312,
+        "gathered": 223103,
+        "consumed": 221312,
+        "donated": 12524,
+        "unclaimed": 24793
+      },
+      "winter": {
+        "personTicks": 2642738,
+        "hungryTicks": 139769,
+        "criticalTicks": 67252,
+        "emptyTicks": 1020815,
+        "starvedTicks": 127206,
+        "thirstTicks": 84068,
+        "trades": 4214,
+        "foodTrades": 4214,
+        "offered": 37544,
+        "declined": 27410,
+        "expired": 5955,
+        "repeated": 702,
+        "deposited": 0,
+        "withdrawn": 0,
+        "redistributed": 0,
+        "inherited": 2049,
+        "gathered": 39390,
+        "consumed": 42029,
+        "donated": 3411,
+        "unclaimed": 6408,
+        "housed": {
+          "n": 1611,
+          "survived": 778
+        },
+        "unhoused": {
+          "n": 736,
+          "survived": 234
+        },
+        "stored": {
+          "n": 0,
+          "survived": 0
+        },
+        "noStore": {
+          "n": 2347,
+          "survived": 1012
+        },
+        "poor": {
+          "n": 690,
+          "survived": 319
+        },
+        "rich": {
+          "n": 891,
+          "survived": 352
+        },
+        "hungerDeaths": 323,
+        "thirstDeaths": 1067
+      },
+      "survivors": {
+        "n": 1007,
+        "preGini": 0.1739975713713693,
+        "finalGini": 0.18961790608084145
+      },
+      "common": {
+        "n": 77,
+        "preGini": 0.1510721578972599,
+        "finalGini": 0.16965412839553587
+      }
+    },
+    "both": {
+      "pre": {
+        "founders": 2268,
+        "alive": 2328,
+        "births": 60,
+        "wealthGini": 0.23585769572393483,
+        "foodGini": 0.4227953711178535,
+        "topShare": 0.17600807363024082,
+        "pocketGini": 0.20220799564854505,
+        "storedFood": 15556,
+        "storers": 1544,
+        "foodless": 45,
+        "housed": 1566,
+        "wealth": 33417,
+        "food": 19664
+      },
+      "end": {
+        "founders": 1524,
+        "alive": 1603,
+        "births": 95,
+        "wealthGini": 0.2686804534324867,
+        "foodGini": 0.652290462669484,
+        "topShare": 0.1698399558021655,
+        "pocketGini": 0.26669665541187837,
+        "storedFood": 77,
+        "storers": 24,
+        "foodless": 846,
+        "housed": 1331,
+        "wealth": 9314,
+        "food": 1177
+      },
+      "day60": {
+        "founders": 1480,
+        "alive": 1557,
+        "births": 95,
+        "wealthGini": 0.26228744059200626,
+        "foodGini": 0.5802672657096771,
+        "topShare": 0.1699416420427795,
+        "pocketGini": 0.26037312152588604,
+        "storedFood": 91,
+        "storers": 34,
+        "foodless": 686,
+        "housed": 1304,
+        "wealth": 9213,
+        "food": 1393
+      },
+      "day30": 2273,
+      "annual": {
+        "trades": 33719,
+        "foodTrades": 30991,
+        "offered": 275450,
+        "declined": 200544,
+        "expired": 41171,
+        "repeated": 4430,
+        "deposited": 15904,
+        "withdrawn": 15738,
+        "redistributed": 1,
+        "inherited": 1538,
+        "gathered": 228171,
+        "consumed": 226475,
+        "donated": 12881,
+        "unclaimed": 22827
+      },
+      "winter": {
+        "personTicks": 3152018,
+        "hungryTicks": 86418,
+        "criticalTicks": 37831,
+        "emptyTicks": 803614,
+        "starvedTicks": 77294,
+        "thirstTicks": 54812,
+        "trades": 6227,
+        "foodTrades": 6226,
+        "offered": 55486,
+        "declined": 40880,
+        "expired": 8404,
+        "repeated": 1349,
+        "deposited": 0,
+        "withdrawn": 15481,
+        "redistributed": 1,
+        "inherited": 1203,
+        "gathered": 33868,
+        "consumed": 51817,
+        "donated": 3400,
+        "unclaimed": 3636,
+        "housed": {
+          "n": 1566,
+          "survived": 1174
+        },
+        "unhoused": {
+          "n": 702,
+          "survived": 350
+        },
+        "stored": {
+          "n": 1544,
+          "survived": 1163
+        },
+        "noStore": {
+          "n": 724,
+          "survived": 361
+        },
+        "poor": {
+          "n": 746,
+          "survived": 411
+        },
+        "rich": {
+          "n": 621,
+          "survived": 521
+        },
+        "hungerDeaths": 153,
+        "thirstDeaths": 607
+      },
+      "survivors": {
+        "n": 1480,
+        "preGini": 0.21425851899959328,
+        "finalGini": 0.24260005276714178
+      },
+      "common": {
+        "n": 77,
+        "preGini": 0.1829707284462953,
+        "finalGini": 0.2638379640750879
+      }
+    },
+    "noInheritance": {
+      "pre": {
+        "founders": 2279,
+        "alive": 2342,
+        "births": 63,
+        "wealthGini": 0.23788065242897088,
+        "foodGini": 0.4189869214576558,
+        "topShare": 0.17606552843985546,
+        "pocketGini": 0.206574933115678,
+        "storedFood": 15679,
+        "storers": 1596,
+        "foodless": 46,
+        "housed": 1617,
+        "wealth": 33233,
+        "food": 19713
+      },
+      "end": {
+        "founders": 1474,
+        "alive": 1549,
+        "births": 101,
+        "wealthGini": 0.3001872886388117,
+        "foodGini": 0.6428939038787507,
+        "topShare": 0.17578831476022075,
+        "pocketGini": 0.3000027369229288,
+        "storedFood": 53,
+        "storers": 15,
+        "foodless": 835,
+        "housed": 1293,
+        "wealth": 8365,
+        "food": 1130
+      },
+      "day60": {
+        "founders": 1418,
+        "alive": 1493,
+        "births": 101,
+        "wealthGini": 0.2993643965265037,
+        "foodGini": 0.5818455927930357,
+        "topShare": 0.1760086956067585,
+        "pocketGini": 0.30010838773180265,
+        "storedFood": 57,
+        "storers": 18,
+        "foodless": 695,
+        "housed": 1260,
+        "wealth": 8070,
+        "food": 1209
+      },
+      "day30": 2283,
+      "annual": {
+        "trades": 33640,
+        "foodTrades": 30884,
+        "offered": 280172,
+        "declined": 204857,
+        "expired": 41659,
+        "repeated": 4263,
+        "deposited": 16063,
+        "withdrawn": 15872,
+        "redistributed": 0,
+        "inherited": 0,
+        "gathered": 229538,
+        "consumed": 227143,
+        "donated": 12832,
+        "unclaimed": 24636
+      },
+      "winter": {
+        "personTicks": 3183590,
+        "hungryTicks": 93988,
+        "criticalTicks": 43446,
+        "emptyTicks": 824505,
+        "starvedTicks": 84405,
+        "thirstTicks": 57412,
+        "trades": 6310,
+        "foodTrades": 6310,
+        "offered": 56904,
+        "declined": 42003,
+        "expired": 8630,
+        "repeated": 1270,
+        "deposited": 0,
+        "withdrawn": 15610,
+        "redistributed": 0,
+        "inherited": 0,
+        "gathered": 34462,
+        "consumed": 51926,
+        "donated": 3322,
+        "unclaimed": 4971,
+        "housed": {
+          "n": 1617,
+          "survived": 1145
+        },
+        "unhoused": {
+          "n": 662,
+          "survived": 329
+        },
+        "stored": {
+          "n": 1596,
+          "survived": 1135
+        },
+        "noStore": {
+          "n": 683,
+          "survived": 339
+        },
+        "poor": {
+          "n": 670,
+          "survived": 358
+        },
+        "rich": {
+          "n": 627,
+          "survived": 506
+        },
+        "hungerDeaths": 199,
+        "thirstDeaths": 632
+      },
+      "survivors": {
+        "n": 1418,
+        "preGini": 0.21872126439051306,
+        "finalGini": 0.26827676039231135
+      },
+      "common": {
+        "n": 56,
+        "preGini": 0.13943151640941656,
+        "finalGini": 0.23588927046028937
+      }
+    },
+    "m3": {
+      "pre": {
+        "founders": 2293,
+        "alive": 2350,
+        "births": 57,
+        "wealthGini": 0.20007035096966147,
+        "foodGini": 0.21557310308685612,
+        "topShare": 0.14416857951608403,
+        "pocketGini": 0.20007035096966147,
+        "storedFood": 0,
+        "storers": 0,
+        "foodless": 88,
+        "housed": 1572,
+        "wealth": 18114,
+        "food": 4176
+      },
+      "end": {
+        "founders": 838,
+        "alive": 851,
+        "births": 62,
+        "wealthGini": 0.2363477182386252,
+        "foodGini": 0.40938437046403814,
+        "topShare": 0.1562039537473045,
+        "pocketGini": 0.2363477182386252,
+        "storedFood": 0,
+        "storers": 0,
+        "foodless": 231,
+        "housed": 836,
+        "wealth": 5493,
+        "food": 911
+      },
+      "day60": {
+        "founders": 837,
+        "alive": 850,
+        "births": 62,
+        "wealthGini": 0.2376182459513787,
+        "foodGini": 0.3595945851816024,
+        "topShare": 0.15504492882743304,
+        "pocketGini": 0.2376182459513787,
+        "storedFood": 0,
+        "storers": 0,
+        "foodless": 180,
+        "housed": 836,
+        "wealth": 5581,
+        "food": 1047
+      },
+      "day30": 2303,
+      "annual": {
+        "trades": 0,
+        "foodTrades": 0,
+        "offered": 0,
+        "declined": 0,
+        "expired": 0,
+        "repeated": 0,
+        "deposited": 0,
+        "withdrawn": 0,
+        "redistributed": 0,
+        "inherited": 0,
+        "gathered": 218815,
+        "consumed": 215834,
+        "donated": 15777,
+        "unclaimed": 27932
+      },
+      "winter": {
+        "personTicks": 2390452,
+        "hungryTicks": 140417,
+        "criticalTicks": 65938,
+        "emptyTicks": 966771,
+        "starvedTicks": 121559,
+        "thirstTicks": 89914,
+        "trades": 0,
+        "foodTrades": 0,
+        "offered": 0,
+        "declined": 0,
+        "expired": 0,
+        "repeated": 0,
+        "deposited": 0,
+        "withdrawn": 0,
+        "redistributed": 0,
+        "inherited": 0,
+        "gathered": 36916,
+        "consumed": 38161,
+        "donated": 3870,
+        "unclaimed": 8989,
+        "housed": {
+          "n": 1572,
+          "survived": 646
+        },
+        "unhoused": {
+          "n": 721,
+          "survived": 192
+        },
+        "stored": {
+          "n": 0,
+          "survived": 0
+        },
+        "noStore": {
+          "n": 2293,
+          "survived": 838
+        },
+        "poor": {
+          "n": 623,
+          "survived": 256
+        },
+        "rich": {
+          "n": 777,
+          "survived": 254
+        },
+        "hungerDeaths": 296,
+        "thirstDeaths": 1208
+      },
+      "survivors": {
+        "n": 837,
+        "preGini": 0.195706355561275,
+        "finalGini": 0.22806601813545524
+      },
+      "common": {
+        "n": 29,
+        "preGini": 0.2193369658119658,
+        "finalGini": 0.267575470506505
+      }
+    },
+    "locked": {
+      "pre": {
+        "founders": 2268,
+        "alive": 2328,
+        "births": 60,
+        "wealthGini": 0.23585769572393483,
+        "foodGini": 0.4227953711178535,
+        "topShare": 0.17600807363024082,
+        "pocketGini": 0.20220799564854505,
+        "storedFood": 15556,
+        "storers": 1544,
+        "foodless": 45,
+        "housed": 1566,
+        "wealth": 33417,
+        "food": 19664
+      },
+      "end": {
+        "founders": 1082,
+        "alive": 1115,
+        "births": 65,
+        "wealthGini": 0.24144763158853752,
+        "foodGini": 0.37830828429158575,
+        "topShare": 0.1628832621341783,
+        "pocketGini": 0.21629842210470923,
+        "storedFood": 9867,
+        "storers": 859,
+        "foodless": 105,
+        "housed": 1082,
+        "wealth": 17154,
+        "food": 10837
+      },
+      "day60": {
+        "founders": 1079,
+        "alive": 1112,
+        "births": 65,
+        "wealthGini": 0.23983011443237356,
+        "foodGini": 0.37235499073988476,
+        "topShare": 0.16215920298730913,
+        "pocketGini": 0.21132238096117292,
+        "storedFood": 9837,
+        "storers": 856,
+        "foodless": 86,
+        "housed": 1079,
+        "wealth": 17288,
+        "food": 11008
+      },
+      "day30": 2273,
+      "annual": {
+        "trades": 31554,
+        "foodTrades": 28826,
+        "offered": 255727,
+        "declined": 185628,
+        "expired": 38537,
+        "repeated": 3864,
+        "deposited": 15895,
+        "withdrawn": 257,
+        "redistributed": 0,
+        "inherited": 3979,
+        "gathered": 231905,
+        "consumed": 215210,
+        "donated": 12959,
+        "unclaimed": 29687
+      },
+      "winter": {
+        "personTicks": 2546256,
+        "hungryTicks": 121276,
+        "criticalTicks": 55590,
+        "emptyTicks": 1004782,
+        "starvedTicks": 44221,
+        "thirstTicks": 82831,
+        "trades": 4087,
+        "foodTrades": 4086,
+        "offered": 35884,
+        "declined": 26040,
+        "expired": 5792,
+        "repeated": 786,
+        "deposited": 0,
+        "withdrawn": 0,
+        "redistributed": 0,
+        "inherited": 3699,
+        "gathered": 37937,
+        "consumed": 40851,
+        "donated": 3517,
+        "unclaimed": 10663,
+        "housed": {
+          "n": 1566,
+          "survived": 856
+        },
+        "unhoused": {
+          "n": 702,
+          "survived": 226
+        },
+        "stored": {
+          "n": 1544,
+          "survived": 849
+        },
+        "noStore": {
+          "n": 724,
+          "survived": 233
+        },
+        "poor": {
+          "n": 746,
+          "survived": 271
+        },
+        "rich": {
+          "n": 621,
+          "survived": 372
+        },
+        "hungerDeaths": 239,
+        "thirstDeaths": 979
+      },
+      "survivors": {
+        "n": 1079,
+        "preGini": 0.21193708912400472,
+        "finalGini": 0.22560494833250608
+      },
+      "common": {
+        "n": 48,
+        "preGini": 0.17080669050972708,
+        "finalGini": 0.16999091975544894
+      }
+    },
+    "noWinterBarter": {
+      "pre": {
+        "founders": 2268,
+        "alive": 2328,
+        "births": 60,
+        "wealthGini": 0.23585769572393483,
+        "foodGini": 0.4227953711178535,
+        "topShare": 0.17600807363024082,
+        "pocketGini": 0.20220799564854505,
+        "storedFood": 15556,
+        "storers": 1544,
+        "foodless": 45,
+        "housed": 1566,
+        "wealth": 33417,
+        "food": 19664
+      },
+      "end": {
+        "founders": 1534,
+        "alive": 1605,
+        "births": 92,
+        "wealthGini": 0.26053689652460355,
+        "foodGini": 0.6407705796881208,
+        "topShare": 0.1619761083126104,
+        "pocketGini": 0.2610880192916946,
+        "storedFood": 15,
+        "storers": 4,
+        "foodless": 872,
+        "housed": 1343,
+        "wealth": 9101,
+        "food": 1066
+      },
+      "day60": {
+        "founders": 1476,
+        "alive": 1547,
+        "births": 92,
+        "wealthGini": 0.2579308549185778,
+        "foodGini": 0.5936315302902121,
+        "topShare": 0.16203315407039295,
+        "pocketGini": 0.25826458673296837,
+        "storedFood": 20,
+        "storers": 9,
+        "foodless": 749,
+        "housed": 1308,
+        "wealth": 8884,
+        "food": 1223
+      },
+      "day30": 2273,
+      "annual": {
+        "trades": 27436,
+        "foodTrades": 24709,
+        "offered": 219432,
+        "declined": 159272,
+        "expired": 32724,
+        "repeated": 3072,
+        "deposited": 15894,
+        "withdrawn": 15802,
+        "redistributed": 0,
+        "inherited": 1581,
+        "gathered": 227909,
+        "consumed": 226365,
+        "donated": 13710,
+        "unclaimed": 22819
+      },
+      "winter": {
+        "personTicks": 3153180,
+        "hungryTicks": 93555,
+        "criticalTicks": 42251,
+        "emptyTicks": 831641,
+        "starvedTicks": 83361,
+        "thirstTicks": 54899,
+        "trades": 0,
+        "foodTrades": 0,
+        "offered": 0,
+        "declined": 0,
+        "expired": 42,
+        "repeated": 0,
+        "deposited": 0,
+        "withdrawn": 15545,
+        "redistributed": 0,
+        "inherited": 1206,
+        "gathered": 33608,
+        "consumed": 51665,
+        "donated": 4204,
+        "unclaimed": 3570,
+        "housed": {
+          "n": 1566,
+          "survived": 1165
+        },
+        "unhoused": {
+          "n": 702,
+          "survived": 369
+        },
+        "stored": {
+          "n": 1544,
+          "survived": 1151
+        },
+        "noStore": {
+          "n": 724,
+          "survived": 383
+        },
+        "poor": {
+          "n": 746,
+          "survived": 432
+        },
+        "rich": {
+          "n": 621,
+          "survived": 506
+        },
+        "hungerDeaths": 169,
+        "thirstDeaths": 586
+      },
+      "survivors": {
+        "n": 1476,
+        "preGini": 0.2164692000720263,
+        "finalGini": 0.24256742913957666
+      },
+      "common": {
+        "n": 66,
+        "preGini": 0.1820336092764247,
+        "finalGini": 0.24959024911432565
+      }
+    }
+  },
+  "bySeed": [
+    {
+      "seed": "해솔섬",
+      "none": {
+        "pre": {
+          "founders": 405,
+          "alive": 412,
+          "births": 7,
+          "wealthGini": 0.20205966126611744,
+          "foodGini": 0.20714285714285716,
+          "topShare": 0.14485804416403786,
+          "pocketGini": 0.20205966126611744,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 12,
+          "housed": 303,
+          "wealth": 3170,
+          "food": 735
+        },
+        "end": {
+          "founders": 180,
+          "alive": 187,
+          "births": 11,
+          "wealthGini": 0.1835411629725792,
+          "foodGini": 0.4591049817056009,
+          "topShare": 0.14105419450631032,
+          "pocketGini": 0.1835411629725792,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 60,
+          "housed": 180,
+          "wealth": 1347,
+          "food": 190
+        },
+        "day60": {
+          "founders": 180,
+          "alive": 187,
+          "births": 11,
+          "wealthGini": 0.18748782378784565,
+          "foodGini": 0.419540675295151,
+          "topShare": 0.14275092936802974,
+          "pocketGini": 0.18748782378784565,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 50,
+          "housed": 180,
+          "wealth": 1345,
+          "food": 207
+        },
+        "day30": 405,
+        "annual": {
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 443,
+          "gathered": 39273,
+          "consumed": 38885,
+          "donated": 2803,
+          "unclaimed": 4932
+        },
+        "winter": {
+          "personTicks": 458206,
+          "hungryTicks": 22074,
+          "criticalTicks": 9976,
+          "emptyTicks": 170699,
+          "starvedTicks": 19663,
+          "thirstTicks": 15280,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 351,
+          "gathered": 6886,
+          "consumed": 7258,
+          "donated": 776,
+          "unclaimed": 1038,
+          "housed": {
+            "n": 303,
+            "survived": 139
+          },
+          "unhoused": {
+            "n": 102,
+            "survived": 41
+          },
+          "stored": {
+            "n": 0,
+            "survived": 0
+          },
+          "noStore": {
+            "n": 405,
+            "survived": 180
+          },
+          "poor": {
+            "n": 108,
+            "survived": 47
+          },
+          "rich": {
+            "n": 131,
+            "survived": 61
+          },
+          "hungerDeaths": 47,
+          "thirstDeaths": 182
+        },
+        "survivors": {
+          "n": 180,
+          "preGini": 0.18103636222066496,
+          "finalGini": 0.167953216374269
+        },
+        "common": {
+          "n": 12,
+          "preGini": 0.23333333333333334,
+          "finalGini": 0.22807017543859648
+        }
+      },
+      "stockpile": {
+        "pre": {
+          "founders": 407,
+          "alive": 416,
+          "births": 9,
+          "wealthGini": 0.24687408599005556,
+          "foodGini": 0.42684593426405326,
+          "topShare": 0.18240580712063603,
+          "pocketGini": 0.209523315935808,
+          "storedFood": 2632,
+          "storers": 293,
+          "foodless": 5,
+          "housed": 297,
+          "wealth": 5786,
+          "food": 3328
+        },
+        "end": {
+          "founders": 264,
+          "alive": 275,
+          "births": 15,
+          "wealthGini": 0.2360404997845756,
+          "foodGini": 0.6877685950413223,
+          "topShare": 0.15847156398104265,
+          "pocketGini": 0.2328096218441868,
+          "storedFood": 10,
+          "storers": 1,
+          "foodless": 161,
+          "housed": 242,
+          "wealth": 1688,
+          "food": 176
+        },
+        "day60": {
+          "founders": 259,
+          "alive": 269,
+          "births": 15,
+          "wealthGini": 0.23391614177136996,
+          "foodGini": 0.5896586684690774,
+          "topShare": 0.15554896142433236,
+          "pocketGini": 0.2304343865059984,
+          "storedFood": 12,
+          "storers": 3,
+          "foodless": 123,
+          "housed": 238,
+          "wealth": 1685,
+          "food": 220
+        },
+        "day30": 408,
+        "annual": {
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 2724,
+          "withdrawn": 2698,
+          "redistributed": 0,
+          "inherited": 364,
+          "gathered": 41342,
+          "consumed": 41045,
+          "donated": 3046,
+          "unclaimed": 4561
+        },
+        "winter": {
+          "personTicks": 563980,
+          "hungryTicks": 13450,
+          "criticalTicks": 5288,
+          "emptyTicks": 151581,
+          "starvedTicks": 11689,
+          "thirstTicks": 12321,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 2623,
+          "redistributed": 0,
+          "inherited": 268,
+          "gathered": 6167,
+          "consumed": 9215,
+          "donated": 796,
+          "unclaimed": 659,
+          "housed": {
+            "n": 297,
+            "survived": 208
+          },
+          "unhoused": {
+            "n": 110,
+            "survived": 56
+          },
+          "stored": {
+            "n": 293,
+            "survived": 205
+          },
+          "noStore": {
+            "n": 114,
+            "survived": 59
+          },
+          "poor": {
+            "n": 148,
+            "survived": 75
+          },
+          "rich": {
+            "n": 106,
+            "survived": 89
+          },
+          "hungerDeaths": 22,
+          "thirstDeaths": 125
+        },
+        "survivors": {
+          "n": 259,
+          "preGini": 0.22584083122199713,
+          "finalGini": 0.21694479506979508
+        },
+        "common": {
+          "n": 12,
+          "preGini": 0.1224188790560472,
+          "finalGini": 0.3005050505050505
+        }
+      },
+      "barter": {
+        "pre": {
+          "founders": 410,
+          "alive": 428,
+          "births": 18,
+          "wealthGini": 0.21214981069345684,
+          "foodGini": 0.2174623773294866,
+          "topShare": 0.14955383700178465,
+          "pocketGini": 0.21214981069345684,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 13,
+          "housed": 309,
+          "wealth": 3362,
+          "food": 839
+        },
+        "end": {
+          "founders": 174,
+          "alive": 180,
+          "births": 23,
+          "wealthGini": 0.19695126995946058,
+          "foodGini": 0.41787082649151613,
+          "topShare": 0.14892032762472077,
+          "pocketGini": 0.19695126995946058,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 47,
+          "housed": 174,
+          "wealth": 1343,
+          "food": 203
+        },
+        "day60": {
+          "founders": 174,
+          "alive": 180,
+          "births": 23,
+          "wealthGini": 0.1988756119824081,
+          "foodGini": 0.35485201358563806,
+          "topShare": 0.1486183719193428,
+          "pocketGini": 0.1988756119824081,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 36,
+          "housed": 174,
+          "wealth": 1339,
+          "food": 229
+        },
+        "day30": 410,
+        "annual": {
+          "trades": 5382,
+          "foodTrades": 4881,
+          "offered": 45722,
+          "declined": 33641,
+          "expired": 6697,
+          "repeated": 695,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 421,
+          "gathered": 39389,
+          "consumed": 39050,
+          "donated": 2155,
+          "unclaimed": 4856
+        },
+        "winter": {
+          "personTicks": 476472,
+          "hungryTicks": 24906,
+          "criticalTicks": 11672,
+          "emptyTicks": 175512,
+          "starvedTicks": 22666,
+          "thirstTicks": 15063,
+          "trades": 728,
+          "foodTrades": 728,
+          "offered": 6360,
+          "declined": 4617,
+          "expired": 1022,
+          "repeated": 135,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 386,
+          "gathered": 6961,
+          "consumed": 7419,
+          "donated": 595,
+          "unclaimed": 1055,
+          "housed": {
+            "n": 309,
+            "survived": 142
+          },
+          "unhoused": {
+            "n": 101,
+            "survived": 32
+          },
+          "stored": {
+            "n": 0,
+            "survived": 0
+          },
+          "noStore": {
+            "n": 410,
+            "survived": 174
+          },
+          "poor": {
+            "n": 113,
+            "survived": 47
+          },
+          "rich": {
+            "n": 161,
+            "survived": 71
+          },
+          "hungerDeaths": 60,
+          "thirstDeaths": 193
+        },
+        "survivors": {
+          "n": 174,
+          "preGini": 0.1790567833689279,
+          "finalGini": 0.17763413559936786
+        },
+        "common": {
+          "n": 12,
+          "preGini": 0.135,
+          "finalGini": 0.15522875816993464
+        }
+      },
+      "both": {
+        "pre": {
+          "founders": 393,
+          "alive": 403,
+          "births": 10,
+          "wealthGini": 0.23953839738586388,
+          "foodGini": 0.4029433192282817,
+          "topShare": 0.17172688100762348,
+          "pocketGini": 0.20949036572822038,
+          "storedFood": 2963,
+          "storers": 290,
+          "foodless": 10,
+          "housed": 294,
+          "wealth": 6034,
+          "food": 3641
+        },
+        "end": {
+          "founders": 317,
+          "alive": 333,
+          "births": 18,
+          "wealthGini": 0.27262058134541356,
+          "foodGini": 0.6459737047972343,
+          "topShare": 0.164532782653588,
+          "pocketGini": 0.2738626767627286,
+          "storedFood": 6,
+          "storers": 2,
+          "foodless": 180,
+          "housed": 272,
+          "wealth": 1937,
+          "food": 238
+        },
+        "day60": {
+          "founders": 313,
+          "alive": 328,
+          "births": 18,
+          "wealthGini": 0.26639647093001223,
+          "foodGini": 0.6065918329637842,
+          "topShare": 0.16478508544795442,
+          "pocketGini": 0.2664367655643258,
+          "storedFood": 9,
+          "storers": 4,
+          "foodless": 160,
+          "housed": 270,
+          "wealth": 1931,
+          "food": 264
+        },
+        "day30": 393,
+        "annual": {
+          "trades": 5572,
+          "foodTrades": 5085,
+          "offered": 48923,
+          "declined": 36118,
+          "expired": 7229,
+          "repeated": 857,
+          "deposited": 3035,
+          "withdrawn": 3018,
+          "redistributed": 0,
+          "inherited": 177,
+          "gathered": 40387,
+          "consumed": 40133,
+          "donated": 2303,
+          "unclaimed": 4242
+        },
+        "winter": {
+          "personTicks": 567849,
+          "hungryTicks": 9386,
+          "criticalTicks": 3473,
+          "emptyTicks": 126983,
+          "starvedTicks": 8065,
+          "thirstTicks": 7584,
+          "trades": 1092,
+          "foodTrades": 1092,
+          "offered": 9662,
+          "declined": 7153,
+          "expired": 1422,
+          "repeated": 274,
+          "deposited": 0,
+          "withdrawn": 2962,
+          "redistributed": 0,
+          "inherited": 127,
+          "gathered": 5920,
+          "consumed": 9270,
+          "donated": 555,
+          "unclaimed": 338,
+          "housed": {
+            "n": 294,
+            "survived": 250
+          },
+          "unhoused": {
+            "n": 99,
+            "survived": 67
+          },
+          "stored": {
+            "n": 290,
+            "survived": 246
+          },
+          "noStore": {
+            "n": 103,
+            "survived": 71
+          },
+          "poor": {
+            "n": 118,
+            "survived": 88
+          },
+          "rich": {
+            "n": 112,
+            "survived": 106
+          },
+          "hungerDeaths": 8,
+          "thirstDeaths": 70
+        },
+        "survivors": {
+          "n": 313,
+          "preGini": 0.21939079724728536,
+          "finalGini": 0.24332054038486012
+        },
+        "common": {
+          "n": 12,
+          "preGini": 0.26166666666666666,
+          "finalGini": 0.20714285714285716
+        }
+      },
+      "noInheritance": {
+        "pre": {
+          "founders": 389,
+          "alive": 399,
+          "births": 10,
+          "wealthGini": 0.23992643503214503,
+          "foodGini": 0.3893221611772913,
+          "topShare": 0.17090061594806058,
+          "pocketGini": 0.2208421324682126,
+          "storedFood": 3059,
+          "storers": 303,
+          "foodless": 7,
+          "housed": 306,
+          "wealth": 6007,
+          "food": 3758
+        },
+        "end": {
+          "founders": 333,
+          "alive": 350,
+          "births": 18,
+          "wealthGini": 0.31483269671504965,
+          "foodGini": 0.6648910411622276,
+          "topShare": 0.17700534759358288,
+          "pocketGini": 0.31605398359021547,
+          "storedFood": 7,
+          "storers": 3,
+          "foodless": 196,
+          "housed": 289,
+          "wealth": 1870,
+          "food": 236
+        },
+        "day60": {
+          "founders": 325,
+          "alive": 342,
+          "births": 18,
+          "wealthGini": 0.316396275691997,
+          "foodGini": 0.6160977378847636,
+          "topShare": 0.17919203099059214,
+          "pocketGini": 0.318408057179987,
+          "storedFood": 7,
+          "storers": 3,
+          "foodless": 174,
+          "housed": 283,
+          "wealth": 1807,
+          "food": 258
+        },
+        "day30": 389,
+        "annual": {
+          "trades": 5278,
+          "foodTrades": 4804,
+          "offered": 49147,
+          "declined": 36513,
+          "expired": 7350,
+          "repeated": 767,
+          "deposited": 3115,
+          "withdrawn": 3096,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 40213,
+          "consumed": 39840,
+          "donated": 2219,
+          "unclaimed": 4413
+        },
+        "winter": {
+          "personTicks": 572984,
+          "hungryTicks": 9076,
+          "criticalTicks": 3430,
+          "emptyTicks": 122007,
+          "starvedTicks": 7853,
+          "thirstTicks": 6341,
+          "trades": 1109,
+          "foodTrades": 1109,
+          "offered": 10116,
+          "declined": 7474,
+          "expired": 1542,
+          "repeated": 268,
+          "deposited": 0,
+          "withdrawn": 3050,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 5873,
+          "consumed": 9308,
+          "donated": 498,
+          "unclaimed": 339,
+          "housed": {
+            "n": 306,
+            "survived": 270
+          },
+          "unhoused": {
+            "n": 83,
+            "survived": 63
+          },
+          "stored": {
+            "n": 303,
+            "survived": 268
+          },
+          "noStore": {
+            "n": 86,
+            "survived": 65
+          },
+          "poor": {
+            "n": 109,
+            "survived": 86
+          },
+          "rich": {
+            "n": 113,
+            "survived": 110
+          },
+          "hungerDeaths": 9,
+          "thirstDeaths": 48
+        },
+        "survivors": {
+          "n": 325,
+          "preGini": 0.2182806127745399,
+          "finalGini": 0.2857382306409544
+        },
+        "common": {
+          "n": 10,
+          "preGini": 0.1850574712643678,
+          "finalGini": 0.325
+        }
+      },
+      "m3": {
+        "pre": {
+          "founders": 400,
+          "alive": 416,
+          "births": 16,
+          "wealthGini": 0.2214443528595156,
+          "foodGini": 0.22460772400676246,
+          "topShare": 0.14843699645504352,
+          "pocketGini": 0.2214443528595156,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 20,
+          "housed": 309,
+          "wealth": 3103,
+          "food": 728
+        },
+        "end": {
+          "founders": 133,
+          "alive": 136,
+          "births": 16,
+          "wealthGini": 0.21760772210118615,
+          "foodGini": 0.308564883239728,
+          "topShare": 0.14506172839506173,
+          "pocketGini": 0.21760772210118615,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 17,
+          "housed": 133,
+          "wealth": 972,
+          "food": 199
+        },
+        "day60": {
+          "founders": 132,
+          "alive": 135,
+          "births": 16,
+          "wealthGini": 0.2276403885599288,
+          "foodGini": 0.30071081182192294,
+          "topShare": 0.148380355276907,
+          "pocketGini": 0.2276403885599288,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 17,
+          "housed": 132,
+          "wealth": 957,
+          "food": 198
+        },
+        "day30": 400,
+        "annual": {
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 38538,
+          "consumed": 37923,
+          "donated": 2877,
+          "unclaimed": 5529
+        },
+        "winter": {
+          "personTicks": 420300,
+          "hungryTicks": 22721,
+          "criticalTicks": 10368,
+          "emptyTicks": 164841,
+          "starvedTicks": 19569,
+          "thirstTicks": 16824,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 6421,
+          "consumed": 6577,
+          "donated": 701,
+          "unclaimed": 1565,
+          "housed": {
+            "n": 309,
+            "survived": 104
+          },
+          "unhoused": {
+            "n": 91,
+            "survived": 29
+          },
+          "stored": {
+            "n": 0,
+            "survived": 0
+          },
+          "noStore": {
+            "n": 400,
+            "survived": 133
+          },
+          "poor": {
+            "n": 100,
+            "survived": 37
+          },
+          "rich": {
+            "n": 135,
+            "survived": 50
+          },
+          "hungerDeaths": 44,
+          "thirstDeaths": 236
+        },
+        "survivors": {
+          "n": 132,
+          "preGini": 0.21128448665762098,
+          "finalGini": 0.21265270506108203
+        },
+        "common": {
+          "n": 5,
+          "preGini": 0.352,
+          "finalGini": 0.3333333333333333
+        }
+      },
+      "locked": {
+        "pre": {
+          "founders": 393,
+          "alive": 403,
+          "births": 10,
+          "wealthGini": 0.23953839738586388,
+          "foodGini": 0.4029433192282817,
+          "topShare": 0.17172688100762348,
+          "pocketGini": 0.20949036572822038,
+          "storedFood": 2963,
+          "storers": 290,
+          "foodless": 10,
+          "housed": 294,
+          "wealth": 6034,
+          "food": 3641
+        },
+        "end": {
+          "founders": 193,
+          "alive": 199,
+          "births": 10,
+          "wealthGini": 0.23204518166051497,
+          "foodGini": 0.3396745632926537,
+          "topShare": 0.15550808666463228,
+          "pocketGini": 0.20732566244439335,
+          "storedFood": 1900,
+          "storers": 161,
+          "foodless": 16,
+          "housed": 193,
+          "wealth": 3277,
+          "food": 2100
+        },
+        "day60": {
+          "founders": 193,
+          "alive": 199,
+          "births": 10,
+          "wealthGini": 0.23038245027361032,
+          "foodGini": 0.33281883940506646,
+          "topShare": 0.1534415389239555,
+          "pocketGini": 0.20221190220766755,
+          "storedFood": 1903,
+          "storers": 161,
+          "foodless": 12,
+          "housed": 193,
+          "wealth": 3327,
+          "food": 2139
+        },
+        "day30": 393,
+        "annual": {
+          "trades": 5207,
+          "foodTrades": 4720,
+          "offered": 45391,
+          "declined": 33394,
+          "expired": 6787,
+          "repeated": 755,
+          "deposited": 3035,
+          "withdrawn": 56,
+          "redistributed": 0,
+          "inherited": 755,
+          "gathered": 41129,
+          "consumed": 37968,
+          "donated": 2326,
+          "unclaimed": 5713
+        },
+        "winter": {
+          "personTicks": 451020,
+          "hungryTicks": 18259,
+          "criticalTicks": 8103,
+          "emptyTicks": 164570,
+          "starvedTicks": 5348,
+          "thirstTicks": 14815,
+          "trades": 735,
+          "foodTrades": 735,
+          "offered": 6193,
+          "declined": 4474,
+          "expired": 990,
+          "repeated": 172,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 710,
+          "gathered": 6735,
+          "consumed": 7189,
+          "donated": 587,
+          "unclaimed": 1824,
+          "housed": {
+            "n": 294,
+            "survived": 158
+          },
+          "unhoused": {
+            "n": 99,
+            "survived": 35
+          },
+          "stored": {
+            "n": 290,
+            "survived": 158
+          },
+          "noStore": {
+            "n": 103,
+            "survived": 35
+          },
+          "poor": {
+            "n": 118,
+            "survived": 40
+          },
+          "rich": {
+            "n": 112,
+            "survived": 71
+          },
+          "hungerDeaths": 35,
+          "thirstDeaths": 169
+        },
+        "survivors": {
+          "n": 193,
+          "preGini": 0.20833111598122267,
+          "finalGini": 0.21535454501246315
+        },
+        "common": {
+          "n": 10,
+          "preGini": 0.28625,
+          "finalGini": 0.2710691823899371
+        }
+      },
+      "noWinterBarter": {
+        "pre": {
+          "founders": 393,
+          "alive": 403,
+          "births": 10,
+          "wealthGini": 0.23953839738586388,
+          "foodGini": 0.4029433192282817,
+          "topShare": 0.17172688100762348,
+          "pocketGini": 0.20949036572822038,
+          "storedFood": 2963,
+          "storers": 290,
+          "foodless": 10,
+          "housed": 294,
+          "wealth": 6034,
+          "food": 3641
+        },
+        "end": {
+          "founders": 319,
+          "alive": 332,
+          "births": 14,
+          "wealthGini": 0.26641178073683475,
+          "foodGini": 0.6711184360081837,
+          "topShare": 0.16349289847448711,
+          "pocketGini": 0.26457227326191307,
+          "storedFood": 6,
+          "storers": 1,
+          "foodless": 190,
+          "housed": 277,
+          "wealth": 1901,
+          "food": 212
+        },
+        "day60": {
+          "founders": 306,
+          "alive": 319,
+          "births": 14,
+          "wealthGini": 0.2680861234968712,
+          "foodGini": 0.6254052460949012,
+          "topShare": 0.16297312122874383,
+          "pocketGini": 0.2661366053056772,
+          "storedFood": 7,
+          "storers": 2,
+          "foodless": 163,
+          "housed": 267,
+          "wealth": 1823,
+          "food": 234
+        },
+        "day30": 393,
+        "annual": {
+          "trades": 4466,
+          "foodTrades": 3979,
+          "offered": 39127,
+          "declined": 28870,
+          "expired": 5791,
+          "repeated": 580,
+          "deposited": 3033,
+          "withdrawn": 3017,
+          "redistributed": 0,
+          "inherited": 211,
+          "gathered": 40355,
+          "consumed": 40113,
+          "donated": 2453,
+          "unclaimed": 4282
+        },
+        "winter": {
+          "personTicks": 568387,
+          "hungryTicks": 10786,
+          "criticalTicks": 4052,
+          "emptyTicks": 134524,
+          "starvedTicks": 9139,
+          "thirstTicks": 7834,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 8,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 2961,
+          "redistributed": 0,
+          "inherited": 138,
+          "gathered": 5891,
+          "consumed": 9254,
+          "donated": 691,
+          "unclaimed": 328,
+          "housed": {
+            "n": 294,
+            "survived": 250
+          },
+          "unhoused": {
+            "n": 99,
+            "survived": 69
+          },
+          "stored": {
+            "n": 290,
+            "survived": 246
+          },
+          "noStore": {
+            "n": 103,
+            "survived": 73
+          },
+          "poor": {
+            "n": 118,
+            "survived": 84
+          },
+          "rich": {
+            "n": 112,
+            "survived": 101
+          },
+          "hungerDeaths": 11,
+          "thirstDeaths": 64
+        },
+        "survivors": {
+          "n": 306,
+          "preGini": 0.21890164787885164,
+          "finalGini": 0.2488178317782786
+        },
+        "common": {
+          "n": 11,
+          "preGini": 0.24940504521656354,
+          "finalGini": 0.30104321907600595
+        }
+      }
+    },
+    {
+      "seed": "바람골",
+      "none": {
+        "pre": {
+          "founders": 514,
+          "alive": 523,
+          "births": 9,
+          "wealthGini": 0.1786869109710704,
+          "foodGini": 0.21338512124290984,
+          "topShare": 0.13876923076923076,
+          "pocketGini": 0.1786869109710704,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 10,
+          "housed": 303,
+          "wealth": 4225,
+          "food": 956
+        },
+        "end": {
+          "founders": 205,
+          "alive": 207,
+          "births": 9,
+          "wealthGini": 0.1757521420572288,
+          "foodGini": 0.4701619778346121,
+          "topShare": 0.14140040788579197,
+          "pocketGini": 0.1757521420572288,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 69,
+          "housed": 205,
+          "wealth": 1471,
+          "food": 204
+        },
+        "day60": {
+          "founders": 203,
+          "alive": 205,
+          "births": 9,
+          "wealthGini": 0.17536335636393907,
+          "foodGini": 0.3985365853658537,
+          "topShare": 0.1447098976109215,
+          "pocketGini": 0.17536335636393907,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 51,
+          "housed": 203,
+          "wealth": 1465,
+          "food": 240
+        },
+        "day30": 518,
+        "annual": {
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 486,
+          "gathered": 48779,
+          "consumed": 48410,
+          "donated": 3412,
+          "unclaimed": 5055
+        },
+        "winter": {
+          "personTicks": 526982,
+          "hungryTicks": 29962,
+          "criticalTicks": 14743,
+          "emptyTicks": 215954,
+          "starvedTicks": 27028,
+          "thirstTicks": 19531,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 399,
+          "gathered": 8056,
+          "consumed": 8584,
+          "donated": 843,
+          "unclaimed": 1651,
+          "housed": {
+            "n": 303,
+            "survived": 148
+          },
+          "unhoused": {
+            "n": 211,
+            "survived": 57
+          },
+          "stored": {
+            "n": 0,
+            "survived": 0
+          },
+          "noStore": {
+            "n": 514,
+            "survived": 205
+          },
+          "poor": {
+            "n": 144,
+            "survived": 71
+          },
+          "rich": {
+            "n": 197,
+            "survived": 71
+          },
+          "hungerDeaths": 71,
+          "thirstDeaths": 245
+        },
+        "survivors": {
+          "n": 203,
+          "preGini": 0.19001765963379497,
+          "finalGini": 0.17607018091820487
+        },
+        "common": {
+          "n": 7,
+          "preGini": 0.17714285714285713,
+          "finalGini": 0.2111801242236025
+        }
+      },
+      "stockpile": {
+        "pre": {
+          "founders": 529,
+          "alive": 534,
+          "births": 5,
+          "wealthGini": 0.22098070521414992,
+          "foodGini": 0.46948343117815533,
+          "topShare": 0.18482921780275025,
+          "pocketGini": 0.17894697210105368,
+          "storedFood": 2585,
+          "storers": 295,
+          "foodless": 13,
+          "housed": 306,
+          "wealth": 6763,
+          "food": 3468
+        },
+        "end": {
+          "founders": 206,
+          "alive": 211,
+          "births": 9,
+          "wealthGini": 0.2356487416989585,
+          "foodGini": 0.6535369492715464,
+          "topShare": 0.15493920972644376,
+          "pocketGini": 0.2356487416989585,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 119,
+          "housed": 202,
+          "wealth": 1316,
+          "food": 135
+        },
+        "day60": {
+          "founders": 196,
+          "alive": 201,
+          "births": 9,
+          "wealthGini": 0.2129743439664423,
+          "foodGini": 0.5241036198318751,
+          "topShare": 0.14972549019607845,
+          "pocketGini": 0.2129743439664423,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 83,
+          "housed": 192,
+          "wealth": 1275,
+          "food": 174
+        },
+        "day30": 532,
+        "annual": {
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 2659,
+          "withdrawn": 2637,
+          "redistributed": 0,
+          "inherited": 499,
+          "gathered": 51609,
+          "consumed": 51288,
+          "donated": 3980,
+          "unclaimed": 5087
+        },
+        "winter": {
+          "personTicks": 644114,
+          "hungryTicks": 31472,
+          "criticalTicks": 14245,
+          "emptyTicks": 230526,
+          "starvedTicks": 28223,
+          "thirstTicks": 20555,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 2586,
+          "redistributed": 0,
+          "inherited": 388,
+          "gathered": 7676,
+          "consumed": 10750,
+          "donated": 1150,
+          "unclaimed": 1752,
+          "housed": {
+            "n": 306,
+            "survived": 152
+          },
+          "unhoused": {
+            "n": 223,
+            "survived": 54
+          },
+          "stored": {
+            "n": 295,
+            "survived": 151
+          },
+          "noStore": {
+            "n": 234,
+            "survived": 55
+          },
+          "poor": {
+            "n": 169,
+            "survived": 49
+          },
+          "rich": {
+            "n": 145,
+            "survived": 80
+          },
+          "hungerDeaths": 67,
+          "thirstDeaths": 260
+        },
+        "survivors": {
+          "n": 196,
+          "preGini": 0.2182934149269464,
+          "finalGini": 0.2015972659847787
+        },
+        "common": {
+          "n": 7,
+          "preGini": 0.1693121693121693,
+          "finalGini": 0.18285714285714286
+        }
+      },
+      "barter": {
+        "pre": {
+          "founders": 522,
+          "alive": 540,
+          "births": 18,
+          "wealthGini": 0.18892743344639737,
+          "foodGini": 0.23394942331112545,
+          "topShare": 0.14222941720629048,
+          "pocketGini": 0.18892743344639737,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 21,
+          "housed": 327,
+          "wealth": 4324,
+          "food": 1034
+        },
+        "end": {
+          "founders": 198,
+          "alive": 202,
+          "births": 18,
+          "wealthGini": 0.1964757103906154,
+          "foodGini": 0.43370219374878666,
+          "topShare": 0.1481373265157049,
+          "pocketGini": 0.1964757103906154,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 60,
+          "housed": 198,
+          "wealth": 1369,
+          "food": 204
+        },
+        "day60": {
+          "founders": 197,
+          "alive": 201,
+          "births": 18,
+          "wealthGini": 0.21308162968171276,
+          "foodGini": 0.3810133879956441,
+          "topShare": 0.14917915774446824,
+          "pocketGini": 0.21308162968171276,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 46,
+          "housed": 197,
+          "wealth": 1401,
+          "food": 233
+        },
+        "day30": 523,
+        "annual": {
+          "trades": 7370,
+          "foodTrades": 6756,
+          "offered": 57299,
+          "declined": 41535,
+          "expired": 8391,
+          "repeated": 724,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 468,
+          "gathered": 48885,
+          "consumed": 48481,
+          "donated": 2802,
+          "unclaimed": 5036
+        },
+        "winter": {
+          "personTicks": 541771,
+          "hungryTicks": 33263,
+          "criticalTicks": 16151,
+          "emptyTicks": 224750,
+          "starvedTicks": 30326,
+          "thirstTicks": 19306,
+          "trades": 869,
+          "foodTrades": 869,
+          "offered": 7810,
+          "declined": 5754,
+          "expired": 1201,
+          "repeated": 118,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 432,
+          "gathered": 8092,
+          "consumed": 8664,
+          "donated": 696,
+          "unclaimed": 1662,
+          "housed": {
+            "n": 327,
+            "survived": 146
+          },
+          "unhoused": {
+            "n": 195,
+            "survived": 52
+          },
+          "stored": {
+            "n": 0,
+            "survived": 0
+          },
+          "noStore": {
+            "n": 522,
+            "survived": 198
+          },
+          "poor": {
+            "n": 155,
+            "survived": 72
+          },
+          "rich": {
+            "n": 190,
+            "survived": 60
+          },
+          "hungerDeaths": 83,
+          "thirstDeaths": 255
+        },
+        "survivors": {
+          "n": 197,
+          "preGini": 0.17653076900448125,
+          "finalGini": 0.20255773474426295
+        },
+        "common": {
+          "n": 7,
+          "preGini": 0.11027568922305764,
+          "finalGini": 0.14016172506738545
+        }
+      },
+      "both": {
+        "pre": {
+          "founders": 506,
+          "alive": 518,
+          "births": 12,
+          "wealthGini": 0.22870269171833896,
+          "foodGini": 0.46284516351405985,
+          "topShare": 0.1815931721194879,
+          "pocketGini": 0.19588392659590873,
+          "storedFood": 2999,
+          "storers": 304,
+          "foodless": 11,
+          "housed": 309,
+          "wealth": 7030,
+          "food": 3887
+        },
+        "end": {
+          "founders": 261,
+          "alive": 272,
+          "births": 18,
+          "wealthGini": 0.25806614886254875,
+          "foodGini": 0.6229734576757532,
+          "topShare": 0.16382978723404257,
+          "pocketGini": 0.2567421169094597,
+          "storedFood": 3,
+          "storers": 1,
+          "foodless": 139,
+          "housed": 238,
+          "wealth": 1598,
+          "food": 205
+        },
+        "day60": {
+          "founders": 248,
+          "alive": 259,
+          "births": 18,
+          "wealthGini": 0.24063498588213417,
+          "foodGini": 0.4820949630109935,
+          "topShare": 0.1597591888466413,
+          "pocketGini": 0.23961282029897024,
+          "storedFood": 4,
+          "storers": 2,
+          "foodless": 88,
+          "housed": 231,
+          "wealth": 1578,
+          "food": 262
+        },
+        "day30": 507,
+        "annual": {
+          "trades": 7662,
+          "foodTrades": 7054,
+          "offered": 60037,
+          "declined": 43461,
+          "expired": 8911,
+          "repeated": 903,
+          "deposited": 3067,
+          "withdrawn": 3037,
+          "redistributed": 1,
+          "inherited": 391,
+          "gathered": 50345,
+          "consumed": 49910,
+          "donated": 3016,
+          "unclaimed": 4858
+        },
+        "winter": {
+          "personTicks": 655859,
+          "hungryTicks": 26458,
+          "criticalTicks": 12432,
+          "emptyTicks": 204029,
+          "starvedTicks": 23953,
+          "thirstTicks": 16052,
+          "trades": 1295,
+          "foodTrades": 1294,
+          "offered": 11755,
+          "declined": 8704,
+          "expired": 1764,
+          "repeated": 261,
+          "deposited": 0,
+          "withdrawn": 2998,
+          "redistributed": 1,
+          "inherited": 318,
+          "gathered": 7396,
+          "consumed": 10898,
+          "donated": 847,
+          "unclaimed": 1263,
+          "housed": {
+            "n": 309,
+            "survived": 198
+          },
+          "unhoused": {
+            "n": 197,
+            "survived": 63
+          },
+          "stored": {
+            "n": 304,
+            "survived": 197
+          },
+          "noStore": {
+            "n": 202,
+            "survived": 64
+          },
+          "poor": {
+            "n": 196,
+            "survived": 66
+          },
+          "rich": {
+            "n": 133,
+            "survived": 102
+          },
+          "hungerDeaths": 61,
+          "thirstDeaths": 191
+        },
+        "survivors": {
+          "n": 248,
+          "preGini": 0.20528806856180387,
+          "finalGini": 0.2254782445611403
+        },
+        "common": {
+          "n": 7,
+          "preGini": 0.1565217391304348,
+          "finalGini": 0.0646900269541779
+        }
+      },
+      "noInheritance": {
+        "pre": {
+          "founders": 497,
+          "alive": 508,
+          "births": 11,
+          "wealthGini": 0.23480018082572585,
+          "foodGini": 0.45135982439132044,
+          "topShare": 0.1810054270208512,
+          "pocketGini": 0.19512630472968312,
+          "storedFood": 3120,
+          "storers": 314,
+          "foodless": 11,
+          "housed": 315,
+          "wealth": 7002,
+          "food": 3996
+        },
+        "end": {
+          "founders": 240,
+          "alive": 248,
+          "births": 18,
+          "wealthGini": 0.31581857025061844,
+          "foodGini": 0.622482752190938,
+          "topShare": 0.18079008520526724,
+          "pocketGini": 0.31581857025061844,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 130,
+          "housed": 217,
+          "wealth": 1291,
+          "food": 173
+        },
+        "day60": {
+          "founders": 227,
+          "alive": 235,
+          "births": 18,
+          "wealthGini": 0.29952945990180035,
+          "foodGini": 0.544089202412106,
+          "topShare": 0.17467948717948717,
+          "pocketGini": 0.3003361258509785,
+          "storedFood": 1,
+          "storers": 1,
+          "foodless": 103,
+          "housed": 214,
+          "wealth": 1248,
+          "food": 187
+        },
+        "day30": 499,
+        "annual": {
+          "trades": 7526,
+          "foodTrades": 6893,
+          "offered": 59919,
+          "declined": 43745,
+          "expired": 8648,
+          "repeated": 856,
+          "deposited": 3211,
+          "withdrawn": 3185,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 50023,
+          "consumed": 49476,
+          "donated": 2868,
+          "unclaimed": 5351
+        },
+        "winter": {
+          "personTicks": 662398,
+          "hungryTicks": 27649,
+          "criticalTicks": 13749,
+          "emptyTicks": 198477,
+          "starvedTicks": 25398,
+          "thirstTicks": 15962,
+          "trades": 1365,
+          "foodTrades": 1365,
+          "offered": 12240,
+          "declined": 9073,
+          "expired": 1816,
+          "repeated": 230,
+          "deposited": 0,
+          "withdrawn": 3120,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 7422,
+          "consumed": 10924,
+          "donated": 801,
+          "unclaimed": 1609,
+          "housed": {
+            "n": 315,
+            "survived": 179
+          },
+          "unhoused": {
+            "n": 182,
+            "survived": 61
+          },
+          "stored": {
+            "n": 314,
+            "survived": 179
+          },
+          "noStore": {
+            "n": 183,
+            "survived": 61
+          },
+          "poor": {
+            "n": 129,
+            "survived": 46
+          },
+          "rich": {
+            "n": 140,
+            "survived": 95
+          },
+          "hungerDeaths": 77,
+          "thirstDeaths": 190
+        },
+        "survivors": {
+          "n": 227,
+          "preGini": 0.22160397986296315,
+          "finalGini": 0.27583380730493273
+        },
+        "common": {
+          "n": 3,
+          "preGini": 0.08695652173913043,
+          "finalGini": 0.10526315789473684
+        }
+      },
+      "m3": {
+        "pre": {
+          "founders": 513,
+          "alive": 520,
+          "births": 7,
+          "wealthGini": 0.18074644219142405,
+          "foodGini": 0.20507404360345538,
+          "topShare": 0.139540507859734,
+          "pocketGini": 0.18074644219142405,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 12,
+          "housed": 303,
+          "wealth": 4135,
+          "food": 935
+        },
+        "end": {
+          "founders": 163,
+          "alive": 166,
+          "births": 8,
+          "wealthGini": 0.239027741503242,
+          "foodGini": 0.4227788346367928,
+          "topShare": 0.16060320452403393,
+          "pocketGini": 0.239027741503242,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 46,
+          "housed": 161,
+          "wealth": 1061,
+          "food": 171
+        },
+        "day60": {
+          "founders": 163,
+          "alive": 166,
+          "births": 8,
+          "wealthGini": 0.23894856097082726,
+          "foodGini": 0.3486587860877472,
+          "topShare": 0.1546112115732369,
+          "pocketGini": 0.23894856097082726,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 33,
+          "housed": 162,
+          "wealth": 1106,
+          "food": 212
+        },
+        "day30": 516,
+        "annual": {
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 48266,
+          "consumed": 47623,
+          "donated": 3524,
+          "unclaimed": 5679
+        },
+        "winter": {
+          "personTicks": 486012,
+          "hungryTicks": 33853,
+          "criticalTicks": 16606,
+          "emptyTicks": 204642,
+          "starvedTicks": 29471,
+          "thirstTicks": 19395,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 7560,
+          "consumed": 7870,
+          "donated": 782,
+          "unclaimed": 2220,
+          "housed": {
+            "n": 303,
+            "survived": 122
+          },
+          "unhoused": {
+            "n": 210,
+            "survived": 41
+          },
+          "stored": {
+            "n": 0,
+            "survived": 0
+          },
+          "noStore": {
+            "n": 513,
+            "survived": 163
+          },
+          "poor": {
+            "n": 143,
+            "survived": 57
+          },
+          "rich": {
+            "n": 188,
+            "survived": 47
+          },
+          "hungerDeaths": 80,
+          "thirstDeaths": 275
+        },
+        "survivors": {
+          "n": 163,
+          "preGini": 0.19211698462055635,
+          "finalGini": 0.2292318483961119
+        },
+        "common": {
+          "n": 4,
+          "preGini": 0.171875,
+          "finalGini": 0.20833333333333334
+        }
+      },
+      "locked": {
+        "pre": {
+          "founders": 506,
+          "alive": 518,
+          "births": 12,
+          "wealthGini": 0.22870269171833896,
+          "foodGini": 0.46284516351405985,
+          "topShare": 0.1815931721194879,
+          "pocketGini": 0.19588392659590873,
+          "storedFood": 2999,
+          "storers": 304,
+          "foodless": 11,
+          "housed": 309,
+          "wealth": 7030,
+          "food": 3887
+        },
+        "end": {
+          "founders": 214,
+          "alive": 219,
+          "births": 13,
+          "wealthGini": 0.2445842792322322,
+          "foodGini": 0.4230185617724283,
+          "topShare": 0.16940768746061755,
+          "pocketGini": 0.22818638498572652,
+          "storedFood": 1776,
+          "storers": 155,
+          "foodless": 27,
+          "housed": 214,
+          "wealth": 3174,
+          "food": 1953
+        },
+        "day60": {
+          "founders": 213,
+          "alive": 218,
+          "births": 13,
+          "wealthGini": 0.24420657054933392,
+          "foodGini": 0.41208028217258075,
+          "topShare": 0.1711411505815781,
+          "pocketGini": 0.23824358932797354,
+          "storedFood": 1766,
+          "storers": 154,
+          "foodless": 22,
+          "housed": 213,
+          "wealth": 3181,
+          "food": 1982
+        },
+        "day30": 507,
+        "annual": {
+          "trades": 7188,
+          "foodTrades": 6580,
+          "offered": 55182,
+          "declined": 39724,
+          "expired": 8268,
+          "repeated": 782,
+          "deposited": 3066,
+          "withdrawn": 39,
+          "redistributed": 0,
+          "inherited": 759,
+          "gathered": 50630,
+          "consumed": 47353,
+          "donated": 2871,
+          "unclaimed": 6134
+        },
+        "winter": {
+          "personTicks": 519055,
+          "hungryTicks": 30924,
+          "criticalTicks": 14767,
+          "emptyTicks": 222563,
+          "starvedTicks": 14352,
+          "thirstTicks": 18364,
+          "trades": 828,
+          "foodTrades": 827,
+          "offered": 6902,
+          "declined": 4959,
+          "expired": 1123,
+          "repeated": 139,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 693,
+          "gathered": 7725,
+          "consumed": 8360,
+          "donated": 703,
+          "unclaimed": 2592,
+          "housed": {
+            "n": 309,
+            "survived": 155
+          },
+          "unhoused": {
+            "n": 197,
+            "survived": 59
+          },
+          "stored": {
+            "n": 304,
+            "survived": 154
+          },
+          "noStore": {
+            "n": 202,
+            "survived": 60
+          },
+          "poor": {
+            "n": 196,
+            "survived": 62
+          },
+          "rich": {
+            "n": 133,
+            "survived": 72
+          },
+          "hungerDeaths": 70,
+          "thirstDeaths": 230
+        },
+        "survivors": {
+          "n": 213,
+          "preGini": 0.20737089201877934,
+          "finalGini": 0.2349914619085198
+        },
+        "common": {
+          "n": 4,
+          "preGini": 0.14705882352941177,
+          "finalGini": 0.13709677419354838
+        }
+      },
+      "noWinterBarter": {
+        "pre": {
+          "founders": 506,
+          "alive": 518,
+          "births": 12,
+          "wealthGini": 0.22870269171833896,
+          "foodGini": 0.46284516351405985,
+          "topShare": 0.1815931721194879,
+          "pocketGini": 0.19588392659590873,
+          "storedFood": 2999,
+          "storers": 304,
+          "foodless": 11,
+          "housed": 309,
+          "wealth": 7030,
+          "food": 3887
+        },
+        "end": {
+          "founders": 263,
+          "alive": 272,
+          "births": 19,
+          "wealthGini": 0.2523153345307589,
+          "foodGini": 0.6513763197586727,
+          "topShare": 0.15954198473282444,
+          "pocketGini": 0.2523153345307589,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 149,
+          "housed": 238,
+          "wealth": 1572,
+          "food": 195
+        },
+        "day60": {
+          "founders": 257,
+          "alive": 266,
+          "births": 19,
+          "wealthGini": 0.2534098575437293,
+          "foodGini": 0.5523360803756115,
+          "topShare": 0.16020806241872562,
+          "pocketGini": 0.2534098575437293,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 114,
+          "housed": 238,
+          "wealth": 1538,
+          "food": 229
+        },
+        "day30": 507,
+        "annual": {
+          "trades": 6356,
+          "foodTrades": 5749,
+          "offered": 48200,
+          "declined": 34701,
+          "expired": 7143,
+          "repeated": 641,
+          "deposited": 3066,
+          "withdrawn": 3038,
+          "redistributed": 0,
+          "inherited": 367,
+          "gathered": 50308,
+          "consumed": 49884,
+          "donated": 3129,
+          "unclaimed": 4869
+        },
+        "winter": {
+          "personTicks": 655343,
+          "hungryTicks": 27373,
+          "criticalTicks": 13124,
+          "emptyTicks": 203117,
+          "starvedTicks": 24746,
+          "thirstTicks": 15668,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 10,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 2999,
+          "redistributed": 0,
+          "inherited": 291,
+          "gathered": 7357,
+          "consumed": 10843,
+          "donated": 952,
+          "unclaimed": 1311,
+          "housed": {
+            "n": 309,
+            "survived": 191
+          },
+          "unhoused": {
+            "n": 197,
+            "survived": 72
+          },
+          "stored": {
+            "n": 304,
+            "survived": 190
+          },
+          "noStore": {
+            "n": 202,
+            "survived": 73
+          },
+          "poor": {
+            "n": 196,
+            "survived": 80
+          },
+          "rich": {
+            "n": 133,
+            "survived": 95
+          },
+          "hungerDeaths": 56,
+          "thirstDeaths": 197
+        },
+        "survivors": {
+          "n": 257,
+          "preGini": 0.21185289063580162,
+          "finalGini": 0.2427264614585396
+        },
+        "common": {
+          "n": 5,
+          "preGini": 0.18701298701298702,
+          "finalGini": 0.12941176470588237
+        }
+      }
+    },
+    {
+      "seed": "여울",
+      "none": {
+        "pre": {
+          "founders": 469,
+          "alive": 483,
+          "births": 14,
+          "wealthGini": 0.20575731044949497,
+          "foodGini": 0.21233974358974358,
+          "topShare": 0.1478814732761008,
+          "pocketGini": 0.20575731044949497,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 12,
+          "housed": 342,
+          "wealth": 3611,
+          "food": 832
+        },
+        "end": {
+          "founders": 226,
+          "alive": 230,
+          "births": 16,
+          "wealthGini": 0.21922928937165181,
+          "foodGini": 0.5448229493500673,
+          "topShare": 0.15180394826412524,
+          "pocketGini": 0.21922928937165181,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 97,
+          "housed": 226,
+          "wealth": 1469,
+          "food": 194
+        },
+        "day60": {
+          "founders": 221,
+          "alive": 225,
+          "births": 16,
+          "wealthGini": 0.2226279140175598,
+          "foodGini": 0.4462780269058296,
+          "topShare": 0.15497275204359673,
+          "pocketGini": 0.2226279140175598,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 70,
+          "housed": 221,
+          "wealth": 1468,
+          "food": 223
+        },
+        "day30": 470,
+        "annual": {
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 454,
+          "gathered": 44640,
+          "consumed": 44311,
+          "donated": 2878,
+          "unclaimed": 4808
+        },
+        "winter": {
+          "personTicks": 549453,
+          "hungryTicks": 26672,
+          "criticalTicks": 11451,
+          "emptyTicks": 228945,
+          "starvedTicks": 23751,
+          "thirstTicks": 18013,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 395,
+          "gathered": 8255,
+          "consumed": 8707,
+          "donated": 944,
+          "unclaimed": 1184,
+          "housed": {
+            "n": 342,
+            "survived": 177
+          },
+          "unhoused": {
+            "n": 127,
+            "survived": 49
+          },
+          "stored": {
+            "n": 0,
+            "survived": 0
+          },
+          "noStore": {
+            "n": 469,
+            "survived": 226
+          },
+          "poor": {
+            "n": 125,
+            "survived": 65
+          },
+          "rich": {
+            "n": 128,
+            "survived": 58
+          },
+          "hungerDeaths": 51,
+          "thirstDeaths": 204
+        },
+        "survivors": {
+          "n": 221,
+          "preGini": 0.1905657870836033,
+          "finalGini": 0.2164917354729362
+        },
+        "common": {
+          "n": 20,
+          "preGini": 0.14426751592356687,
+          "finalGini": 0.26796875
+        }
+      },
+      "stockpile": {
+        "pre": {
+          "founders": 473,
+          "alive": 489,
+          "births": 16,
+          "wealthGini": 0.23957058193153544,
+          "foodGini": 0.41764968105755756,
+          "topShare": 0.17691523448878532,
+          "pocketGini": 0.21742721904368006,
+          "storedFood": 3306,
+          "storers": 340,
+          "foodless": 13,
+          "housed": 342,
+          "wealth": 6866,
+          "food": 4092
+        },
+        "end": {
+          "founders": 329,
+          "alive": 348,
+          "births": 25,
+          "wealthGini": 0.26446958812260535,
+          "foodGini": 0.6938294010889292,
+          "topShare": 0.16374999999999998,
+          "pocketGini": 0.26235902424963065,
+          "storedFood": 6,
+          "storers": 2,
+          "foodless": 213,
+          "housed": 293,
+          "wealth": 1920,
+          "food": 190
+        },
+        "day60": {
+          "founders": 313,
+          "alive": 332,
+          "births": 25,
+          "wealthGini": 0.2595574301413967,
+          "foodGini": 0.6284534690486082,
+          "topShare": 0.16244082062072593,
+          "pocketGini": 0.25818373812038015,
+          "storedFood": 7,
+          "storers": 3,
+          "foodless": 175,
+          "housed": 281,
+          "wealth": 1901,
+          "food": 232
+        },
+        "day30": 473,
+        "annual": {
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 3363,
+          "withdrawn": 3355,
+          "redistributed": 0,
+          "inherited": 366,
+          "gathered": 47105,
+          "consumed": 46865,
+          "donated": 3196,
+          "unclaimed": 4324
+        },
+        "winter": {
+          "personTicks": 684539,
+          "hungryTicks": 21596,
+          "criticalTicks": 10357,
+          "emptyTicks": 188594,
+          "starvedTicks": 19512,
+          "thirstTicks": 11488,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 3303,
+          "redistributed": 0,
+          "inherited": 301,
+          "gathered": 7183,
+          "consumed": 11003,
+          "donated": 980,
+          "unclaimed": 620,
+          "housed": {
+            "n": 342,
+            "survived": 254
+          },
+          "unhoused": {
+            "n": 131,
+            "survived": 75
+          },
+          "stored": {
+            "n": 340,
+            "survived": 253
+          },
+          "noStore": {
+            "n": 133,
+            "survived": 76
+          },
+          "poor": {
+            "n": 152,
+            "survived": 97
+          },
+          "rich": {
+            "n": 121,
+            "survived": 101
+          },
+          "hungerDeaths": 40,
+          "thirstDeaths": 110
+        },
+        "survivors": {
+          "n": 313,
+          "preGini": 0.22042655134660824,
+          "finalGini": 0.22644428839349323
+        },
+        "common": {
+          "n": 20,
+          "preGini": 0.18734567901234567,
+          "finalGini": 0.3141025641025641
+        }
+      },
+      "barter": {
+        "pre": {
+          "founders": 469,
+          "alive": 490,
+          "births": 21,
+          "wealthGini": 0.19856549378986596,
+          "foodGini": 0.22941277991111877,
+          "topShare": 0.1451401624312287,
+          "pocketGini": 0.19856549378986596,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 14,
+          "housed": 348,
+          "wealth": 3817,
+          "food": 946
+        },
+        "end": {
+          "founders": 236,
+          "alive": 248,
+          "births": 23,
+          "wealthGini": 0.233417698966652,
+          "foodGini": 0.5793411972396084,
+          "topShare": 0.15607537361923327,
+          "pocketGini": 0.233417698966652,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 115,
+          "housed": 236,
+          "wealth": 1539,
+          "food": 201
+        },
+        "day60": {
+          "founders": 233,
+          "alive": 244,
+          "births": 23,
+          "wealthGini": 0.23136190040531485,
+          "foodGini": 0.5331835007932311,
+          "topShare": 0.15807916937053862,
+          "pocketGini": 0.23136190040531485,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 102,
+          "housed": 233,
+          "wealth": 1541,
+          "food": 217
+        },
+        "day30": 469,
+        "annual": {
+          "trades": 6174,
+          "foodTrades": 5738,
+          "offered": 51528,
+          "declined": 37766,
+          "expired": 7587,
+          "repeated": 804,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 421,
+          "gathered": 44673,
+          "consumed": 44343,
+          "donated": 2340,
+          "unclaimed": 4715
+        },
+        "winter": {
+          "personTicks": 559160,
+          "hungryTicks": 25290,
+          "criticalTicks": 11671,
+          "emptyTicks": 217355,
+          "starvedTicks": 22879,
+          "thirstTicks": 16511,
+          "trades": 889,
+          "foodTrades": 889,
+          "offered": 8072,
+          "declined": 5888,
+          "expired": 1298,
+          "repeated": 159,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 379,
+          "gathered": 8246,
+          "consumed": 8789,
+          "donated": 717,
+          "unclaimed": 1047,
+          "housed": {
+            "n": 348,
+            "survived": 182
+          },
+          "unhoused": {
+            "n": 121,
+            "survived": 54
+          },
+          "stored": {
+            "n": 0,
+            "survived": 0
+          },
+          "noStore": {
+            "n": 469,
+            "survived": 236
+          },
+          "poor": {
+            "n": 148,
+            "survived": 74
+          },
+          "rich": {
+            "n": 154,
+            "survived": 75
+          },
+          "hungerDeaths": 41,
+          "thirstDeaths": 203
+        },
+        "survivors": {
+          "n": 233,
+          "preGini": 0.16738882658340318,
+          "finalGini": 0.21756947514009098
+        },
+        "common": {
+          "n": 20,
+          "preGini": 0.19090909090909092,
+          "finalGini": 0.2016949152542373
+        }
+      },
+      "both": {
+        "pre": {
+          "founders": 447,
+          "alive": 460,
+          "births": 13,
+          "wealthGini": 0.23036025531607987,
+          "foodGini": 0.37257247956919926,
+          "topShare": 0.165192148189107,
+          "pocketGini": 0.2069698262877799,
+          "storedFood": 3770,
+          "storers": 344,
+          "foodless": 11,
+          "housed": 345,
+          "wealth": 7234,
+          "food": 4586
+        },
+        "end": {
+          "founders": 359,
+          "alive": 383,
+          "births": 24,
+          "wealthGini": 0.2953012691916086,
+          "foodGini": 0.6146985724924408,
+          "topShare": 0.18083976833976834,
+          "pocketGini": 0.2916018150016477,
+          "storedFood": 12,
+          "storers": 5,
+          "foodless": 189,
+          "housed": 310,
+          "wealth": 2072,
+          "food": 291
+        },
+        "day60": {
+          "founders": 348,
+          "alive": 372,
+          "births": 24,
+          "wealthGini": 0.30087599833193446,
+          "foodGini": 0.5619559651817716,
+          "topShare": 0.18399607265586648,
+          "pocketGini": 0.298041436669751,
+          "storedFood": 15,
+          "storers": 8,
+          "foodless": 160,
+          "housed": 304,
+          "wealth": 2037,
+          "food": 336
+        },
+        "day30": 448,
+        "annual": {
+          "trades": 6508,
+          "foodTrades": 6073,
+          "offered": 55832,
+          "declined": 41186,
+          "expired": 8134,
+          "repeated": 1077,
+          "deposited": 3817,
+          "withdrawn": 3796,
+          "redistributed": 0,
+          "inherited": 246,
+          "gathered": 45093,
+          "consumed": 44814,
+          "donated": 2166,
+          "unclaimed": 4205
+        },
+        "winter": {
+          "personTicks": 660781,
+          "hungryTicks": 12434,
+          "criticalTicks": 5519,
+          "emptyTicks": 133108,
+          "starvedTicks": 11159,
+          "thirstTicks": 6431,
+          "trades": 1361,
+          "foodTrades": 1361,
+          "offered": 11944,
+          "declined": 8808,
+          "expired": 1784,
+          "repeated": 367,
+          "deposited": 0,
+          "withdrawn": 3758,
+          "redistributed": 0,
+          "inherited": 166,
+          "gathered": 6443,
+          "consumed": 10692,
+          "donated": 551,
+          "unclaimed": 400,
+          "housed": {
+            "n": 345,
+            "survived": 291
+          },
+          "unhoused": {
+            "n": 102,
+            "survived": 68
+          },
+          "stored": {
+            "n": 344,
+            "survived": 290
+          },
+          "noStore": {
+            "n": 103,
+            "survived": 69
+          },
+          "poor": {
+            "n": 143,
+            "survived": 102
+          },
+          "rich": {
+            "n": 124,
+            "survived": 113
+          },
+          "hungerDeaths": 16,
+          "thirstDeaths": 72
+        },
+        "survivors": {
+          "n": 348,
+          "preGini": 0.2028653362480314,
+          "finalGini": 0.2785064433961717
+        },
+        "common": {
+          "n": 20,
+          "preGini": 0.14468599033816426,
+          "finalGini": 0.3004
+        }
+      },
+      "noInheritance": {
+        "pre": {
+          "founders": 458,
+          "alive": 475,
+          "births": 17,
+          "wealthGini": 0.23721247022026046,
+          "foodGini": 0.3829589868711514,
+          "topShare": 0.16800888642043876,
+          "pocketGini": 0.21318393798074012,
+          "storedFood": 3726,
+          "storers": 349,
+          "foodless": 9,
+          "housed": 354,
+          "wealth": 7202,
+          "food": 4530
+        },
+        "end": {
+          "founders": 356,
+          "alive": 377,
+          "births": 28,
+          "wealthGini": 0.2990974455575994,
+          "foodGini": 0.7094222119709376,
+          "topShare": 0.17531613555892767,
+          "pocketGini": 0.2975569037662546,
+          "storedFood": 10,
+          "storers": 2,
+          "foodless": 233,
+          "housed": 300,
+          "wealth": 1977,
+          "food": 230
+        },
+        "day60": {
+          "founders": 338,
+          "alive": 359,
+          "births": 28,
+          "wealthGini": 0.3016472294973289,
+          "foodGini": 0.6466214394824333,
+          "topShare": 0.17828175026680898,
+          "pocketGini": 0.3001303095149856,
+          "storedFood": 10,
+          "storers": 2,
+          "foodless": 193,
+          "housed": 287,
+          "wealth": 1874,
+          "food": 248
+        },
+        "day30": 458,
+        "annual": {
+          "trades": 6741,
+          "foodTrades": 6301,
+          "offered": 56954,
+          "declined": 41760,
+          "expired": 8451,
+          "repeated": 1074,
+          "deposited": 3783,
+          "withdrawn": 3760,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 45984,
+          "consumed": 45641,
+          "donated": 2247,
+          "unclaimed": 4435
+        },
+        "winter": {
+          "personTicks": 680926,
+          "hungryTicks": 15978,
+          "criticalTicks": 7642,
+          "emptyTicks": 152807,
+          "starvedTicks": 14424,
+          "thirstTicks": 8028,
+          "trades": 1403,
+          "foodTrades": 1403,
+          "offered": 12168,
+          "declined": 8964,
+          "expired": 1802,
+          "repeated": 343,
+          "deposited": 0,
+          "withdrawn": 3716,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 6744,
+          "consumed": 10915,
+          "donated": 621,
+          "unclaimed": 600,
+          "housed": {
+            "n": 354,
+            "survived": 284
+          },
+          "unhoused": {
+            "n": 104,
+            "survived": 72
+          },
+          "stored": {
+            "n": 349,
+            "survived": 280
+          },
+          "noStore": {
+            "n": 109,
+            "survived": 76
+          },
+          "poor": {
+            "n": 123,
+            "survived": 86
+          },
+          "rich": {
+            "n": 135,
+            "survived": 119
+          },
+          "hungerDeaths": 36,
+          "thirstDeaths": 73
+        },
+        "survivors": {
+          "n": 338,
+          "preGini": 0.20882012644013698,
+          "finalGini": 0.26603385047572436
+        },
+        "common": {
+          "n": 17,
+          "preGini": 0.173316014102802,
+          "finalGini": 0.23072529982866932
+        }
+      },
+      "m3": {
+        "pre": {
+          "founders": 454,
+          "alive": 468,
+          "births": 14,
+          "wealthGini": 0.21055871212121213,
+          "foodGini": 0.20101868415821905,
+          "topShare": 0.14801136363636364,
+          "pocketGini": 0.21055871212121213,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 15,
+          "housed": 345,
+          "wealth": 3520,
+          "food": 860
+        },
+        "end": {
+          "founders": 199,
+          "alive": 204,
+          "births": 16,
+          "wealthGini": 0.25184284240011795,
+          "foodGini": 0.5100045866299736,
+          "topShare": 0.16006683375104427,
+          "pocketGini": 0.25184284240011795,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 80,
+          "housed": 199,
+          "wealth": 1197,
+          "food": 171
+        },
+        "day60": {
+          "founders": 199,
+          "alive": 204,
+          "births": 16,
+          "wealthGini": 0.24844990971123576,
+          "foodGini": 0.4477671451355662,
+          "topShare": 0.16267318663406682,
+          "pocketGini": 0.24844990971123576,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 63,
+          "housed": 199,
+          "wealth": 1227,
+          "food": 209
+        },
+        "day30": 454,
+        "annual": {
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 43210,
+          "consumed": 42667,
+          "donated": 2764,
+          "unclaimed": 5244
+        },
+        "winter": {
+          "personTicks": 512794,
+          "hungryTicks": 27035,
+          "criticalTicks": 12082,
+          "emptyTicks": 210217,
+          "starvedTicks": 23302,
+          "thirstTicks": 17549,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 7741,
+          "consumed": 8061,
+          "donated": 804,
+          "unclaimed": 1507,
+          "housed": {
+            "n": 345,
+            "survived": 164
+          },
+          "unhoused": {
+            "n": 109,
+            "survived": 35
+          },
+          "stored": {
+            "n": 0,
+            "survived": 0
+          },
+          "noStore": {
+            "n": 454,
+            "survived": 199
+          },
+          "poor": {
+            "n": 128,
+            "survived": 57
+          },
+          "rich": {
+            "n": 143,
+            "survived": 60
+          },
+          "hungerDeaths": 48,
+          "thirstDeaths": 218
+        },
+        "survivors": {
+          "n": 199,
+          "preGini": 0.19361043628739724,
+          "finalGini": 0.2315085632242847
+        },
+        "common": {
+          "n": 7,
+          "preGini": 0.17032967032967034,
+          "finalGini": 0.2490842490842491
+        }
+      },
+      "locked": {
+        "pre": {
+          "founders": 447,
+          "alive": 460,
+          "births": 13,
+          "wealthGini": 0.23036025531607987,
+          "foodGini": 0.37257247956919926,
+          "topShare": 0.165192148189107,
+          "pocketGini": 0.2069698262877799,
+          "storedFood": 3770,
+          "storers": 344,
+          "foodless": 11,
+          "housed": 345,
+          "wealth": 7234,
+          "food": 4586
+        },
+        "end": {
+          "founders": 250,
+          "alive": 257,
+          "births": 14,
+          "wealthGini": 0.23771747803752905,
+          "foodGini": 0.35454567884391824,
+          "topShare": 0.15527920019507435,
+          "pocketGini": 0.2118246446069267,
+          "storedFood": 2488,
+          "storers": 202,
+          "foodless": 31,
+          "housed": 250,
+          "wealth": 4101,
+          "food": 2681
+        },
+        "day60": {
+          "founders": 249,
+          "alive": 256,
+          "births": 14,
+          "wealthGini": 0.23997722225602336,
+          "foodGini": 0.35403097283813745,
+          "topShare": 0.15585300559746895,
+          "pocketGini": 0.2055661079718998,
+          "storedFood": 2472,
+          "storers": 201,
+          "foodless": 28,
+          "housed": 249,
+          "wealth": 4109,
+          "food": 2706
+        },
+        "day30": 448,
+        "annual": {
+          "trades": 6051,
+          "foodTrades": 5616,
+          "offered": 51708,
+          "declined": 38064,
+          "expired": 7592,
+          "repeated": 904,
+          "deposited": 3814,
+          "withdrawn": 38,
+          "redistributed": 0,
+          "inherited": 861,
+          "gathered": 46452,
+          "consumed": 42545,
+          "donated": 2343,
+          "unclaimed": 5746
+        },
+        "winter": {
+          "personTicks": 532680,
+          "hungryTicks": 18283,
+          "criticalTicks": 7450,
+          "emptyTicks": 204880,
+          "starvedTicks": 4245,
+          "thirstTicks": 16420,
+          "trades": 908,
+          "foodTrades": 908,
+          "offered": 7852,
+          "declined": 5716,
+          "expired": 1240,
+          "repeated": 196,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 800,
+          "gathered": 7879,
+          "consumed": 8492,
+          "donated": 742,
+          "unclaimed": 1972,
+          "housed": {
+            "n": 345,
+            "survived": 203
+          },
+          "unhoused": {
+            "n": 102,
+            "survived": 47
+          },
+          "stored": {
+            "n": 344,
+            "survived": 202
+          },
+          "noStore": {
+            "n": 103,
+            "survived": 48
+          },
+          "poor": {
+            "n": 143,
+            "survived": 68
+          },
+          "rich": {
+            "n": 124,
+            "survived": 77
+          },
+          "hungerDeaths": 25,
+          "thirstDeaths": 179
+        },
+        "survivors": {
+          "n": 249,
+          "preGini": 0.20367736004257997,
+          "finalGini": 0.22647140115691766
+        },
+        "common": {
+          "n": 10,
+          "preGini": 0.1009433962264151,
+          "finalGini": 0.11584158415841585
+        }
+      },
+      "noWinterBarter": {
+        "pre": {
+          "founders": 447,
+          "alive": 460,
+          "births": 13,
+          "wealthGini": 0.23036025531607987,
+          "foodGini": 0.37257247956919926,
+          "topShare": 0.165192148189107,
+          "pocketGini": 0.2069698262877799,
+          "storedFood": 3770,
+          "storers": 344,
+          "foodless": 11,
+          "housed": 345,
+          "wealth": 7234,
+          "food": 4586
+        },
+        "end": {
+          "founders": 365,
+          "alive": 387,
+          "births": 24,
+          "wealthGini": 0.2789133131432786,
+          "foodGini": 0.639230268271675,
+          "topShare": 0.16655454108601636,
+          "pocketGini": 0.2794602243759528,
+          "storedFood": 3,
+          "storers": 2,
+          "foodless": 212,
+          "housed": 316,
+          "wealth": 2081,
+          "food": 246
+        },
+        "day60": {
+          "founders": 356,
+          "alive": 378,
+          "births": 24,
+          "wealthGini": 0.28455623494534,
+          "foodGini": 0.638711612938417,
+          "topShare": 0.1722762645914397,
+          "pocketGini": 0.284814402260796,
+          "storedFood": 4,
+          "storers": 3,
+          "foodless": 197,
+          "housed": 311,
+          "wealth": 2056,
+          "food": 291
+        },
+        "day30": 448,
+        "annual": {
+          "trades": 5136,
+          "foodTrades": 4701,
+          "offered": 43759,
+          "declined": 32277,
+          "expired": 6346,
+          "repeated": 708,
+          "deposited": 3814,
+          "withdrawn": 3806,
+          "redistributed": 0,
+          "inherited": 253,
+          "gathered": 44998,
+          "consumed": 44771,
+          "donated": 2349,
+          "unclaimed": 4105
+        },
+        "winter": {
+          "personTicks": 659712,
+          "hungryTicks": 14474,
+          "criticalTicks": 6607,
+          "emptyTicks": 143238,
+          "starvedTicks": 12984,
+          "thirstTicks": 6340,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 13,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 3768,
+          "redistributed": 0,
+          "inherited": 173,
+          "gathered": 6327,
+          "consumed": 10627,
+          "donated": 739,
+          "unclaimed": 323,
+          "housed": {
+            "n": 345,
+            "survived": 293
+          },
+          "unhoused": {
+            "n": 102,
+            "survived": 72
+          },
+          "stored": {
+            "n": 344,
+            "survived": 292
+          },
+          "noStore": {
+            "n": 103,
+            "survived": 73
+          },
+          "poor": {
+            "n": 143,
+            "survived": 101
+          },
+          "rich": {
+            "n": 124,
+            "survived": 112
+          },
+          "hungerDeaths": 30,
+          "thirstDeaths": 54
+        },
+        "survivors": {
+          "n": 356,
+          "preGini": 0.203386148542304,
+          "finalGini": 0.2682598356868358
+        },
+        "common": {
+          "n": 18,
+          "preGini": 0.11422902494331066,
+          "finalGini": 0.3020833333333333
+        }
+      }
+    },
+    {
+      "seed": "달빛섬",
+      "none": {
+        "pre": {
+          "founders": 544,
+          "alive": 555,
+          "births": 11,
+          "wealthGini": 0.20530873148819495,
+          "foodGini": 0.20898768591076283,
+          "topShare": 0.1444264569842738,
+          "pocketGini": 0.20530873148819495,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 14,
+          "housed": 351,
+          "wealth": 4324,
+          "food": 1014
+        },
+        "end": {
+          "founders": 229,
+          "alive": 232,
+          "births": 11,
+          "wealthGini": 0.19333047564615483,
+          "foodGini": 0.44392867668729735,
+          "topShare": 0.143646408839779,
+          "pocketGini": 0.19333047564615483,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 70,
+          "housed": 229,
+          "wealth": 1629,
+          "food": 234
+        },
+        "day60": {
+          "founders": 227,
+          "alive": 230,
+          "births": 11,
+          "wealthGini": 0.19395302348825588,
+          "foodGini": 0.3574683138135729,
+          "topShare": 0.14398064125831822,
+          "pocketGini": 0.19395302348825588,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 48,
+          "housed": 227,
+          "wealth": 1653,
+          "food": 271
+        },
+        "day30": 545,
+        "annual": {
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 516,
+          "gathered": 50581,
+          "consumed": 50271,
+          "donated": 3667,
+          "unclaimed": 4869
+        },
+        "winter": {
+          "personTicks": 591196,
+          "hungryTicks": 32216,
+          "criticalTicks": 15527,
+          "emptyTicks": 230076,
+          "starvedTicks": 29190,
+          "thirstTicks": 20517,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 452,
+          "gathered": 9100,
+          "consumed": 9618,
+          "donated": 1028,
+          "unclaimed": 1593,
+          "housed": {
+            "n": 351,
+            "survived": 168
+          },
+          "unhoused": {
+            "n": 193,
+            "survived": 61
+          },
+          "stored": {
+            "n": 0,
+            "survived": 0
+          },
+          "noStore": {
+            "n": 544,
+            "survived": 229
+          },
+          "poor": {
+            "n": 143,
+            "survived": 74
+          },
+          "rich": {
+            "n": 200,
+            "survived": 76
+          },
+          "hungerDeaths": 71,
+          "thirstDeaths": 252
+        },
+        "survivors": {
+          "n": 227,
+          "preGini": 0.21043674683401986,
+          "finalGini": 0.188944982153767
+        },
+        "common": {
+          "n": 31,
+          "preGini": 0.20381830151415406,
+          "finalGini": 0.1935483870967742
+        }
+      },
+      "stockpile": {
+        "pre": {
+          "founders": 540,
+          "alive": 546,
+          "births": 6,
+          "wealthGini": 0.24736331503614853,
+          "foodGini": 0.46314508218675926,
+          "topShare": 0.1902629016553067,
+          "pocketGini": 0.2035815444245677,
+          "storedFood": 3061,
+          "storers": 340,
+          "foodless": 5,
+          "housed": 354,
+          "wealth": 7189,
+          "food": 4007
+        },
+        "end": {
+          "founders": 350,
+          "alive": 361,
+          "births": 16,
+          "wealthGini": 0.26215754965135624,
+          "foodGini": 0.6949307479224377,
+          "topShare": 0.16330586524478913,
+          "pocketGini": 0.26085868540116425,
+          "storedFood": 4,
+          "storers": 1,
+          "foodless": 221,
+          "housed": 302,
+          "wealth": 2063,
+          "food": 200
+        },
+        "day60": {
+          "founders": 338,
+          "alive": 349,
+          "births": 16,
+          "wealthGini": 0.2672454982001307,
+          "foodGini": 0.6249459095959301,
+          "topShare": 0.16234537357743692,
+          "pocketGini": 0.26580086457091795,
+          "storedFood": 4,
+          "storers": 1,
+          "foodless": 180,
+          "housed": 296,
+          "wealth": 2021,
+          "food": 245
+        },
+        "day30": 541,
+        "annual": {
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 3150,
+          "withdrawn": 3120,
+          "redistributed": 0,
+          "inherited": 373,
+          "gathered": 52517,
+          "consumed": 52297,
+          "donated": 3812,
+          "unclaimed": 4306
+        },
+        "winter": {
+          "personTicks": 720788,
+          "hungryTicks": 24467,
+          "criticalTicks": 10610,
+          "emptyTicks": 211053,
+          "starvedTicks": 21780,
+          "thirstTicks": 14116,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 3057,
+          "redistributed": 0,
+          "inherited": 296,
+          "gathered": 8320,
+          "consumed": 11967,
+          "donated": 1102,
+          "unclaimed": 980,
+          "housed": {
+            "n": 354,
+            "survived": 254
+          },
+          "unhoused": {
+            "n": 186,
+            "survived": 96
+          },
+          "stored": {
+            "n": 340,
+            "survived": 246
+          },
+          "noStore": {
+            "n": 200,
+            "survived": 104
+          },
+          "poor": {
+            "n": 165,
+            "survived": 87
+          },
+          "rich": {
+            "n": 139,
+            "survived": 123
+          },
+          "hungerDeaths": 39,
+          "thirstDeaths": 156
+        },
+        "survivors": {
+          "n": 338,
+          "preGini": 0.24023417658736088,
+          "finalGini": 0.24770018939616736
+        },
+        "common": {
+          "n": 31,
+          "preGini": 0.25719852781987446,
+          "finalGini": 0.3603247750713188
+        }
+      },
+      "barter": {
+        "pre": {
+          "founders": 525,
+          "alive": 540,
+          "births": 15,
+          "wealthGini": 0.18181787903010924,
+          "foodGini": 0.22869256860931236,
+          "topShare": 0.1389388489208633,
+          "pocketGini": 0.18181787903010924,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 13,
+          "housed": 339,
+          "wealth": 4448,
+          "food": 1081
+        },
+        "end": {
+          "founders": 243,
+          "alive": 251,
+          "births": 16,
+          "wealthGini": 0.20704513324999124,
+          "foodGini": 0.47107045070745823,
+          "topShare": 0.15483870967741936,
+          "pocketGini": 0.20704513324999124,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 85,
+          "housed": 242,
+          "wealth": 1705,
+          "food": 243
+        },
+        "day60": {
+          "founders": 242,
+          "alive": 250,
+          "births": 16,
+          "wealthGini": 0.18842630385487527,
+          "foodGini": 0.3913764258555133,
+          "topShare": 0.1473922902494331,
+          "pocketGini": 0.18842630385487527,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 62,
+          "housed": 242,
+          "wealth": 1764,
+          "food": 263
+        },
+        "day30": 528,
+        "annual": {
+          "trades": 7354,
+          "foodTrades": 6798,
+          "offered": 55952,
+          "declined": 40219,
+          "expired": 8374,
+          "repeated": 727,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 568,
+          "gathered": 49741,
+          "consumed": 49417,
+          "donated": 2659,
+          "unclaimed": 4768
+        },
+        "winter": {
+          "personTicks": 611946,
+          "hungryTicks": 30568,
+          "criticalTicks": 15235,
+          "emptyTicks": 230114,
+          "starvedTicks": 27859,
+          "thirstTicks": 17541,
+          "trades": 1018,
+          "foodTrades": 1018,
+          "offered": 8910,
+          "declined": 6474,
+          "expired": 1422,
+          "repeated": 176,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 474,
+          "gathered": 9301,
+          "consumed": 9931,
+          "donated": 799,
+          "unclaimed": 1373,
+          "housed": {
+            "n": 339,
+            "survived": 189
+          },
+          "unhoused": {
+            "n": 186,
+            "survived": 54
+          },
+          "stored": {
+            "n": 0,
+            "survived": 0
+          },
+          "noStore": {
+            "n": 525,
+            "survived": 243
+          },
+          "poor": {
+            "n": 143,
+            "survived": 78
+          },
+          "rich": {
+            "n": 225,
+            "survived": 84
+          },
+          "hungerDeaths": 67,
+          "thirstDeaths": 223
+        },
+        "survivors": {
+          "n": 242,
+          "preGini": 0.17449019014983538,
+          "finalGini": 0.1788291614071022
+        },
+        "common": {
+          "n": 31,
+          "preGini": 0.1912442396313364,
+          "finalGini": 0.21453928075320267
+        }
+      },
+      "both": {
+        "pre": {
+          "founders": 511,
+          "alive": 528,
+          "births": 17,
+          "wealthGini": 0.25064193029911014,
+          "foodGini": 0.43085300894463646,
+          "topShare": 0.17839586028460544,
+          "pocketGini": 0.19761649864692063,
+          "storedFood": 3654,
+          "storers": 336,
+          "foodless": 8,
+          "housed": 342,
+          "wealth": 7730,
+          "food": 4682
+        },
+        "end": {
+          "founders": 371,
+          "alive": 387,
+          "births": 20,
+          "wealthGini": 0.27500214204220047,
+          "foodGini": 0.6505787405755549,
+          "topShare": 0.17377835951134382,
+          "pocketGini": 0.2715917495274879,
+          "storedFood": 28,
+          "storers": 11,
+          "foodless": 200,
+          "housed": 303,
+          "wealth": 2292,
+          "food": 292
+        },
+        "day60": {
+          "founders": 363,
+          "alive": 379,
+          "births": 20,
+          "wealthGini": 0.2669499906882483,
+          "foodGini": 0.5750483978263957,
+          "topShare": 0.17233669443226657,
+          "pocketGini": 0.263840505544653,
+          "storedFood": 33,
+          "storers": 14,
+          "foodless": 161,
+          "housed": 297,
+          "wealth": 2281,
+          "food": 353
+        },
+        "day30": 511,
+        "annual": {
+          "trades": 7609,
+          "foodTrades": 7025,
+          "offered": 60576,
+          "declined": 43786,
+          "expired": 9176,
+          "repeated": 857,
+          "deposited": 3724,
+          "withdrawn": 3686,
+          "redistributed": 0,
+          "inherited": 292,
+          "gathered": 50898,
+          "consumed": 50525,
+          "donated": 2556,
+          "unclaimed": 4285
+        },
+        "winter": {
+          "personTicks": 724576,
+          "hungryTicks": 15939,
+          "criticalTicks": 6875,
+          "emptyTicks": 163636,
+          "starvedTicks": 14185,
+          "thirstTicks": 10988,
+          "trades": 1494,
+          "foodTrades": 1494,
+          "offered": 13101,
+          "declined": 9617,
+          "expired": 1991,
+          "repeated": 272,
+          "deposited": 0,
+          "withdrawn": 3626,
+          "redistributed": 0,
+          "inherited": 238,
+          "gathered": 7862,
+          "consumed": 12142,
+          "donated": 718,
+          "unclaimed": 684,
+          "housed": {
+            "n": 342,
+            "survived": 267
+          },
+          "unhoused": {
+            "n": 169,
+            "survived": 104
+          },
+          "stored": {
+            "n": 336,
+            "survived": 265
+          },
+          "noStore": {
+            "n": 175,
+            "survived": 106
+          },
+          "poor": {
+            "n": 177,
+            "survived": 105
+          },
+          "rich": {
+            "n": 146,
+            "survived": 133
+          },
+          "hungerDeaths": 28,
+          "thirstDeaths": 116
+        },
+        "survivors": {
+          "n": 363,
+          "preGini": 0.2187634431080698,
+          "finalGini": 0.246631027545765
+        },
+        "common": {
+          "n": 31,
+          "preGini": 0.18548387096774194,
+          "finalGini": 0.3088616981831665
+        }
+      },
+      "noInheritance": {
+        "pre": {
+          "founders": 517,
+          "alive": 536,
+          "births": 19,
+          "wealthGini": 0.2526653503957649,
+          "foodGini": 0.4387288436618143,
+          "topShare": 0.17963425865017763,
+          "pocketGini": 0.20636257084359513,
+          "storedFood": 3577,
+          "storers": 345,
+          "foodless": 13,
+          "housed": 351,
+          "wealth": 7601,
+          "food": 4538
+        },
+        "end": {
+          "founders": 355,
+          "alive": 376,
+          "births": 25,
+          "wealthGini": 0.3075820582179337,
+          "foodGini": 0.6338285282638801,
+          "topShare": 0.18282732447817834,
+          "pocketGini": 0.3049004837453368,
+          "storedFood": 32,
+          "storers": 9,
+          "foodless": 182,
+          "housed": 299,
+          "wealth": 2108,
+          "food": 338
+        },
+        "day60": {
+          "founders": 350,
+          "alive": 371,
+          "births": 25,
+          "wealthGini": 0.3112875983476426,
+          "foodGini": 0.556297990894471,
+          "topShare": 0.18084901109503135,
+          "pocketGini": 0.310920013014186,
+          "storedFood": 35,
+          "storers": 11,
+          "foodless": 146,
+          "housed": 299,
+          "wealth": 2073,
+          "food": 357
+        },
+        "day30": 518,
+        "annual": {
+          "trades": 7701,
+          "foodTrades": 7099,
+          "offered": 62175,
+          "declined": 45048,
+          "expired": 9418,
+          "repeated": 892,
+          "deposited": 3666,
+          "withdrawn": 3602,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 51377,
+          "consumed": 50826,
+          "donated": 2687,
+          "unclaimed": 4719
+        },
+        "winter": {
+          "personTicks": 723350,
+          "hungryTicks": 18474,
+          "criticalTicks": 8309,
+          "emptyTicks": 178088,
+          "starvedTicks": 16418,
+          "thirstTicks": 11471,
+          "trades": 1390,
+          "foodTrades": 1390,
+          "offered": 13042,
+          "declined": 9613,
+          "expired": 2042,
+          "repeated": 260,
+          "deposited": 0,
+          "withdrawn": 3545,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 7990,
+          "consumed": 11949,
+          "donated": 719,
+          "unclaimed": 1059,
+          "housed": {
+            "n": 351,
+            "survived": 259
+          },
+          "unhoused": {
+            "n": 166,
+            "survived": 96
+          },
+          "stored": {
+            "n": 345,
+            "survived": 258
+          },
+          "noStore": {
+            "n": 172,
+            "survived": 97
+          },
+          "poor": {
+            "n": 182,
+            "survived": 98
+          },
+          "rich": {
+            "n": 132,
+            "survived": 117
+          },
+          "hungerDeaths": 30,
+          "thirstDeaths": 136
+        },
+        "survivors": {
+          "n": 350,
+          "preGini": 0.2217362201683701,
+          "finalGini": 0.2753488372093023
+        },
+        "common": {
+          "n": 22,
+          "preGini": 0.186351384464592,
+          "finalGini": 0.31193615544760583
+        }
+      },
+      "m3": {
+        "pre": {
+          "founders": 517,
+          "alive": 534,
+          "births": 17,
+          "wealthGini": 0.2074608132116242,
+          "foodGini": 0.23512429799947115,
+          "topShare": 0.1459208597948217,
+          "pocketGini": 0.2074608132116242,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 30,
+          "housed": 345,
+          "wealth": 4094,
+          "food": 949
+        },
+        "end": {
+          "founders": 200,
+          "alive": 201,
+          "births": 19,
+          "wealthGini": 0.22088061564835001,
+          "foodGini": 0.43229860089225236,
+          "topShare": 0.15580524344569288,
+          "pocketGini": 0.22088061564835001,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 56,
+          "housed": 200,
+          "wealth": 1335,
+          "food": 213
+        },
+        "day60": {
+          "founders": 200,
+          "alive": 201,
+          "births": 19,
+          "wealthGini": 0.23254960139063718,
+          "foodGini": 0.36991513023119693,
+          "topShare": 0.1558734939759036,
+          "pocketGini": 0.23254960139063718,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 42,
+          "housed": 200,
+          "wealth": 1328,
+          "food": 238
+        },
+        "day30": 523,
+        "annual": {
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 48908,
+          "consumed": 48325,
+          "donated": 3337,
+          "unclaimed": 5456
+        },
+        "winter": {
+          "personTicks": 560530,
+          "hungryTicks": 32124,
+          "criticalTicks": 15396,
+          "emptyTicks": 224000,
+          "starvedTicks": 27899,
+          "thirstTicks": 19624,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 8737,
+          "consumed": 9023,
+          "donated": 884,
+          "unclaimed": 1957,
+          "housed": {
+            "n": 345,
+            "survived": 149
+          },
+          "unhoused": {
+            "n": 172,
+            "survived": 51
+          },
+          "stored": {
+            "n": 0,
+            "survived": 0
+          },
+          "noStore": {
+            "n": 517,
+            "survived": 200
+          },
+          "poor": {
+            "n": 136,
+            "survived": 54
+          },
+          "rich": {
+            "n": 177,
+            "survived": 56
+          },
+          "hungerDeaths": 66,
+          "thirstDeaths": 269
+        },
+        "survivors": {
+          "n": 200,
+          "preGini": 0.17543758043758043,
+          "finalGini": 0.23049773755656108
+        },
+        "common": {
+          "n": 10,
+          "preGini": 0.24375,
+          "finalGini": 0.3137931034482759
+        }
+      },
+      "locked": {
+        "pre": {
+          "founders": 511,
+          "alive": 528,
+          "births": 17,
+          "wealthGini": 0.25064193029911014,
+          "foodGini": 0.43085300894463646,
+          "topShare": 0.17839586028460544,
+          "pocketGini": 0.19761649864692063,
+          "storedFood": 3654,
+          "storers": 336,
+          "foodless": 8,
+          "housed": 342,
+          "wealth": 7730,
+          "food": 4682
+        },
+        "end": {
+          "founders": 253,
+          "alive": 264,
+          "births": 19,
+          "wealthGini": 0.25178148820055696,
+          "foodGini": 0.36748443573074674,
+          "topShare": 0.16324217787632422,
+          "pocketGini": 0.2467824879027065,
+          "storedFood": 2412,
+          "storers": 206,
+          "foodless": 16,
+          "housed": 253,
+          "wealth": 4059,
+          "food": 2643
+        },
+        "day60": {
+          "founders": 252,
+          "alive": 263,
+          "births": 19,
+          "wealthGini": 0.2485562661485509,
+          "foodGini": 0.36609930163914906,
+          "topShare": 0.1610161211529067,
+          "pocketGini": 0.23635377200269245,
+          "storedFood": 2405,
+          "storers": 205,
+          "foodless": 13,
+          "housed": 252,
+          "wealth": 4094,
+          "food": 2682
+        },
+        "day30": 511,
+        "annual": {
+          "trades": 7025,
+          "foodTrades": 6441,
+          "offered": 56372,
+          "declined": 40706,
+          "expired": 8640,
+          "repeated": 742,
+          "deposited": 3720,
+          "withdrawn": 60,
+          "redistributed": 0,
+          "inherited": 764,
+          "gathered": 51924,
+          "consumed": 48034,
+          "donated": 2670,
+          "unclaimed": 5950
+        },
+        "winter": {
+          "personTicks": 602571,
+          "hungryTicks": 30319,
+          "criticalTicks": 14378,
+          "emptyTicks": 235667,
+          "starvedTicks": 11338,
+          "thirstTicks": 17540,
+          "trades": 918,
+          "foodTrades": 918,
+          "offered": 8935,
+          "declined": 6553,
+          "expired": 1470,
+          "repeated": 160,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 722,
+          "gathered": 8994,
+          "consumed": 9739,
+          "donated": 839,
+          "unclaimed": 2375,
+          "housed": {
+            "n": 342,
+            "survived": 207
+          },
+          "unhoused": {
+            "n": 169,
+            "survived": 46
+          },
+          "stored": {
+            "n": 336,
+            "survived": 205
+          },
+          "noStore": {
+            "n": 175,
+            "survived": 48
+          },
+          "poor": {
+            "n": 177,
+            "survived": 62
+          },
+          "rich": {
+            "n": 146,
+            "survived": 94
+          },
+          "hungerDeaths": 57,
+          "thirstDeaths": 209
+        },
+        "survivors": {
+          "n": 252,
+          "preGini": 0.21048078639607715,
+          "finalGini": 0.22767600258352416
+        },
+        "common": {
+          "n": 19,
+          "preGini": 0.15382378598429777,
+          "finalGini": 0.1808921129803982
+        }
+      },
+      "noWinterBarter": {
+        "pre": {
+          "founders": 511,
+          "alive": 528,
+          "births": 17,
+          "wealthGini": 0.25064193029911014,
+          "foodGini": 0.43085300894463646,
+          "topShare": 0.17839586028460544,
+          "pocketGini": 0.19761649864692063,
+          "storedFood": 3654,
+          "storers": 336,
+          "foodless": 8,
+          "housed": 342,
+          "wealth": 7730,
+          "food": 4682
+        },
+        "end": {
+          "founders": 375,
+          "alive": 393,
+          "births": 21,
+          "wealthGini": 0.2640757077114258,
+          "foodGini": 0.6351308542056265,
+          "topShare": 0.16399821109123433,
+          "pocketGini": 0.2640757077114258,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 213,
+          "housed": 312,
+          "wealth": 2236,
+          "food": 249
+        },
+        "day60": {
+          "founders": 362,
+          "alive": 380,
+          "births": 21,
+          "wealthGini": 0.25518010535807506,
+          "foodGini": 0.6173385591638672,
+          "topShare": 0.16050495942290352,
+          "pocketGini": 0.25484770790304584,
+          "storedFood": 1,
+          "storers": 1,
+          "foodless": 193,
+          "housed": 303,
+          "wealth": 2218,
+          "food": 282
+        },
+        "day30": 511,
+        "annual": {
+          "trades": 6098,
+          "foodTrades": 5514,
+          "offered": 47330,
+          "declined": 34064,
+          "expired": 7168,
+          "repeated": 582,
+          "deposited": 3719,
+          "withdrawn": 3713,
+          "redistributed": 0,
+          "inherited": 312,
+          "gathered": 50806,
+          "consumed": 50515,
+          "donated": 2742,
+          "unclaimed": 4256
+        },
+        "winter": {
+          "personTicks": 727377,
+          "hungryTicks": 17553,
+          "criticalTicks": 7533,
+          "emptyTicks": 174174,
+          "starvedTicks": 15677,
+          "thirstTicks": 11377,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 7,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 3653,
+          "redistributed": 0,
+          "inherited": 258,
+          "gathered": 7795,
+          "consumed": 12132,
+          "donated": 899,
+          "unclaimed": 627,
+          "housed": {
+            "n": 342,
+            "survived": 267
+          },
+          "unhoused": {
+            "n": 169,
+            "survived": 108
+          },
+          "stored": {
+            "n": 336,
+            "survived": 263
+          },
+          "noStore": {
+            "n": 175,
+            "survived": 112
+          },
+          "poor": {
+            "n": 177,
+            "survived": 118
+          },
+          "rich": {
+            "n": 146,
+            "survived": 130
+          },
+          "hungerDeaths": 27,
+          "thirstDeaths": 112
+        },
+        "survivors": {
+          "n": 362,
+          "preGini": 0.22247448326734612,
+          "finalGini": 0.23894518889329794
+        },
+        "common": {
+          "n": 27,
+          "preGini": 0.19356354240075171,
+          "finalGini": 0.30112721417069244
+        }
+      }
+    },
+    {
+      "seed": "솔바람",
+      "none": {
+        "pre": {
+          "founders": 413,
+          "alive": 416,
+          "births": 3,
+          "wealthGini": 0.1768932718225171,
+          "foodGini": 0.2216440159003008,
+          "topShare": 0.1379454926624738,
+          "pocketGini": 0.1768932718225171,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 15,
+          "housed": 273,
+          "wealth": 3339,
+          "food": 716
+        },
+        "end": {
+          "founders": 157,
+          "alive": 159,
+          "births": 3,
+          "wealthGini": 0.16545718432510886,
+          "foodGini": 0.43178519593613934,
+          "topShare": 0.14073426573426573,
+          "pocketGini": 0.16545718432510886,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 48,
+          "housed": 157,
+          "wealth": 1144,
+          "food": 156
+        },
+        "day60": {
+          "founders": 157,
+          "alive": 159,
+          "births": 3,
+          "wealthGini": 0.15437783072530964,
+          "foodGini": 0.36511983681795,
+          "topShare": 0.13822525597269625,
+          "pocketGini": 0.15437783072530964,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 34,
+          "housed": 157,
+          "wealth": 1172,
+          "food": 185
+        },
+        "day30": 413,
+        "annual": {
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 467,
+          "gathered": 40489,
+          "consumed": 40093,
+          "donated": 3222,
+          "unclaimed": 5560
+        },
+        "winter": {
+          "personTicks": 439903,
+          "hungryTicks": 24644,
+          "criticalTicks": 11927,
+          "emptyTicks": 168404,
+          "starvedTicks": 22079,
+          "thirstTicks": 15900,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 330,
+          "gathered": 6798,
+          "consumed": 7130,
+          "donated": 732,
+          "unclaimed": 1384,
+          "housed": {
+            "n": 273,
+            "survived": 116
+          },
+          "unhoused": {
+            "n": 140,
+            "survived": 41
+          },
+          "stored": {
+            "n": 0,
+            "survived": 0
+          },
+          "noStore": {
+            "n": 413,
+            "survived": 157
+          },
+          "poor": {
+            "n": 118,
+            "survived": 44
+          },
+          "rich": {
+            "n": 158,
+            "survived": 63
+          },
+          "hungerDeaths": 50,
+          "thirstDeaths": 207
+        },
+        "survivors": {
+          "n": 157,
+          "preGini": 0.17492006747060748,
+          "finalGini": 0.14942183100516662
+        },
+        "common": {
+          "n": 7,
+          "preGini": 0.10884353741496598,
+          "finalGini": 0.09329446064139942
+        }
+      },
+      "stockpile": {
+        "pre": {
+          "founders": 413,
+          "alive": 417,
+          "births": 4,
+          "wealthGini": 0.21463777681660517,
+          "foodGini": 0.4244439386592514,
+          "topShare": 0.18049273763559479,
+          "pocketGini": 0.18878251416862166,
+          "storedFood": 2216,
+          "storers": 276,
+          "foodless": 7,
+          "housed": 279,
+          "wealth": 5439,
+          "food": 2908
+        },
+        "end": {
+          "founders": 223,
+          "alive": 229,
+          "births": 9,
+          "wealthGini": 0.23706265548379848,
+          "foodGini": 0.656182951763132,
+          "topShare": 0.1573266619013581,
+          "pocketGini": 0.2301347906201883,
+          "storedFood": 15,
+          "storers": 4,
+          "foodless": 121,
+          "housed": 219,
+          "wealth": 1399,
+          "food": 173
+        },
+        "day60": {
+          "founders": 215,
+          "alive": 221,
+          "births": 9,
+          "wealthGini": 0.24294959486477954,
+          "foodGini": 0.5054420936773878,
+          "topShare": 0.16126453488372094,
+          "pocketGini": 0.23688996312932,
+          "storedFood": 15,
+          "storers": 4,
+          "foodless": 77,
+          "housed": 213,
+          "wealth": 1376,
+          "food": 222
+        },
+        "day30": 415,
+        "annual": {
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 2316,
+          "withdrawn": 2250,
+          "redistributed": 0,
+          "inherited": 350,
+          "gathered": 41901,
+          "consumed": 41513,
+          "donated": 3468,
+          "unclaimed": 5287
+        },
+        "winter": {
+          "personTicks": 540308,
+          "hungryTicks": 18708,
+          "criticalTicks": 8116,
+          "emptyTicks": 167208,
+          "starvedTicks": 16460,
+          "thirstTicks": 14699,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 2188,
+          "redistributed": 0,
+          "inherited": 287,
+          "gathered": 6299,
+          "consumed": 8885,
+          "donated": 898,
+          "unclaimed": 1034,
+          "housed": {
+            "n": 279,
+            "survived": 175
+          },
+          "unhoused": {
+            "n": 134,
+            "survived": 48
+          },
+          "stored": {
+            "n": 276,
+            "survived": 173
+          },
+          "noStore": {
+            "n": 137,
+            "survived": 50
+          },
+          "poor": {
+            "n": 111,
+            "survived": 45
+          },
+          "rich": {
+            "n": 120,
+            "survived": 85
+          },
+          "hungerDeaths": 31,
+          "thirstDeaths": 162
+        },
+        "survivors": {
+          "n": 215,
+          "preGini": 0.21544909728242434,
+          "finalGini": 0.23824403994568488
+        },
+        "common": {
+          "n": 7,
+          "preGini": 0.21664050235478807,
+          "finalGini": 0.12624584717607973
+        }
+      },
+      "barter": {
+        "pre": {
+          "founders": 421,
+          "alive": 430,
+          "births": 9,
+          "wealthGini": 0.1868419984577296,
+          "foodGini": 0.22806239926318214,
+          "topShare": 0.14223385689354276,
+          "pocketGini": 0.1868419984577296,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 17,
+          "housed": 288,
+          "wealth": 3438,
+          "food": 808
+        },
+        "end": {
+          "founders": 161,
+          "alive": 166,
+          "births": 10,
+          "wealthGini": 0.1834480780263913,
+          "foodGini": 0.44126506024096385,
+          "topShare": 0.1445578231292517,
+          "pocketGini": 0.1834480780263913,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 53,
+          "housed": 160,
+          "wealth": 1176,
+          "food": 168
+        },
+        "day60": {
+          "founders": 161,
+          "alive": 166,
+          "births": 10,
+          "wealthGini": 0.19280613726727358,
+          "foodGini": 0.37221613727637826,
+          "topShare": 0.1479634247714048,
+          "pocketGini": 0.19280613726727358,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 38,
+          "housed": 160,
+          "wealth": 1203,
+          "food": 198
+        },
+        "day30": 421,
+        "annual": {
+          "trades": 6294,
+          "foodTrades": 5693,
+          "offered": 48326,
+          "declined": 34841,
+          "expired": 7189,
+          "repeated": 665,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 434,
+          "gathered": 40415,
+          "consumed": 40021,
+          "donated": 2568,
+          "unclaimed": 5418
+        },
+        "winter": {
+          "personTicks": 453389,
+          "hungryTicks": 25742,
+          "criticalTicks": 12523,
+          "emptyTicks": 173084,
+          "starvedTicks": 23476,
+          "thirstTicks": 15647,
+          "trades": 710,
+          "foodTrades": 710,
+          "offered": 6392,
+          "declined": 4677,
+          "expired": 1012,
+          "repeated": 114,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 378,
+          "gathered": 6790,
+          "consumed": 7226,
+          "donated": 604,
+          "unclaimed": 1271,
+          "housed": {
+            "n": 288,
+            "survived": 119
+          },
+          "unhoused": {
+            "n": 133,
+            "survived": 42
+          },
+          "stored": {
+            "n": 0,
+            "survived": 0
+          },
+          "noStore": {
+            "n": 421,
+            "survived": 161
+          },
+          "poor": {
+            "n": 131,
+            "survived": 48
+          },
+          "rich": {
+            "n": 161,
+            "survived": 62
+          },
+          "hungerDeaths": 72,
+          "thirstDeaths": 193
+        },
+        "survivors": {
+          "n": 161,
+          "preGini": 0.17252128775019865,
+          "finalGini": 0.1714990235133833
+        },
+        "common": {
+          "n": 7,
+          "preGini": 0.1279317697228145,
+          "finalGini": 0.13664596273291926
+        }
+      },
+      "both": {
+        "pre": {
+          "founders": 411,
+          "alive": 419,
+          "births": 8,
+          "wealthGini": 0.23004520390028127,
+          "foodGini": 0.44476288433309036,
+          "topShare": 0.1831323065503804,
+          "pocketGini": 0.2010793609838956,
+          "storedFood": 2170,
+          "storers": 270,
+          "foodless": 5,
+          "housed": 276,
+          "wealth": 5389,
+          "food": 2868
+        },
+        "end": {
+          "founders": 216,
+          "alive": 228,
+          "births": 15,
+          "wealthGini": 0.2424121257206621,
+          "foodGini": 0.7272278378064366,
+          "topShare": 0.1662190812720848,
+          "pocketGini": 0.23968491885806803,
+          "storedFood": 28,
+          "storers": 5,
+          "foodless": 138,
+          "housed": 208,
+          "wealth": 1415,
+          "food": 151
+        },
+        "day60": {
+          "founders": 208,
+          "alive": 219,
+          "births": 15,
+          "wealthGini": 0.23657975712770232,
+          "foodGini": 0.6756451695654404,
+          "topShare": 0.16883116883116883,
+          "pocketGini": 0.23393407955173018,
+          "storedFood": 30,
+          "storers": 6,
+          "foodless": 117,
+          "housed": 202,
+          "wealth": 1386,
+          "food": 178
+        },
+        "day30": 414,
+        "annual": {
+          "trades": 6368,
+          "foodTrades": 5754,
+          "offered": 50082,
+          "declined": 35993,
+          "expired": 7721,
+          "repeated": 736,
+          "deposited": 2261,
+          "withdrawn": 2201,
+          "redistributed": 0,
+          "inherited": 432,
+          "gathered": 41448,
+          "consumed": 41093,
+          "donated": 2840,
+          "unclaimed": 5237
+        },
+        "winter": {
+          "personTicks": 542953,
+          "hungryTicks": 22201,
+          "criticalTicks": 9532,
+          "emptyTicks": 175858,
+          "starvedTicks": 19932,
+          "thirstTicks": 13757,
+          "trades": 985,
+          "foodTrades": 985,
+          "offered": 9024,
+          "declined": 6598,
+          "expired": 1443,
+          "repeated": 175,
+          "deposited": 0,
+          "withdrawn": 2137,
+          "redistributed": 0,
+          "inherited": 354,
+          "gathered": 6247,
+          "consumed": 8815,
+          "donated": 729,
+          "unclaimed": 951,
+          "housed": {
+            "n": 276,
+            "survived": 168
+          },
+          "unhoused": {
+            "n": 135,
+            "survived": 48
+          },
+          "stored": {
+            "n": 270,
+            "survived": 165
+          },
+          "noStore": {
+            "n": 141,
+            "survived": 51
+          },
+          "poor": {
+            "n": 112,
+            "survived": 50
+          },
+          "rich": {
+            "n": 106,
+            "survived": 67
+          },
+          "hungerDeaths": 40,
+          "thirstDeaths": 158
+        },
+        "survivors": {
+          "n": 208,
+          "preGini": 0.22498494983277592,
+          "finalGini": 0.21906400794777178
+        },
+        "common": {
+          "n": 7,
+          "preGini": 0.16649537512846865,
+          "finalGini": 0.4380952380952381
+        }
+      },
+      "noInheritance": {
+        "pre": {
+          "founders": 418,
+          "alive": 424,
+          "births": 6,
+          "wealthGini": 0.22479882567095816,
+          "foodGini": 0.4325647911867017,
+          "topShare": 0.18077845415974914,
+          "pocketGini": 0.197359719556159,
+          "storedFood": 2197,
+          "storers": 285,
+          "foodless": 6,
+          "housed": 291,
+          "wealth": 5421,
+          "food": 2891
+        },
+        "end": {
+          "founders": 190,
+          "alive": 198,
+          "births": 12,
+          "wealthGini": 0.26360567245285743,
+          "foodGini": 0.5838449858057702,
+          "topShare": 0.16300268096514745,
+          "pocketGini": 0.2656837432622186,
+          "storedFood": 4,
+          "storers": 1,
+          "foodless": 94,
+          "housed": 188,
+          "wealth": 1119,
+          "food": 153
+        },
+        "day60": {
+          "founders": 178,
+          "alive": 186,
+          "births": 12,
+          "wealthGini": 0.2679614191937498,
+          "foodGini": 0.5461215932914046,
+          "topShare": 0.16704119850187266,
+          "pocketGini": 0.2707474330988762,
+          "storedFood": 4,
+          "storers": 1,
+          "foodless": 79,
+          "housed": 177,
+          "wealth": 1068,
+          "food": 159
+        },
+        "day30": 419,
+        "annual": {
+          "trades": 6394,
+          "foodTrades": 5787,
+          "offered": 51977,
+          "declined": 37791,
+          "expired": 7792,
+          "repeated": 674,
+          "deposited": 2288,
+          "withdrawn": 2229,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 41941,
+          "consumed": 41360,
+          "donated": 2811,
+          "unclaimed": 5718
+        },
+        "winter": {
+          "personTicks": 543932,
+          "hungryTicks": 22811,
+          "criticalTicks": 10316,
+          "emptyTicks": 173126,
+          "starvedTicks": 20312,
+          "thirstTicks": 15610,
+          "trades": 1043,
+          "foodTrades": 1043,
+          "offered": 9338,
+          "declined": 6879,
+          "expired": 1428,
+          "repeated": 169,
+          "deposited": 0,
+          "withdrawn": 2179,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 6433,
+          "consumed": 8830,
+          "donated": 683,
+          "unclaimed": 1364,
+          "housed": {
+            "n": 291,
+            "survived": 153
+          },
+          "unhoused": {
+            "n": 127,
+            "survived": 37
+          },
+          "stored": {
+            "n": 285,
+            "survived": 150
+          },
+          "noStore": {
+            "n": 133,
+            "survived": 40
+          },
+          "poor": {
+            "n": 127,
+            "survived": 42
+          },
+          "rich": {
+            "n": 107,
+            "survived": 65
+          },
+          "hungerDeaths": 47,
+          "thirstDeaths": 185
+        },
+        "survivors": {
+          "n": 178,
+          "preGini": 0.22316538270655512,
+          "finalGini": 0.23842907633064303
+        },
+        "common": {
+          "n": 4,
+          "preGini": 0.06547619047619048,
+          "finalGini": 0.20652173913043478
+        }
+      },
+      "m3": {
+        "pre": {
+          "founders": 409,
+          "alive": 412,
+          "births": 3,
+          "wealthGini": 0.18014143446453126,
+          "foodGini": 0.21204076566637245,
+          "topShare": 0.1389331698344574,
+          "pocketGini": 0.18014143446453126,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 11,
+          "housed": 270,
+          "wealth": 3262,
+          "food": 704
+        },
+        "end": {
+          "founders": 143,
+          "alive": 144,
+          "births": 3,
+          "wealthGini": 0.2523796695402299,
+          "foodGini": 0.37327494692144375,
+          "topShare": 0.15948275862068967,
+          "pocketGini": 0.2523796695402299,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 32,
+          "housed": 143,
+          "wealth": 928,
+          "food": 157
+        },
+        "day60": {
+          "founders": 143,
+          "alive": 144,
+          "births": 3,
+          "wealthGini": 0.24050276912426446,
+          "foodGini": 0.33092105263157895,
+          "topShare": 0.1536863966770509,
+          "pocketGini": 0.24050276912426446,
+          "storedFood": 0,
+          "storers": 0,
+          "foodless": 25,
+          "housed": 143,
+          "wealth": 963,
+          "food": 190
+        },
+        "day30": 410,
+        "annual": {
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 39893,
+          "consumed": 39296,
+          "donated": 3275,
+          "unclaimed": 6024
+        },
+        "winter": {
+          "personTicks": 410816,
+          "hungryTicks": 24684,
+          "criticalTicks": 11486,
+          "emptyTicks": 163071,
+          "starvedTicks": 21318,
+          "thirstTicks": 16522,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 0,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 0,
+          "gathered": 6457,
+          "consumed": 6630,
+          "donated": 699,
+          "unclaimed": 1740,
+          "housed": {
+            "n": 270,
+            "survived": 107
+          },
+          "unhoused": {
+            "n": 139,
+            "survived": 36
+          },
+          "stored": {
+            "n": 0,
+            "survived": 0
+          },
+          "noStore": {
+            "n": 409,
+            "survived": 143
+          },
+          "poor": {
+            "n": 116,
+            "survived": 51
+          },
+          "rich": {
+            "n": 134,
+            "survived": 41
+          },
+          "hungerDeaths": 58,
+          "thirstDeaths": 210
+        },
+        "survivors": {
+          "n": 143,
+          "preGini": 0.20608228980322005,
+          "finalGini": 0.23643923643923645
+        },
+        "common": {
+          "n": 3,
+          "preGini": 0.15873015873015872,
+          "finalGini": 0.23333333333333334
+        }
+      },
+      "locked": {
+        "pre": {
+          "founders": 411,
+          "alive": 419,
+          "births": 8,
+          "wealthGini": 0.23004520390028127,
+          "foodGini": 0.44476288433309036,
+          "topShare": 0.1831323065503804,
+          "pocketGini": 0.2010793609838956,
+          "storedFood": 2170,
+          "storers": 270,
+          "foodless": 5,
+          "housed": 276,
+          "wealth": 5389,
+          "food": 2868
+        },
+        "end": {
+          "founders": 172,
+          "alive": 176,
+          "births": 9,
+          "wealthGini": 0.2411097308118543,
+          "foodGini": 0.4068181818181818,
+          "topShare": 0.17097915847424303,
+          "pocketGini": 0.1873729305837932,
+          "storedFood": 1291,
+          "storers": 135,
+          "foodless": 15,
+          "housed": 172,
+          "wealth": 2543,
+          "food": 1460
+        },
+        "day60": {
+          "founders": 172,
+          "alive": 176,
+          "births": 9,
+          "wealthGini": 0.2360280629343493,
+          "foodGini": 0.39674555764449027,
+          "topShare": 0.16934419868063638,
+          "pocketGini": 0.17423653329563127,
+          "storedFood": 1291,
+          "storers": 135,
+          "foodless": 11,
+          "housed": 172,
+          "wealth": 2577,
+          "food": 1499
+        },
+        "day30": 414,
+        "annual": {
+          "trades": 6083,
+          "foodTrades": 5469,
+          "offered": 47074,
+          "declined": 33740,
+          "expired": 7250,
+          "repeated": 681,
+          "deposited": 2260,
+          "withdrawn": 64,
+          "redistributed": 0,
+          "inherited": 840,
+          "gathered": 41770,
+          "consumed": 39310,
+          "donated": 2749,
+          "unclaimed": 6144
+        },
+        "winter": {
+          "personTicks": 440930,
+          "hungryTicks": 23491,
+          "criticalTicks": 10892,
+          "emptyTicks": 177102,
+          "starvedTicks": 8938,
+          "thirstTicks": 15692,
+          "trades": 698,
+          "foodTrades": 698,
+          "offered": 6002,
+          "declined": 4338,
+          "expired": 969,
+          "repeated": 119,
+          "deposited": 0,
+          "withdrawn": 0,
+          "redistributed": 0,
+          "inherited": 774,
+          "gathered": 6604,
+          "consumed": 7071,
+          "donated": 646,
+          "unclaimed": 1900,
+          "housed": {
+            "n": 276,
+            "survived": 133
+          },
+          "unhoused": {
+            "n": 135,
+            "survived": 39
+          },
+          "stored": {
+            "n": 270,
+            "survived": 130
+          },
+          "noStore": {
+            "n": 141,
+            "survived": 42
+          },
+          "poor": {
+            "n": 112,
+            "survived": 39
+          },
+          "rich": {
+            "n": 106,
+            "survived": 58
+          },
+          "hungerDeaths": 52,
+          "thirstDeaths": 192
+        },
+        "survivors": {
+          "n": 172,
+          "preGini": 0.22982529118136438,
+          "finalGini": 0.2235313310011057
+        },
+        "common": {
+          "n": 5,
+          "preGini": 0.16595744680851063,
+          "finalGini": 0.14505494505494507
+        }
+      },
+      "noWinterBarter": {
+        "pre": {
+          "founders": 411,
+          "alive": 419,
+          "births": 8,
+          "wealthGini": 0.23004520390028127,
+          "foodGini": 0.44476288433309036,
+          "topShare": 0.1831323065503804,
+          "pocketGini": 0.2010793609838956,
+          "storedFood": 2170,
+          "storers": 270,
+          "foodless": 5,
+          "housed": 276,
+          "wealth": 5389,
+          "food": 2868
+        },
+        "end": {
+          "founders": 212,
+          "alive": 221,
+          "births": 14,
+          "wealthGini": 0.24096834650071963,
+          "foodGini": 0.6069970201964463,
+          "topShare": 0.1562929061784897,
+          "pocketGini": 0.2450165565784227,
+          "storedFood": 6,
+          "storers": 1,
+          "foodless": 108,
+          "housed": 200,
+          "wealth": 1311,
+          "food": 164
+        },
+        "day60": {
+          "founders": 195,
+          "alive": 204,
+          "births": 14,
+          "wealthGini": 0.2284219532488736,
+          "foodGini": 0.5343661528782636,
+          "topShare": 0.1542033626901521,
+          "pocketGini": 0.23211436065159344,
+          "storedFood": 8,
+          "storers": 3,
+          "foodless": 82,
+          "housed": 189,
+          "wealth": 1249,
+          "food": 187
+        },
+        "day30": 414,
+        "annual": {
+          "trades": 5380,
+          "foodTrades": 4766,
+          "offered": 41016,
+          "declined": 29360,
+          "expired": 6276,
+          "repeated": 561,
+          "deposited": 2262,
+          "withdrawn": 2228,
+          "redistributed": 0,
+          "inherited": 438,
+          "gathered": 41442,
+          "consumed": 41082,
+          "donated": 3037,
+          "unclaimed": 5307
+        },
+        "winter": {
+          "personTicks": 542361,
+          "hungryTicks": 23369,
+          "criticalTicks": 10935,
+          "emptyTicks": 176588,
+          "starvedTicks": 20815,
+          "thirstTicks": 13680,
+          "trades": 0,
+          "foodTrades": 0,
+          "offered": 0,
+          "declined": 0,
+          "expired": 4,
+          "repeated": 0,
+          "deposited": 0,
+          "withdrawn": 2164,
+          "redistributed": 0,
+          "inherited": 346,
+          "gathered": 6238,
+          "consumed": 8809,
+          "donated": 923,
+          "unclaimed": 981,
+          "housed": {
+            "n": 276,
+            "survived": 164
+          },
+          "unhoused": {
+            "n": 135,
+            "survived": 48
+          },
+          "stored": {
+            "n": 270,
+            "survived": 160
+          },
+          "noStore": {
+            "n": 141,
+            "survived": 52
+          },
+          "poor": {
+            "n": 112,
+            "survived": 49
+          },
+          "rich": {
+            "n": 106,
+            "survived": 68
+          },
+          "hungerDeaths": 45,
+          "thirstDeaths": 159
+        },
+        "survivors": {
+          "n": 195,
+          "preGini": 0.22573083003582822,
+          "finalGini": 0.21408782788093134
+        },
+        "common": {
+          "n": 5,
+          "preGini": 0.16595744680851063,
+          "finalGini": 0.21428571428571427
+        }
+      }
+    }
+  ]
+}
