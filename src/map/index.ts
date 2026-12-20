@@ -1,6 +1,7 @@
 import { Brush, cottage, hash } from './art.ts'
 import { Landscape, TILE, decor } from './land.ts'
 import { drawCursor, drawRest, person } from './people.ts'
+import { terrainEffects,damagedHouse,riskTraces,type Layer } from './hazards.ts'
 import { markets } from '../engine/wealth.ts'
 import { SIZE, TICKS_PER_DAY, Terrain, type Point, type Resident, type World } from '../engine/types.ts'
 
@@ -36,6 +37,17 @@ export class WorldMap {
   private tickMs=0
   private markers:Marker[]=[]
   private stalls:Point[]=[]
+  private readonly layers=new Set<Layer>()
+  private picking:((x:number,y:number)=>void)|null=null
+  pickLocation(fn:((x:number,y:number)=>void)|null) {
+    this.picking=fn
+    this.canvas.style.cursor=fn?'crosshair':'grab'
+  }
+  setLayer(layer:Layer,visible:boolean) {
+    if(visible)this.layers.add(layer)
+    else this.layers.delete(layer)
+    this.dirty=true
+  }
   private moves=new Map<number,Motion>()
   private readonly pointers=new Map<number,Pointer>()
   private dragged=false
@@ -179,7 +191,7 @@ export class WorldMap {
     const {x,y}=this.point(e)
     const prev=this.pointers.get(e.pointerId)
     if(!prev) {
-      this.canvas.style.cursor=this.hit(x,y)===undefined?'grab':'pointer'
+      this.canvas.style.cursor=this.picking?'crosshair':this.hit(x,y)===undefined?'grab':'pointer'
       return
     }
     if(!this.dragged&&Math.hypot(x-prev.startX,y-prev.startY)<4) return
@@ -205,6 +217,14 @@ export class WorldMap {
   private up=(e:PointerEvent)=>{
     if(!this.dragged&&this.pointers.has(e.pointerId)) {
       const {x,y}=this.point(e)
+      if(this.picking) {
+        const fn=this.picking
+        this.pickLocation(null)
+        this.cancel(e)
+        fn(limit(Math.round(this.centerX+(x-this.width/2)/(this.scale*TILE)),0,SIZE-1),
+          limit(Math.round(this.centerY+(y-this.height/2)/(this.scale*TILE)),0,SIZE-1))
+        return
+      }
       const id=this.hit(x,y)
       if(id!==undefined) this.onSelect(id)
     }
@@ -248,11 +268,15 @@ export class WorldMap {
     if(detail) {
       for(let j=minY;j<maxY;j++) for(let i=minX;i<maxX;i++) decor(p,world,i,j,this.clock,this.land.cleared)
     }
+    terrainEffects(p,world,this.clock,this.layers,[minX,minY,maxX,maxY],detail)
     for(const house of world.houses) {
       if(house.x<minX||house.x>maxX||house.y<minY||house.y>maxY) continue
       const x=px(house.x), y=px(house.y)
-      g.drawImage(cottage(house.id%4),x-32,y-48)
-      if(detail) this.smoke(x+12,y-49,house.id)
+      if((house.integrity??100)>25) {
+        g.drawImage(cottage(house.id%4),x-32,y-48)
+        if(detail) this.smoke(x+12,y-49,house.id)
+      }
+      damagedHouse(p,house,x,y)
     }
     // Keep the map legible and avoid rapid light pulses at very high speeds.
     if (detail && (!this.tickMs || this.tickMs >= 25)) {
@@ -282,6 +306,7 @@ export class WorldMap {
       }
     }
     this.markers=[]
+    riskTraces(p,world,this.layers,this.selected)
     const selected=world.residents.find(a=>a.id===this.selected)
     for(const a of world.residents) if(a!==selected) this.resident(a,now,ox,oy,detail,world.tick)
     if(selected) this.resident(selected,now,ox,oy,detail,world.tick)
@@ -337,7 +362,10 @@ export class WorldMap {
         ((m.kind==='compete' || m.kind==='refuse') && m.trustDelta < -1))
       const milestone=a.life.records.at(-1)
       const flow=a.account.last
-      if (milestone && ['birth','child','partner','care'].includes(milestone.kind) && tick-milestone.tick<20 && this.scale>=1) {
+      const response=a.safety.response
+      if(response && tick-a.safety.at<10 && this.scale>=1) {
+        this.signal(x+10,y-29,['rescue','shelter','assist','repair'].includes(response)?'aid':'conflict')
+      } else if (milestone && ['birth','child','partner','care'].includes(milestone.kind) && tick-milestone.tick<20 && this.scale>=1) {
         this.signal(x+3,y-(infant?23:34),'aid')
       } else if(flow && this.scale>=1 && tick-flow.tick<8 &&
         (flow.kind==='trade'||flow.kind==='deposit'||flow.kind==='withdraw'||flow.kind==='redistribute')) {

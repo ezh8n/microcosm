@@ -12,7 +12,7 @@ const clamp = (n: number) => Math.max(-100, Math.min(100,n))
 export const bondTo = (p: Resident, other: number) => p.mind.bonds.find(b => b.other === other)
 
 // Each witness stores their own interpretation. No global relationship matrix.
-function experience(w: World, p: Resident, other: Resident | null, event: number, kind: SocialKind,
+export function experience(w: World, p: Resident, other: Resident | null, event: number, kind: SocialKind,
   text: string, emotion: number, change: number, heard = false, confidence = 100) {
   const m = p.mind
   const mood = clamp(m.mood + emotion)

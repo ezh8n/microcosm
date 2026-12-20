@@ -364,7 +364,7 @@ export function decor(p:Brush,w:World,x:number,y:number,clock:number,cleared:Uin
   if(resource===Resource.Food) sprite=available?'fruit':'bush'
   else if(resource===Resource.Stone) sprite=available?'rock':undefined
   else if(type===Terrain.Forest) {
-    if(resource===Resource.Wood&&!available) sprite='stump'
+    if(w.env.scar[index]>25 || resource===Resource.Wood&&!available) sprite='stump'
     else if(r%6!==2||resource===Resource.Wood) sprite=(hash(x>>3,y>>3)%3===1)!==(r%5===1)?'pine':'tree'
     else sprite='bush'
   } else if(type===Terrain.Mountain) sprite=r%4?'peak':'rock'

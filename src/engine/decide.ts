@@ -2,6 +2,7 @@ import { Resource, Terrain, SIZE, type Goal, type House, type Resident, type Wor
 import { BEDS, CAPACITY, VISION, distance, point, tile, walkable } from './rules.ts'
 import { random } from './random.ts'
 import { route, type SpatialIndex } from './spatial.ts'
+import { unsafe } from './response.ts'
 import { winter } from './economy.ts'
 import { PANTRY_CAP, specialty } from './wealth.ts'
 import { probes } from './probes.ts'
@@ -18,7 +19,7 @@ interface Option {
 export type Policy = (w: World, p: Resident, index: SpatialIndex) => Option & { route: number[] }
 
 export function buildable(w: World, i: number, nearby: House[]) {
-  if (w.terrain[i] !== Terrain.Plain || w.resource[i]) return false
+  if (w.env.blocked[i] || w.terrain[i] !== Terrain.Plain || w.resource[i]) return false
   if (nearby.some(h => distance(h, point(i)) < 6)) return false
   for (let j = -2; j <= 1; j++) {
     for (let k = -1; k <= 1; k++) {
@@ -35,7 +36,7 @@ function findSite(w: World, p: Resident, index: SpatialIndex, houses: House[]) {
   if (spring === -1) return -1
   for (let i = 0; i < 18; i++) {
     const id = tile(p) + Math.floor(random(stream) * 13) - 6 + (Math.floor(random(stream) * 13) - 6) * SIZE
-    if (!index.reservations[id] && distance(point(id), point(spring)) <= 12 && buildable(w, id, houses)) return id
+    if (!index.reservations[id] && distance(point(id), point(spring)) <= 12 && !unsafe(w,p,id) && buildable(w, id, houses)) return id
   }
   return -1
 }
@@ -140,6 +141,7 @@ export const decide: Policy = (w, p, index) => {
   if (p.home === null && p.age>=12) {
     const nearby = index.nearby(p)
     for (const h of nearby) {
+      if ((h.integrity??100)<=25 || unsafe(w,p,tile(h))) continue
       if ((index.occupants.get(h.id) ?? 0) + index.reservations[tile(h)] < BEDS) {
         add('settle', tile(h), 46, '쉴 자리가 남아 있는 오두막을 발견했습니다.')
       }

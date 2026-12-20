@@ -5,6 +5,7 @@ import { portrait, sprite } from './art.ts'
 
 export type SocialPage = 'trust' | 'memories'
 const kinds: Record<SocialKind, string> = {
+  danger:'위험 감지', warning:'경고', rescue:'구조', shelter:'피난처 제공', repair:'복구', migrate:'이주',
   share:'수원 공유', aid:'도움', repay:'보답', refuse:'거절', compete:'경쟁', meet:'만남', discover:'수원 발견', verify:'수원 확인',
 }
 const signed = (value:number) => value > 0 ? '+' + value : String(value)

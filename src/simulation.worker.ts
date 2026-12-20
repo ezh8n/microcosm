@@ -1,3 +1,5 @@
+import { ignite } from './engine/disasters.ts'
+import { hazardLabels } from './engine/ecology.ts'
 import { advanceUntil } from './engine/advance.ts'
 import { createWorld, step } from './engine/index.ts'
 import type { World } from './engine/types.ts'
@@ -42,6 +44,13 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
     case 'create':
       world = createWorld(data.seed, data.population, data.options)
       speed = 1
+      break
+    case 'disaster':
+      if (world.nature.experiment && Object.hasOwn(hazardLabels,data.kind) &&
+        [data.x,data.y].every(v=>Number.isInteger(v) && v>=0 && v<256)) {
+        speed=0
+        ignite(world,data.kind,{x:data.x,y:data.y})
+      }
       break
     case 'restore':
       world = data.world

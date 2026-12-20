@@ -87,7 +87,7 @@ export class SpatialIndex {
     for (let j = Math.max(y0, 0); j <= Math.min(y1, COLUMNS - 1); j++) {
       for (let k = Math.max(x0, 0); k <= Math.min(x1, COLUMNS - 1); k++) {
         for (const i of this.buckets[k + COLUMNS * j][kind]) {
-          if (!w.amount[i]) continue
+          if (!w.amount[i] || w.env.blocked[i] || w.env.pollution[i] && kind===4) continue
           const dx = Math.abs(p.x - i % SIZE), dy = Math.abs(p.y - Math.floor(i / SIZE))
           if (Math.max(dx, dy) > VISION) continue
           const score = Math.max(dx, dy) + .3 * Math.min(dx, dy) + 3 * this.reservations[i]
@@ -115,8 +115,8 @@ const visited = new Uint32Array(SIZE ** 2)
 let epoch = 0
 
 function passable(w: World, i: number, dx: number, dy: number) {
-  if (!walkable(w.terrain[i + dx + dy * SIZE])) return false
-  return !dx || !dy || (walkable(w.terrain[i + dx]) && walkable(w.terrain[i + dy * SIZE]))
+  if (w.env.blocked[i + dx + dy * SIZE] || !walkable(w.terrain[i + dx + dy * SIZE])) return false
+  return !dx || !dy || (!w.env.blocked[i+dx] && !w.env.blocked[i+dy*SIZE] && walkable(w.terrain[i + dx]) && walkable(w.terrain[i + dy * SIZE]))
 }
 
 // Try a straight walk first. A blocked route triggers a bounded BFS, never a global search.

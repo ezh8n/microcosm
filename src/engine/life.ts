@@ -2,6 +2,7 @@ import { MAX_ACTIVE, MAX_RESIDENTS, TICKS_PER_DAY, TICKS_PER_YEAR,
   type Life, type LifeEntry, type Resident, type World } from './types.ts'
 import { distance, emptyStock, tile } from './rules.ts'
 import { environmentalDraw, seedOf } from './random.ts'
+import { createSafety } from './ecology.ts'
 import { createAccount } from './wealth.ts'
 import { createMind } from './mind.ts'
 import { createLog } from './history.ts'
@@ -51,7 +52,7 @@ export function closeKin(w:World,a:Resident,b:Resident) {
   return near(b).some(id=>relatives.includes(id))
 }
 
-export function endLife(w:World,p:Resident,id:number,cause:'age'|'hunger'|'thirst') {
+export function endLife(w:World,p:Resident,id:number,cause:'age'|'hunger'|'thirst'|'disaster'|'bear') {
   const life = p.life
   life.died = w.tick
   life.cause = cause
@@ -143,7 +144,7 @@ function welcome(w:World,a:Resident,b:Resident,index:SpatialIndex) {
     lifespan:clamp(inherited(a.life.lifespan,b.life.lifespan,8),62,96),
   }
   const child:Resident = {
-    account:createAccount(),id,name:names[n%names.length]+(n<names.length?'':Math.floor(n/names.length)+1),
+    safety:createSafety(),account:createAccount(),id,name:names[n%names.length]+(n<names.length?'':Math.floor(n/names.length)+1),
     age:0,health:100,hunger:0,thirst:0,fatigue:0,inventory:emptyStock(),x:a.x,y:a.y,
     mind,life,home:null,plan:null,until:w.tick+1,action:'rest',spring:null,
     reason:'가족 곁에서 첫날을 보냅니다.',

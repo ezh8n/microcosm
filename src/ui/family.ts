@@ -15,7 +15,7 @@ const kind: Record<LifeKind,string> = {
   arrival:'첫 기록', partner:'동반자', birth:'탄생', child:'자녀 출생', care:'돌봄',
   learn:'배움', adult:'성인', loss:'사별', death:'사망', home:'정착',
 }
-const cause = { thirst:'갈증', hunger:'굶주림', age:'노쇠', unknown:'미상' }
+const cause = { thirst:'갈증', hunger:'굶주림', age:'노쇠', unknown:'미상', disaster:'자연재해', bear:'곰' }
 
 // Count each descendant only once, even when both parents share an ancestor.
 function descendants(w: World, roots: Set<number>) {

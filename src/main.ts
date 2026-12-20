@@ -15,6 +15,8 @@ import { showEconomy, findFlow, flowDetail, type EconomyPage } from './ui/econom
 import { openEconomyReport } from './ui/economy-report.ts'
 import { openPressure } from './ui/pressure.ts'
 import { openComparison } from './ui/comparison.ts'
+import { hazardLabels, type Hazard } from './engine/ecology.ts'
+import { showNature, natureSettings, natureOptions, incidentDetails, responseDetail, updateAlert, type Layer, type NaturePage } from './ui/nature.ts'
 
 mount()
 const worker = new Simulation()
@@ -32,6 +34,8 @@ let tab: Tab = 'person'
 let socialPage: SocialPage = 'trust'
 let familyPage: FamilyPage = 'tree'
 let economyPage: EconomyPage = 'island'
+let naturePage:NaturePage='hazards'
+const layers=new Set<Layer>()
 type Advance = Extract<Command,{type:'advance'}>['until']
 let advancing: Advance | undefined
 let historyFilter: HistoryFilter = 'all'
@@ -66,6 +70,7 @@ function redraw(reset = false) {
   if (tab === 'social') showSocial(world, current, socialPage)
   if (tab === 'family') showFamily(world, current, familyPage, favorites.has(selected))
   if (tab === 'economy') showEconomy(world,current,economyPage)
+  if (tab === 'nature') showNature(world,current,naturePage,layers)
   if (tab === 'world') showWorld(world)
   if (tab === 'events') showHistory(world,historyFilter)
 }
@@ -125,6 +130,10 @@ function receive(data: Snapshot) {
   speed = data.speed
   if (speed) preferred = speed
   if (data.reset) {
+    cancelPick()
+    naturePage='hazards'
+    for(const layer of layers) map.setLayer(layer,false)
+    layers.clear()
     following = false
     socialPage = 'trust'
     familyPage = 'tree'
@@ -163,12 +172,24 @@ function receive(data: Snapshot) {
   byId('sky').title = world.weather
   byId('population').textContent = world.residents.filter(r => r.health).length+'명'
   byId('houses').textContent = world.houses.length+'채'
+  updateAlert(world)
   if (data.advanced) {
     const {event,child} = data.advanced
     const target = advancing
     const entry = world.events.find(e=>e.id===event)
     advancing = undefined
     byId('app').inert = false
+    if (target==='disaster') {
+      if (entry) {
+        following=false
+        map.center(entry.x,entry.y)
+      }
+      naturePage='hazards'
+      switchTab('nature')
+      if(compact.matches && entry) showPanel(false)
+      notify((entry?.text ?? '1년 동안 새 재해가 없었습니다.')+' · 일시정지')
+      return
+    }
     if (target==='winter' || target==='trade') {
       if (entry) {
         following = false
@@ -204,6 +225,7 @@ worker.onerror = () => {
 command({ type:'create', seed:'해솔섬', population:30 })
 
 function modal(title: string, html: string) {
+  cancelPick()
   if (!dialog.open) {
     resume = speed
     if (speed) command({type:'play',speed:0})
@@ -239,6 +261,7 @@ function newWorld() {
       <label><input type="checkbox" id="stockpile" checked>${sprite('house',17)}집에 열매 비축</label>
       <label><input type="checkbox" id="barter" checked>${icon('ArrowRightLeft',17)}이웃과 물물교환</label>
     </fieldset>
+    ${natureSettings()}
     <button type="button" id="example">${sprite('water',16)}수원 공유 관찰용 설정 · 해솔섬 100명</button>
     <p>시드와 인원은 그대로 두고 조건을 하나씩 바꿔 비교해 보세요.</p>
     <p>현재 세계의 저장하지 않은 진행 상황은 사라집니다.</p>
@@ -261,7 +284,7 @@ function newWorld() {
     resume = 0
     preferred = 1
     command({type:'create',seed,population:byId<HTMLInputElement>('count').valueAsNumber,
-      options:{information:byId<HTMLInputElement>('share').checked,aid:byId<HTMLInputElement>('aid').checked,
+      options:{...natureOptions(),information:byId<HTMLInputElement>('share').checked,aid:byId<HTMLInputElement>('aid').checked,
         stockpile:byId<HTMLInputElement>('stockpile').checked,barter:byId<HTMLInputElement>('barter').checked}})
     dialog.close()
   }
@@ -309,12 +332,37 @@ async function slots(mode: 'save'|'load') {
 async function store(slot: number) {
   try {
     const tick = world.tick
-    await writeSave(slot, { version:4, world, selected, favorites:[...favorites], savedAt:Date.now() })
+    await writeSave(slot, { version:world.version, world, selected, favorites:[...favorites], savedAt:Date.now() })
     dialog.close()
     notify(`${slot}번 칸에 저장했습니다 · ${tick}틱`)
   } catch {
     modal('저장 실패','<p>브라우저의 저장 권한과 남은 공간을 확인해 주세요.</p>')
   }
+}
+
+function cancelPick(){
+  map.pickLocation(null)
+  byId('cancel-pick').hidden=true
+  byId('app').classList.remove('choosing-place')
+}
+
+function pickIncident(){
+  if(!world.nature.experiment) return
+  const kind=byId<HTMLSelectElement>('incident-kind').value as Hazard
+  command({type:'play',speed:0})
+  stopFollow()
+  byId('toast').hidden=true
+  const cancel=byId('cancel-pick')
+  cancel.querySelector('span')!.textContent=hazardLabels[kind]+' · 지도에서 위치 선택'
+  cancel.hidden=false
+  byId('app').classList.add('choosing-place')
+  if(compact.matches) showPanel(false)
+  map.pickLocation((x,y)=>{
+    cancelPick()
+    command({type:'disaster',kind,x,y})
+    map.center(x,y)
+    notify(hazardLabels[kind]+' · 실험 위치 ('+x+', '+y+')')
+  })
 }
 
 function linkPlace(e:Point) {
@@ -348,6 +396,8 @@ function inspectBond(id:number) {
 }
 
 const controls: Record<string, () => void> = {
+  'pick-incident':pickIncident,
+  'cancel-pick':cancelPick,
   'economy-report':()=>openEconomyReport(modal,dialog),
   compare:()=>openComparison(modal,dialog),
   pressure:()=>openPressure(modal,dialog),
@@ -359,6 +409,9 @@ const controls: Record<string, () => void> = {
     <p>경제 탭에서 겨울 첫날로 건너뛰면 섬에 남은 열매와 주민 간 재산 격차를 볼 수 있습니다. 다음 교환을 누르면 최대 1년 동안 거래를 기다렸다가 장부를 엽니다.</p>
     <p>장부에서 거래를 누르면 두 주민이 무엇을 주고받았는지, 왜 거절했는지 알 수 있습니다. 개인 화면에서는 채집 숙련도와 집에 비축한 열매를 확인하세요.</p>
     <p>지도의 청록색 화살표는 물물교환, 상자는 비축분이 오간 순간을 뜻합니다. 줄무늬 천막은 여러 가구가 거래하는 시장 후보지입니다.</p>
+    <h3>자연재해와 주민 대응</h3>
+    <p>자연 탭에서 다음 재해를 기다리거나 기록을 눌러 피해와 회복 상황을 보세요. 지도 표시는 여러 개를 함께 켤 수 있습니다. 주민 대응에서 선택한 주민의 위험 기억과 섬의 구조 기록을 확인할 수 있습니다.</p>
+    <p>새 세계에서 실험 모드를 켜면 재해 종류를 정한 뒤 위치 선택을 누르고 지도에 직접 발생시킬 수 있습니다. 취소하려면 Esc를 누르세요.</p>
     <h3>가족과 생애</h3>
     <p>가족 탭의 다음 출생을 누르면 섬 전체에서 다음 아이가 태어날 때까지 최대 1년을 진행하고 멈춥니다. 가계도에서 부모나 자녀를 누르면 그 주민의 가계도가 열립니다. 생애에서는 주요 사건과 당시 위치를 볼 수 있습니다.</p>
     <p>별을 누른 주민은 사망 후에도 주민 목록의 즐겨찾기와 후손에서 다시 찾을 수 있습니다.</p>
@@ -397,6 +450,7 @@ document.addEventListener('click', event => {
   const el = (event.target as Element).closest('button')
   if (!el || !world) return
   const data = el.dataset
+  if (!byId('cancel-pick').hidden && !['plus','minus','reset'].includes(el.id)) cancelPick()
   if (data.until) {
     advancing = data.until as Advance
     byId('app').inert = true
@@ -404,6 +458,31 @@ document.addEventListener('click', event => {
     command({type:'advance',until:advancing})
   }
   else if (data.kin) select(Number(data.kin),true,'family')
+  else if (data.nature) {
+    naturePage=data.nature as NaturePage
+    switchTab('nature')
+  }
+  else if (data.layer) {
+    const layer=data.layer as Layer
+    if(layers.has(layer)) layers.delete(layer)
+    else layers.add(layer)
+    map.setLayer(layer,layers.has(layer))
+    redraw()
+  }
+  else if (data.incident) {
+    const d=world.env.incidents.find(i=>i.id===Number(data.incident))
+    if(d){
+      modal(hazardLabels[d.kind]+' · 피해와 회복',incidentDetails(world,d))
+      linkPlace(d)
+    }
+  }
+  else if (data.response) {
+    const detail=responseDetail(world,Number(data.response))
+    if(detail) {
+      modal('주민 대응',detail.html)
+      linkPlace(detail.event)
+    }
+  }
   else if (data.economy) {
     economyPage = data.economy as EconomyPage
     switchTab('economy')
@@ -465,6 +544,10 @@ document.addEventListener('click', event => {
 const keys: Record<string,string> = { ' ':'pause','.':'step','+':'plus','=':'plus','-':'minus','h':'reset' }
 document.addEventListener('keydown', event => {
   if (!world || advancing || dialog.open || event.ctrlKey || event.altKey || event.metaKey) return
+  if(!byId('cancel-pick').hidden) {
+    if(event.key==='Escape') cancelPick()
+    return
+  }
   if (event.target instanceof HTMLSelectElement) return
   const key = keys[event.key.toLowerCase()]
   if (!key) return

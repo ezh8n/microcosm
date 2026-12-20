@@ -1,14 +1,16 @@
+import type { NatureOptions, Hazard } from './engine/ecology.ts'
 import type { World, Options } from './engine/types.ts'
 
 export const speeds = [1, 2, 5, 10, 50] as const
 export type Speed = (typeof speeds)[number]
 export type Command =
   | { type: 'received' }
-  | { type: 'create'; seed: string; population: number; options?: Pick<Options, 'information' | 'aid' | 'stockpile' | 'barter'> }
+  | { type: 'create'; seed: string; population: number; options?: Pick<Options, 'information' | 'aid' | 'stockpile' | 'barter'> & Partial<NatureOptions> }
+  | {type:'disaster'; kind:Hazard; x:number; y:number}
   | { type: 'restore'; world: World }
   | { type: 'play'; speed: Speed | 0 }
   | { type: 'step' }
-  | { type: 'advance'; until: 'birth' | 'family' | 'year' | 'winter' | 'trade' }
+  | { type: 'advance'; until: 'birth' | 'family' | 'year' | 'winter' | 'trade' | 'disaster' }
 
 export interface Snapshot {
   world: World

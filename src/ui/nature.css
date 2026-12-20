@@ -1,0 +1,65 @@
+#weather-alert,#cancel-pick{
+  position:absolute;left:50%;transform:translateX(-50%);border:2px solid #66341e;
+  background:#fff0c6;color:#892e1a;font-size:13px;box-shadow:0 2px #643421;
+}
+#weather-alert{top:calc(var(--gap) + 70px);height:33px}
+#weather-alert:hover,#cancel-pick:hover{background:#ffe3a4}
+#cancel-pick{bottom:calc(var(--gap) + 90px);z-index:4;gap:3px}
+#cancel-pick span{border-right:1px solid #ba895d;padding-right:10px;margin-right:5px}
+#app.choosing-place #map{cursor:crosshair!important}
+#app.choosing-place #weather-alert{display:none}
+.terrain-options select,#nature-view select{
+  font:inherit;background:#fffbee;color:var(--ink);border:1px solid #ac905b;
+  border-radius:5px;padding:6px;min-height:33px;cursor:pointer
+}
+.terrain-options select{margin-left:auto;width:55%}
+.terrain-options small{display:block;margin:7px 0 0 28px;line-height:1.5;word-break:keep-all}
+#danger-link{width:100%;color:#904827;font-size:14px;margin:-4px 0 9px;padding:0 4px}
+#danger-link span{margin-left:auto;color:var(--ink2);font-size:13px;font-weight:400}
+#nature-view{padding:0 15px 17px}
+#nature-view .segments{margin-top:6px}
+#nature-view h3{border-top:2px dashed #dac38d;padding-top:14px;margin:15px 0 9px}
+#nature-view h3 span{font-size:13px;color:#8b411d;margin-left:auto}
+.climate-card{display:flex;align-items:center;gap:12px;padding:7px 13px;margin-bottom:10px;
+  background:#e8efcd;border-radius:8px;border:1px solid #b1bc86}
+.climate-card b{color:#315c36;display:block;font-size:17px}
+.climate-card small{color:#5b6541;display:block;margin-top:3px}
+#nature-view [data-until]{width:100%;height:37px;font-size:14px}
+.nature-lab{margin:15px 0 0;padding:10px;border-radius:7px;background:#faecc4;border:1px solid #d3b178;font-size:14px}
+.nature-lab b{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.nature-lab select{flex:1;min-width:0}
+.nature-lab button{background:#fffbeb;border:1px solid #a18251;box-shadow:0 2px #a18251}
+.layer-switches{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.layer-switches button{border:1px solid #cdb781;background:#fbefca;font-size:13px;justify-content:start;color:#594628;height:33px}
+.layer-switches button span{width:12px;height:12px;border:2px solid #99846a;background:#fff8e4;border-radius:3px}
+.layer-switches button[data-layer=danger]{--swatch:#f57944}
+.layer-switches button[data-layer=flood]{--swatch:#55c9ff}
+.layer-switches button[data-layer=memory]{--swatch:#f0c068}
+.layer-switches button[data-layer=escape]{--swatch:#8ae4a4}
+.layer-switches button:hover{border-color:#886533}
+.layer-switches button[aria-pressed=true]{color:#fff9e5;background:#52422f;border-color:#52422f}
+.layer-switches button[aria-pressed=true] span{background:var(--swatch);border-color:#fff8db}
+#nature-view .quiet,#risk-reason{font-size:13px;color:#756147;line-height:1.55;margin:8px 0;white-space:pre-line}
+#incidents{max-height:230px;overflow:auto;scrollbar-width:thin}
+#nature-view .incident,#nature-view .risk-note{
+  justify-content:start;padding:9px 5px;text-align:left;width:100%;height:auto;border-radius:0;
+  border-bottom:1px solid #dfcca1;font-size:14px;white-space:normal;
+}
+#nature-view .incident small,#nature-view .risk-note small{margin-top:4px;font-size:12px;font-weight:400;display:block}
+#nature-view button svg:last-child:not(:first-child){margin-left:auto;color:var(--ink2)}
+#nature-view .incident svg:first-child{color:#9c4a24}
+#nature-view :is(.flood,.typhoon,.cold) svg:first-child{color:#1a6893}
+#nature-view .risk-person{font-size:17px;width:100%;justify-content:start;padding:0 5px}
+#nature-view .risk-person img{width:36px}
+.event-actions button.nature-related{height:auto;min-height:40px;padding:8px 12px;white-space:normal;word-break:keep-all}
+.response-counts{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:10px 0}
+.response-counts span{display:flex;align-items:center;font-size:13px;justify-content:space-between}
+.response-counts b{color:var(--leaf)}
+dialog:has(#generate) .modal-body{padding-top:13px}
+@media(max-width:780px){
+  #weather-alert{top:116px;left:var(--gap);transform:none;height:33px;font-size:12px}
+  #app:has(aside:not([hidden])) #weather-alert{visibility:hidden}
+}
+@media(max-width:480px){
+  #cancel-pick{bottom:142px}
+}

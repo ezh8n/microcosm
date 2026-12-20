@@ -8,6 +8,9 @@ import { compete, observe, socialStep } from './social.ts'
 import { indexFor, type SpatialIndex } from './spatial.ts'
 import { birthday, endLife, familyStep, record, teach, tend } from './life.ts'
 import { economyStep, harvestDelay, inherit, visitPantry } from './economy.ts'
+import { disasterStep,growthFactor } from './disasters.ts'
+import { respond,responseStep,unsafe } from './response.ts'
+import { hazardLabels } from './ecology.ts'
 import { skill } from './wealth.ts'
 import { probes } from './probes.ts'
 
@@ -44,7 +47,9 @@ function regrow(w: World) {
   let remaining = 0
   for (const i of w.depleted) {
     const kind = w.resource[i]
-    const delta = kind === Resource.Water ? (wet ? 6 : 3) : Number(environment(w,i) < (kind === Resource.Food ? growth : .06))
+    const factor=growthFactor(w,i)
+    const rate=(kind===Resource.Water ? (wet?6:3) : kind===Resource.Food ? growth : .06)*factor
+    const delta=Math.floor(rate)+Number(rate%1>0 && environment(w,i)<rate%1)
     const extra = kind === Resource.Water ? probe?.doubleWater : kind === Resource.Food && probe?.doubleFood
     const restored = Math.min(extra ? 2*delta : delta, RESOURCE_MAX[kind] - w.amount[i])
     w.amount[i] += restored
@@ -73,10 +78,12 @@ function survive(w: World, p: Resident, index: SpatialIndex) {
   } else if (p.hunger < 65 && p.thirst < 65) {
     p.health = Math.min(100, p.health + (resting ? .45 : .08))
   }
-  if (old) p.health=0
+  const fatal=p.safety.fatal
+  if (old || fatal) p.health=0
   if (p.health > 0) return true
   p.action = 'dead'
   p.reason = old ? '노쇠로 삶을 마쳤습니다.' : p.thirst >= 100 ? '물을 구하지 못해 탈수로 숨졌습니다.' : '먹을 것을 구하지 못해 굶주림으로 숨졌습니다.'
+  if(fatal) p.reason=(fatal==='bear'?'곰의 공격':hazardLabels[fatal])+'으로 입은 피해로 숨졌습니다.'
   cancelPlan(p, index)
   index.remove(p)
   if (p.home) {
@@ -86,7 +93,7 @@ function survive(w: World, p: Resident, index: SpatialIndex) {
   }
   const event=createLog(w, 'death', p, [p.id], p.name + '의 삶이 끝났습니다.', p.reason, '섬의 주민이 한 명 줄었습니다.')
   inherit(w,p)
-  endLife(w,p,event,old ? 'age' : p.thirst>=100 ? 'thirst':'hunger')
+  endLife(w,p,event,fatal ? fatal==='bear'?'bear':'disaster' : old ? 'age' : p.thirst>=100 ? 'thirst':'hunger')
   return false
 }
 
@@ -102,6 +109,10 @@ function firstHarvest(w: World, item: Item) {
 
 function gather(w: World, p: Resident) {
   const i = tile(p), kind = w.resource[i], item = ITEMS[kind - 1]
+  if (w.env.blocked[i] || kind===Resource.Water && w.env.pollution[i]) {
+    p.reason='재해로 채집하기 어려워 다른 곳을 찾습니다.'
+    return
+  }
   const count = Math.min(w.amount[i], CAPACITY[item] - p.inventory[item], 2)
   if (!count) {
     p.reason = '다른 주민이 먼저 채집해 새 장소를 찾습니다.'
@@ -158,7 +169,7 @@ function arrive(w: World, p: Resident, index: SpatialIndex) {
   }
   if (goal === 'settle') {
     const h = index.nearby(p).find(h => tile(h) === target)
-    if (!h || (index.occupants.get(h.id) ?? 0) >= BEDS) {
+    if (!h || (h.integrity??100)<=25 || unsafe(w,p,target) || (index.occupants.get(h.id) ?? 0) >= BEDS) {
       compete(w,p,target,index,true)
       return
     }
@@ -172,7 +183,7 @@ function arrive(w: World, p: Resident, index: SpatialIndex) {
   if (goal === 'build') {
     // A pending barter or a changed stock can invalidate an old construction plan.
     if (p.inventory.wood<CAPACITY.wood || p.inventory.stone<CAPACITY.stone ||
-        !buildable(w, target, index.nearby(p))) return
+        unsafe(w,p,target) || !buildable(w, target, index.nearby(p))) return
     for (const item of ['wood', 'stone'] as const) {
       p.inventory[item] -= CAPACITY[item]
       w.totals.consumed[item] += CAPACITY[item]
@@ -190,7 +201,9 @@ function arrive(w: World, p: Resident, index: SpatialIndex) {
 }
 
 function act(w: World, p: Resident, index: SpatialIndex) {
-  if (p.action === 'dead' || !survive(w, p, index)) return
+  if (p.action === 'dead') return
+  const responding=w.env.next>1 && respond(w,p,index)
+  if (!survive(w,p,index) || responding) return
   const carried = p.age<12 && p.life.parents.length && tend(w,p,index)
   if (p.age<2 && p.life.parents.length) {
     cancelPlan(p,index)
@@ -234,6 +247,13 @@ function act(w: World, p: Resident, index: SpatialIndex) {
   }
   const next = p.plan.route.pop()
   if (next === undefined) return arrive(w, p, index)
+  if (w.env.blocked[next] || (next%SIZE!==p.x && Math.floor(next/SIZE)!==p.y &&
+      (w.env.blocked[p.y*SIZE+next%SIZE] || w.env.blocked[Math.floor(next/SIZE)*SIZE+p.x]))) {
+    cancelPlan(p,index)
+    p.reason='길이 막혀 돌아갈 곳을 찾습니다.'
+    p.action='explore'
+    return
+  }
   index.remove(p)
   p.x = next % SIZE
   p.y = Math.floor(next / SIZE)
@@ -249,7 +269,9 @@ export function step(w: World, ticks = 1): void {
   for (let t = 0; t < ticks; t++) {
     w.tick++
     if ((w.tick + 32) % TICKS_PER_DAY === 0) midnight(w)
+    if(w.nature.disasters || w.env.next>1) disasterStep(w)
     if (w.tick % 24 === 0 && w.depleted.length) regrow(w)
+    if(w.env.next>1) responseStep(w,index)
     // Rotate who acts first so contested resources do not always go to low IDs.
     for (let j = 0; j < w.residents.length; j++) {
       act(w, w.residents[(w.tick + j) % w.residents.length], index)

@@ -2,7 +2,8 @@ import {
   createElement, type IconNode, CircleHelp, ChevronDown, Users, Earth, BookOpen, Save, FolderOpen, Crosshair,
   Plus, Minus, Scan, Pause, Play, StepForward, Star, X, MapPin, PanelRightOpen, Footprints, Backpack, List, Clock3,
   Eye, Dices, ChevronRight, LocateFixed, House, Sprout, History, ArrowLeft, Check, Network, FastForward, Baby, ScrollText,
-  Store, ArrowRightLeft, Snowflake, ChartNoAxesCombined,
+  Store, ArrowRightLeft, Snowflake, ChartNoAxesCombined, Trees, Layers3, TriangleAlert, FlaskConical,
+  Wind, Waves, Flame, Sun, Mountain, Shield,
 } from 'lucide'
 import { speeds } from '../protocol.ts'
 import { sprite } from './art.ts'
@@ -10,7 +11,8 @@ import { sprite } from './art.ts'
 const icons = { CircleHelp, ChevronDown, Users, Earth, BookOpen, Save, FolderOpen, Crosshair,
   Plus, Minus, Scan, Pause, Play, StepForward, Star, X, MapPin, PanelRightOpen, Footprints, Backpack, List, Clock3,
   Eye, Dices, ChevronRight, LocateFixed, House, Sprout, History, ArrowLeft, Check, Network, FastForward, Baby, ScrollText,
-  Store, ArrowRightLeft, Snowflake, ChartNoAxesCombined }
+  Store, ArrowRightLeft, Snowflake, ChartNoAxesCombined, Trees, Layers3, TriangleAlert, FlaskConical,
+  Wind, Waves, Flame, Sun, Mountain, Shield }
 type Icon = keyof typeof icons
 
 export function icon(name: Icon, width = 19) {
@@ -47,6 +49,7 @@ export function mount() {
       <button id="people" title="주민 목록" aria-label="주민 목록">${icon('Users',18)}<span id="population"></span></button>
       <i></i><button id="settlement" title="정착 현황" aria-label="정착 현황">${sprite('house',21)}<span id="houses"></span></button>
     </div>
+    <button id="weather-alert" hidden></button>
     <button class="panel" id="reopen" aria-label="관찰 패널 열기">${icon('PanelRightOpen')}</button>
     <button id="follow-label" aria-label="추적하는 주민 보기"></button>
     <aside class="panel" id="inspector" aria-label="관찰 패널">
@@ -55,6 +58,7 @@ export function mount() {
         <button data-tab="social">${icon('Users',17)}관계</button>
         <button data-tab="family">${icon('Network',16)}가족</button>
         <button data-tab="economy">${icon('Store',17)}경제</button>
+        <button data-tab="nature">${icon('Trees',17)}자연</button>
         <button data-tab="world">${icon('Earth',17)}세계</button>
         <button data-tab="events">${icon('BookOpen',17)}기록</button>
         ${button('close','관찰 패널 닫기','X')}
@@ -78,6 +82,7 @@ export function mount() {
       <i></i>
       ${speeds.map(n => `<button data-speed="${n}" aria-label="${n}배속">${n}×</button>`).join('')}
     </div>
+    <button id="cancel-pick" hidden><span></span>${icon('X',16)}취소</button>
     <output id="toast" aria-live="polite" hidden></output>
     <dialog id="dialog" aria-labelledby="modal-title"></dialog>
   `

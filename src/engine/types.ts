@@ -1,3 +1,4 @@
+import type { NatureOptions, Environment, Relief, Safety } from './ecology.ts'
 export const SIZE = 256
 export const TICKS_PER_DAY = 96
 export const DAYS_PER_SEASON = 15
@@ -16,7 +17,7 @@ export interface Point { x: number; y: number }
 export interface Options { information: boolean; aid: boolean; legacy: boolean; generations: boolean
   stockpile: boolean; barter: boolean; inheritance: boolean; skills: boolean
 }
-export type SocialKind = 'share' | 'aid' | 'repay' | 'refuse' | 'compete' | 'meet' | 'discover' | 'verify'
+export type SocialKind = 'share' | 'aid' | 'repay' | 'refuse' | 'compete' | 'meet' | 'discover' | 'verify' | 'danger' | 'warning' | 'rescue' | 'shelter' | 'repair' | 'migrate'
 export interface Memory extends Point {
   event: number
   tick: number
@@ -90,7 +91,7 @@ export interface Life {
   pairedAt: number | null
   born: number | null
   died: number | null
-  cause: 'thirst' | 'hunger' | 'age' | 'unknown' | null
+  cause: 'thirst' | 'hunger' | 'age' | 'disaster' | 'bear' | 'unknown' | null
   lifespan: number
   care: number
   records: LifeEntry[]
@@ -127,6 +128,7 @@ export interface Economy {
     deposited:number; withdrawn:number; redistributed:number; inherited:number }
 }
 export interface Resident extends Point {
+  safety: Safety
   account: Account
   life: Life
   id: number
@@ -145,11 +147,12 @@ export interface Resident extends Point {
   spring: number | null
   mind: Mind
 }
-export interface House extends Point { id: number; owner: number | null }
+export interface House extends Point { id: number; owner: number | null; integrity?: number }
 export interface WorldEvent extends Point {
   id: number
   tick: number
-  kind: 'start' | 'build' | 'death' | 'gather' | 'season' | 'weather' | 'other' | SocialKind | 'partner' | 'birth' | 'adult' | 'care' | 'learn' | FlowKind
+  kind: 'start' | 'build' | 'death' | 'gather' | 'season' | 'weather' | 'other' | SocialKind | 'partner' | 'birth' | 'adult' | 'care' | 'learn' | FlowKind | 'disaster' | 'response'
+  incident?:number
   actors: number[]
   text: string
   cause: string
@@ -158,7 +161,10 @@ export interface WorldEvent extends Point {
   resource?: Item
 }
 export interface World {
-  version: 4
+  version: 5
+  nature: NatureOptions
+  env: Environment
+  relief: Relief
   economy: Economy
   founders: number
   social: SocialState
