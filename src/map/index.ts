@@ -1,3 +1,5 @@
+import { drawAnimal } from './beasts.ts'
+import type { Animal } from '../engine/fauna.ts'
 import { Brush, cottage, hash } from './art.ts'
 import { Landscape, TILE, decor } from './land.ts'
 import { drawCursor, drawRest, person } from './people.ts'
@@ -34,6 +36,14 @@ export class WorldMap {
   private land?:Landscape
   private selected:number|null=null
   private following=false
+  private animalId:number|null=null
+  private animalFollowing=false
+  onAnimal:(id:number)=>void=()=>{}
+  watchAnimal(id:number|null,follow:boolean){
+    if(this.animalId!==id || this.animalFollowing!==follow) this.dirty=true
+    this.animalId=id
+    this.animalFollowing=follow
+  }
   private tickMs=0
   private markers:Marker[]=[]
   private stalls:Point[]=[]
@@ -107,6 +117,16 @@ export class WorldMap {
     else if(world.houses.length>old.houses.length) this.land.extend(world)
     if(changed) this.moves.clear()
     if(changed||old.tick!==world.tick||tickMs!==this.tickMs){
+      for(const a of world.fauna.animals){
+        if(!a.health && a.id!==this.animalId) {this.moves.delete(-a.id);continue}
+        const prev=this.moves.get(-a.id)
+        if(prev && prev.targetX===a.x && prev.targetY===a.y && tickMs)continue
+        const pt=prev?location(prev,now):a
+        const d=Math.hypot(pt.x-a.x,pt.y-a.y)
+        const duration=tickMs && d>0 && d<=4 ? Math.min(750,tickMs*6):0
+        this.moves.set(-a.id,{...{x:pt.x,y:pt.y},targetX:a.x,targetY:a.y,start:now,duration,
+          left:a.x===pt.x?prev?.left??false:a.x<pt.x})
+      }
       for(const a of world.residents){
         const prev=this.moves.get(a.id)
         const start=prev?location(prev,now):a
@@ -133,6 +153,7 @@ export class WorldMap {
   resetWorld(){
     // Two saves may share seed, population and tick but have different histories.
     this.world=undefined
+    this.watchAnimal(null,false)
     this.markers=[]
     this.reset()
   }
@@ -195,7 +216,8 @@ export class WorldMap {
       return
     }
     if(!this.dragged&&Math.hypot(x-prev.startX,y-prev.startY)<4) return
-    if(!this.dragged||this.following) {
+    if(!this.dragged||this.following||this.animalFollowing) {
+      this.animalFollowing=false
       this.following=false
       this.onPan()
     }
@@ -226,7 +248,7 @@ export class WorldMap {
         return
       }
       const id=this.hit(x,y)
-      if(id!==undefined) this.onSelect(id)
+      if(id!==undefined) { if(id<0) this.onAnimal(-id); else this.onSelect(id) }
     }
     this.cancel(e)
   }
@@ -245,8 +267,9 @@ export class WorldMap {
     this.dirty=false
     this.lastPaint=now
     if(this.tickMs) this.clock+=delta
-    if(this.following&&this.selected!==null) {
-      const move=this.moves.get(this.selected)
+    const focus=this.animalId!==null && this.animalFollowing ? -this.animalId : this.following?this.selected:null
+    if(focus!==null) {
+      const move=this.moves.get(focus)
       if(move) {
         const pt=location(move,now)
         const k=this.tickMs?1-Math.pow(.01,delta/240):1
@@ -306,11 +329,59 @@ export class WorldMap {
       }
     }
     this.markers=[]
+    if(this.layers.has('habitat')){
+      g.save()
+      for(const a of world.fauna.animals) if(a.health && (this.animalId===null||a.id===this.animalId)){
+        g.beginPath()
+        g.arc(px(a.den.x),px(a.den.y),a.range*TILE,0,Math.PI*2)
+        g.fillStyle='#b6743119'
+        g.fill()
+        g.lineWidth=1.5/this.scale
+        g.strokeStyle='#532e18bb'
+        g.setLineDash([6/this.scale,5/this.scale])
+        g.stroke()
+        p.box(px(a.den.x)-4,px(a.den.y)-4,9,9,'#57321b')
+        p.box(px(a.den.x)-2,px(a.den.y)-2,5,5,'#fdce66')
+      }
+      g.restore()
+    }
     riskTraces(p,world,this.layers,this.selected)
     const selected=world.residents.find(a=>a.id===this.selected)
     for(const a of world.residents) if(a!==selected) this.resident(a,now,ox,oy,detail,world.tick)
+    for(const a of world.fauna.animals) if(a.health || this.animalId===a.id) this.beast(a,now,ox,oy,detail)
     if(selected) this.resident(selected,now,ox,oy,detail,world.tick)
     if(detail) this.weather(world,ox,oy,width,height)
+  }
+
+  private beast(a:Animal,now:number,ox:number,oy:number,detail:boolean){
+    const motion=this.moves.get(-a.id)
+    const pt=motion?location(motion,now):a
+    const x=px(pt.x), y=px(pt.y)+6, p=this.p,g=p.ctx
+    const cx=(x-ox)*this.scale,cy=(y-oy-10)*this.scale
+    if(cx< -72||cy< -72||cx>this.width+72||cy>this.height+72)return
+    this.markers.push({id:-a.id,x:cx,y:cy})
+    const selected=this.animalId===a.id
+    if(!detail){
+      const u=1/this.scale
+      p.box(x-4*u,y-4*u,8*u,8*u,selected?'#ffce3b':'#532e18')
+      p.box(x-2*u,y-2*u,4*u,4*u,'#eda552')
+      return
+    }
+    if(selected) {
+      p.oval(x,y,14,5,'#57301d')
+      p.oval(x,y,13,4,'#fff7c8')
+      p.oval(x,y,11,3,'#f7ad31')
+    } else p.shadow(x,y,11,3)
+    g.save()
+    g.translate(x,y)
+    drawAnimal(p,a,this.clock,!!motion && motion.start+motion.duration>now,motion?.left??false)
+    g.restore()
+    if(a.health && this.scale>=1) {
+      if(/겨울잠|휴식/.test(a.action))drawRest(p,x+10,y-21)
+      else if(/공격|위협|경계/.test(a.action))this.signal(x+10,y-32,'conflict')
+      else if(/먹기|약탈/.test(a.action))this.signal(x+10,y-32,'store')
+    }
+    if(selected) drawCursor(p,x,y-35+Math.round(Math.sin(this.clock/220)))
   }
 
   private resident(a:Resident,now:number,ox:number,oy:number,detail:boolean,tick:number) {

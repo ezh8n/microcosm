@@ -187,6 +187,7 @@ function exposure(w:World,p:Resident,m:RiskMemory,intensity:number,indoors:boole
 function evacuate(w:World,p:Resident,index:SpatialIndex,m:RiskMemory,here:number) {
   const dangers=w.env.danger
   const s=p.safety
+  const bear=m.kind==='bear'
   const neighbors=index.neighbors(w,p,2)
   const guide=neighbors.find(q=>q.safety.goal!==null && w.tick-q.safety.at<8 &&
     (kin(p,q) || trust(p,q)>=5 || p.home && q.home===p.home))
@@ -200,7 +201,7 @@ function evacuate(w:World,p:Resident,index:SpatialIndex,m:RiskMemory,here:number
     if (dx && dy && (!walkable(w.terrain[here+dx]) || !walkable(w.terrain[here+dy*SIZE]) ||
         w.env.blocked[here+dx] || w.env.blocked[here+dy*SIZE])) continue
     const q=point(i)
-    const score=distance(m,q)*2-dangers[i]*2-index.count(i)*.3-(rally?distance(q,rally)*3:0)
+    const score=distance(m,q)*(bear?6:2)-dangers[i]*2-index.count(i)*.3-(rally?distance(q,rally)*3:0)
     if (score>best) {best=score;next=i}
   }
   if (next===here || dangers[next]>dangers[here]+12) return false
@@ -208,9 +209,10 @@ function evacuate(w:World,p:Resident,index:SpatialIndex,m:RiskMemory,here:number
   let rescued:Resident|undefined, desire=0
   if (p.age>=12 && p.health>=25) {
     for (const q of neighbors) {
-      if (distance(p,q)>1 || (q.age>=12 && q.health>60 && q.safety.injury<10) ||
+      if (!q.health || distance(p,q)>1 || (q.age>=12 && q.health>60 && q.safety.injury<10) ||
           (q.safety.response==='rescue' && w.tick-q.safety.at<5)) continue
-      if (!dangers[tile(q)] || dangers[next]>=dangers[tile(q)]) continue
+      if (bear ? distance(q,m)>=distance(point(tile(q)===here?next:here),m) :
+        !dangers[tile(q)] || dangers[next]>=dangers[tile(q)]) continue
       if (tile(q)!==here && route(w,q,here)?.length!==1) continue
       const willing=(kin(p,q)?100:0)+trust(p,q)+p.mind.traits.reciprocity*.65+
         p.mind.traits.risk*.4-p.mind.traits.caution*.25-p.fatigue*.15-25
@@ -329,6 +331,7 @@ function shelter(w:World,p:Resident,index:SpatialIndex,m:RiskMemory) {
 }
 
 export function respond(w:World,p:Resident,index:SpatialIndex) {
+  if (!p.health || p.safety.fatal) return true
   const s=p.safety, here=tile(p)
   const calm=quiet.get(w)===w.tick
   if (calm && !s.scars.length && (!p.home || integrity(w.houses[p.home-1])>25)) return false
@@ -366,7 +369,8 @@ export function respond(w:World,p:Resident,index:SpatialIndex) {
   if (recent && (w.tick-p.id)%8===0) warn(w,p,m,index)
   const last=s.response && w.tick-s.at<=3
   if (w.tick<p.until && (!danger || last)) return false
-  const retreat=danger+(s.fear+p.mind.traits.caution-p.mind.traits.risk)*.16
+  const retreat=danger+(s.fear+p.mind.traits.caution-p.mind.traits.risk)*.16+
+    (m.kind==='bear'?m.severity*.24:0)
   const atRisk=recent && distance(p,m)<=3 && w.tick-m.tick<12
   if ((danger || atRisk) && m.kind!=='drought' && !(indoors && m.kind==='cold') &&
       retreat+(atRisk?18:0)>24 && (p.age>=2 || !p.life.parents.length) &&
@@ -378,6 +382,31 @@ export function respond(w:World,p:Resident,index:SpatialIndex) {
     shelter(w,p,index,m)
     if (aid(w,p,index,m)) return true
   }
+  if (recent && m.kind==='bear' && !atRisk) joinForager(w,p,index,m)
   if (w.tick-m.tick<7*TICKS_PER_DAY && rebuild(w,p,index,m)) return true
   return false
+}
+
+// After a sighting a resident may join another's short gathering trip. The
+// companion sees the destination locally, not the island's global food stock.
+function joinForager(w:World,p:Resident,index:SpatialIndex,m:RiskMemory) {
+  if (p.plan || p.age<12 || p.health<45 || p.fatigue>=70 || p.hunger>70 || p.thirst>70 ||
+      (p.safety.response==='defend' && w.tick-p.safety.at<=8)) return
+  for (const q of index.neighbors(w,p,2)) {
+    if (!q.health || q.plan?.goal!=='gather' || q.plan.route.length<2) continue
+    const i=q.plan.target, dest=point(i)
+    if (distance(p,dest)>VISION || w.env.danger[i] || w.env.blocked[i] || w.env.pollution[i] ||
+        distance(dest,m)<3 || index.reservations[i]>=2 || w.amount[i]<3) continue
+    if (w.resource[i]===Resource.Food ? p.inventory.food>=3 :
+      w.resource[i]===Resource.Water ? p.inventory.water>=3 : true) continue
+    if ((kin(p,q)?55:0)+trust(p,q)+p.mind.traits.reciprocity*.6+p.safety.fear*.4<42) continue
+    const path=route(w,p,i)
+    if (!path?.length) continue
+    p.plan={goal:'gather',route:path,target:i}
+    index.reservations[i]++
+    p.reason='곰을 본 곳에서 떨어져 '+q.name+'와 함께 채집하러 갑니다.'
+    stamp(w,p,'defend',m,p.reason,'주변을 함께 살피며 같은 채집지로 갑니다.',q)
+    w.fauna.counts.escorted++
+    return
+  }
 }

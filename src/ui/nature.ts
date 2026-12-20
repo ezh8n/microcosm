@@ -3,15 +3,16 @@ import { hazardLabels, type Disaster, type Reaction } from '../engine/ecology.ts
 import type { Point, Resident, World } from '../engine/types.ts'
 import { icon, byId, safe } from './shell.ts'
 import { portrait, sprite } from './art.ts'
+import { setupAnimals, showAnimals } from './animals.ts'
 
 const hazardIcon = {typhoon:'Wind',flood:'Waves',quake:'Mountain',drought:'Sun',fire:'Flame',cold:'Snowflake'} as const
 const dangers = {...hazardLabels,bear:'곰'}
 export const responses:Record<Reaction,string> = {
   flee:'피난',rescue:'구조',warn:'경고',defend:'방어',repair:'복구',migrate:'이주',shelter:'피난처 제공',assist:'물자 지원',
 }
-const overlays = {danger:'위험도',flood:'침수',memory:'위험 기억',escape:'피난 경로'} as const
+const overlays = {danger:'위험도',flood:'침수',memory:'위험 기억',escape:'피난 경로',habitat:'동물 서식지'} as const
 export type Layer=keyof typeof overlays
-export type NaturePage='hazards'|'memory'
+export type NaturePage='hazards'|'memory'|'animals'
 const stamp=(tick:number)=>{
   const c=calendar(tick)
   return `${c.year}년 ${c.season} ${c.day}일 · ${c.time}`
@@ -32,7 +33,12 @@ export function natureSettings() {
     ${scale('intensity','재해 강도','약하게','강하게')}
     ${scale('recovery','자원 회복','느리게','빠르게')}
     <label><input id="experiment" type="checkbox">실험 모드</label>
-    <small>실험 모드에서는 지도를 눌러 원하는 곳에 재해를 일으킬 수 있습니다.</small>
+    <small>지도에서 재해를 일으키거나 동물을 추가할 위치를 고를 수 있습니다.</small>
+  </fieldset>
+  <fieldset class="social-options terrain-options">
+    <legend>야생동물</legend>
+    <label><input id="wildlife" type="checkbox" checked>야생동물 활성화</label>
+    <label>${sprite('bear',19)}초기 곰 수<input id="bears" type="number" min="0" max="40" required value="6"></label>
   </fieldset>`
 }
 export function natureOptions(){
@@ -42,6 +48,8 @@ export function natureOptions(){
     intensity:Number(byId<HTMLSelectElement>('intensity').value),
     recovery:Number(byId<HTMLSelectElement>('recovery').value),
     experiment:byId<HTMLInputElement>('experiment').checked,
+    wildlife:byId<HTMLInputElement>('wildlife').checked,
+    bears:byId<HTMLInputElement>('wildlife').checked?byId<HTMLInputElement>('bears').valueAsNumber:0,
   }
 }
 function text(id:string,s:string) {
@@ -73,6 +81,7 @@ function setup(w:World,page:NaturePage) {
   byId('body').innerHTML=`<section id="nature-view" data-page="${page}">
     <nav class="segments" aria-label="자연환경">
       <button data-nature="hazards">재해</button><button data-nature="memory">주민 대응</button>
+      <button data-nature="animals">동물</button>
     </nav>
     <div id="nature-top"></div>
     <h3>${icon('Layers3',16)}지도 표시</h3>
@@ -81,7 +90,8 @@ function setup(w:World,page:NaturePage) {
     <div id="nature-content"></div>
   </section>`
   byId('nature-view').querySelectorAll<HTMLButtonElement>('[data-nature]').forEach(b=>b.setAttribute('aria-pressed',String(page===b.dataset.nature)))
-  if(page==='hazards'){
+  if (page==='animals') setupAnimals(w)
+  else if(page==='hazards'){
     const {disasters,frequency,intensity,recovery}=w.nature
     byId('nature-top').innerHTML=`
       <div class="climate-card">
@@ -112,11 +122,12 @@ function setup(w:World,page:NaturePage) {
   byId('body').scrollTop=0
 }
 
-export function showNature(w:World,p:Resident,page:NaturePage,layers:Set<Layer>) {
+export function showNature(w:World,p:Resident,page:NaturePage,layers:Set<Layer>,animal:number|null,tracking:boolean) {
   if(byId('nature-view')?.dataset.page!==page) setup(w,page)
   for(const b of byId('nature-view').querySelectorAll<HTMLButtonElement>('[data-layer]')){
     b.setAttribute('aria-pressed',String(layers.has(b.dataset.layer as Layer)))
   }
+  if(page==='animals') return showAnimals(w,animal,tracking)
   if(page==='hazards'){
     const {incidents,moisture,losses,pantryLost}=w.env
     text('now-climate',w.weather+' · '+w.temperature+'°C')

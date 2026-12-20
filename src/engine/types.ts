@@ -1,3 +1,4 @@
+import type { Fauna } from './fauna.ts'
 import type { NatureOptions, Environment, Relief, Safety } from './ecology.ts'
 export const SIZE = 256
 export const TICKS_PER_DAY = 96
@@ -151,7 +152,8 @@ export interface House extends Point { id: number; owner: number | null; integri
 export interface WorldEvent extends Point {
   id: number
   tick: number
-  kind: 'start' | 'build' | 'death' | 'gather' | 'season' | 'weather' | 'other' | SocialKind | 'partner' | 'birth' | 'adult' | 'care' | 'learn' | FlowKind | 'disaster' | 'response'
+  kind: 'start' | 'build' | 'death' | 'gather' | 'season' | 'weather' | 'other' | SocialKind | 'partner' | 'birth' | 'adult' | 'care' | 'learn' | FlowKind | 'disaster' | 'response' | 'animal'
+  animal?:number
   incident?:number
   actors: number[]
   text: string
@@ -161,7 +163,8 @@ export interface WorldEvent extends Point {
   resource?: Item
 }
 export interface World {
-  version: 5
+  version: 6
+  fauna:Fauna
   nature: NatureOptions
   env: Environment
   relief: Relief

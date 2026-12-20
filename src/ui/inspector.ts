@@ -173,7 +173,7 @@ const filters = {
   compete: { label:'경쟁', kinds:['compete'] },
   family: { label:'가족', kinds:['partner','birth','adult','care','learn','death'] },
   economy: { label:'경제', kinds:['deposit','withdraw','redistribute','trade','decline','inherit'] },
-  nature: { label:'자연', kinds:['disaster','response','danger','warning','rescue','shelter','repair','migrate'] },
+  nature: { label:'자연', kinds:['disaster','response','danger','warning','rescue','shelter','repair','migrate','animal'] },
 }
 export type HistoryFilter = keyof typeof filters
 
@@ -220,6 +220,7 @@ export function detail(e: WorldEvent, w: World) {
   return `<p class="when">${dateLabel(e.tick)} ${calendar(e.tick).time} · (${e.x}, ${e.y})</p>
   <h3>원인</h3><p>${safe(e.cause)}</p><h3>결과</h3><p>${safe(e.result)}</p>
   <div class="event-actions">${e.actors.map(id => `<button data-person="${id}">${icon('Eye')}${safe(w.residents.find(p=>p.id===id)!.name)} 관찰</button>`).join('')}
+  ${e.animal?`<button data-animal="${e.animal}">${sprite('bear',18)}${safe(w.fauna.animals[e.animal-1].name)} 관찰</button>`:''}
   ${e.incident && w.env.incidents.some(d=>d.id===e.incident)?`<button data-incident="${e.incident}">${icon('TriangleAlert')}재해 상세 보기</button>`:''}
   ${w.events.some(item=> item.id === e.previous) ? `<button data-event="${e.previous}">${icon('History')}이전 관련 사건</button>` : ''}
   <button class="primary" id="goto">${icon('MapPin')}사건 위치 보기</button></div>`

@@ -1,4 +1,4 @@
-import { SIZE, type House, type Resident, type World } from './types.ts'
+import { SIZE, type Point, type House, type Resident, type World } from './types.ts'
 import { tile, VISION, walkable } from './rules.ts'
 
 // Derived data never enters a save. No iteration order of a Set or Map affects a decision.
@@ -36,7 +36,7 @@ export class SpatialIndex {
     this.shelters.set(id, houses)
   }
 
-  nearby(p: Resident): House[] {
+  nearby(p: Point): House[] {
     const houses: House[] = []
     for (let y = Math.floor((p.y - VISION) / BLOCK); y <= Math.floor((p.y + VISION) / BLOCK); y++) {
       for (let x = Math.floor((p.x - VISION) / BLOCK); x <= Math.floor((p.x + VISION) / BLOCK); x++) {
@@ -67,7 +67,7 @@ export class SpatialIndex {
 
   // Never rely on Set insertion order. A restored cache inserts in ID order
   // while the running index has been updated by movement.
-  neighbors(w: World, p: Resident, radius: number) {
+  neighbors(w: World, p: Point & {id?:number}, radius: number) {
     const result: Resident[] = []
     for (let y = Math.max(0,p.y-radius); y <= Math.min(SIZE-1,p.y+radius); y++) {
       for (let x = Math.max(0,p.x-radius); x <= Math.min(SIZE-1,p.x+radius); x++) {
@@ -79,18 +79,18 @@ export class SpatialIndex {
   }
 
   // Look only in intersecting buckets and score sources inside the local sight square.
-  nearest(w: World, p: Resident, kind: number) {
+  nearest(w: World, p: Point, kind: number, vision=VISION, avoidClaims=true) {
     let best = -1
     let cost = Infinity
-    const x0 = Math.floor((p.x - VISION) / BLOCK), y0 = Math.floor((p.y - VISION) / BLOCK)
-    const x1 = Math.floor((p.x + VISION) / BLOCK), y1 = Math.floor((p.y + VISION) / BLOCK)
+    const x0 = Math.floor((p.x - vision) / BLOCK), y0 = Math.floor((p.y - vision) / BLOCK)
+    const x1 = Math.floor((p.x + vision) / BLOCK), y1 = Math.floor((p.y + vision) / BLOCK)
     for (let j = Math.max(y0, 0); j <= Math.min(y1, COLUMNS - 1); j++) {
       for (let k = Math.max(x0, 0); k <= Math.min(x1, COLUMNS - 1); k++) {
         for (const i of this.buckets[k + COLUMNS * j][kind]) {
           if (!w.amount[i] || w.env.blocked[i] || w.env.pollution[i] && kind===4) continue
           const dx = Math.abs(p.x - i % SIZE), dy = Math.abs(p.y - Math.floor(i / SIZE))
-          if (Math.max(dx, dy) > VISION) continue
-          const score = Math.max(dx, dy) + .3 * Math.min(dx, dy) + 3 * this.reservations[i]
+          if (Math.max(dx, dy) > vision) continue
+          const score = Math.max(dx, dy) + .3 * Math.min(dx, dy) + (avoidClaims ? 3 * this.reservations[i] : 0)
           if (score < cost) {
             best = i
             cost = score
@@ -121,7 +121,7 @@ function passable(w: World, i: number, dx: number, dy: number) {
 
 // Try a straight walk first. A blocked route triggers a bounded BFS, never a global search.
 // The route is reversed so taking a step is a constant-time pop().
-export function route(w: World, p: Resident, target: number): number[] | null {
+export function route(w: World, p: Point, target: number): number[] | null {
   const tx = target % SIZE, ty = Math.floor(target / SIZE)
   const start = tile(p)
   const path: number[] = []

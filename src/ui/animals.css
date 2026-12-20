@@ -1,0 +1,25 @@
+.terrain-options input[type=number]{margin-left:auto;width:55%;padding:4px 9px;height:34px;border-width:1px}
+#nature-view .segments button{width:calc(100% / 3);padding:0 4px}
+.layer-switches button[data-layer=habitat]{--swatch:#c294f7;grid-column:span 2;justify-content:center}
+#nature-view[data-page=animals] .layer-switches button:not([data-layer=habitat]){display:none}
+#nature-view[data-page=animals]>h3{display:none}
+#nature-view[data-page=animals] .layer-switches{margin-top:10px}
+#nature-view .animal-lab{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:6px 9px}
+#nature-view .animal-lab b{margin:0}
+#animal-directory{max-height:285px;overflow:auto;scrollbar-width:thin}
+.animal-row,.animal-kin,#animal-den{width:100%;text-align:left;justify-content:flex-start;padding:5px 3px;border-bottom:1px solid #dcc99a;border-radius:0;font-size:14px;height:auto;min-height:34px}
+.animal-row small,#animal-profile small{display:block;color:#705e42;margin-top:3px;font-size:12px;font-weight:400;white-space:normal}
+.animal-lost{opacity:.64}
+.animal-kin svg:first-child{width:21px;height:21px}
+.animal-kin b{margin-left:auto}
+#nature-view .animal-kin b+svg:last-child{margin-left:0}
+#animal-profile{margin:4px 0 11px;gap:9px}
+.animal-portrait{display:grid;place-items:center;width:58px;height:58px;border-radius:8px;border:2px solid #6e5836;background:linear-gradient(#f9e5a9 62%,#d6d48b 62%)}
+#animal-name{font-size:16px}
+#animal-locate{margin-left:auto;color:#675433;font-size:12px;padding:0 2px;gap:4px}
+#nature-top .meters{border:0;margin:0;padding:11px 0 13px;gap:8px}
+#animal-follow{flex:1}
+#animal-family small{display:block;margin:7px 0 2px}
+#animal-den{color:#426637}
+#animal-memories .risk-note{line-height:1.6}
+#animal-memories small{margin-bottom:3px}

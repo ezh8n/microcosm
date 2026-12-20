@@ -1,3 +1,4 @@
+import type { Species } from './engine/fauna.ts'
 import type { NatureOptions, Hazard } from './engine/ecology.ts'
 import type { World, Options } from './engine/types.ts'
 
@@ -6,16 +7,18 @@ export type Speed = (typeof speeds)[number]
 export type Command =
   | { type: 'received' }
   | { type: 'create'; seed: string; population: number; options?: Pick<Options, 'information' | 'aid' | 'stockpile' | 'barter'> & Partial<NatureOptions> }
+  | {type:'animal'; species:Species; x:number; y:number}
   | {type:'disaster'; kind:Hazard; x:number; y:number}
   | { type: 'restore'; world: World }
   | { type: 'play'; speed: Speed | 0 }
   | { type: 'step' }
-  | { type: 'advance'; until: 'birth' | 'family' | 'year' | 'winter' | 'trade' | 'disaster' }
+  | { type: 'advance'; until: 'birth' | 'family' | 'year' | 'winter' | 'trade' | 'disaster' | 'encounter' }
 
 export interface Snapshot {
   world: World
   speed: Speed | 0
   reset: boolean
+  added?:number|null
   advanced?: { ticks: number; event: number | null; child: number | null }
 }
 export const tickDuration = (speed: number) => speed ? 250 / speed : 0

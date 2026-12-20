@@ -5,20 +5,20 @@ export const hazardLabels={typhoon:'태풍',flood:'홍수',quake:'지진',drough
 export type Hazard = keyof typeof hazardLabels
 export type Danger=Hazard|'bear'
 export interface NatureOptions {
-  disasters:boolean; frequency:number; intensity:number; recovery:number; experiment:boolean
+  wildlife:boolean; bears:number; disasters:boolean; frequency:number; intensity:number; recovery:number; experiment:boolean
 }
-export const defaults:NatureOptions={disasters:true,frequency:1,intensity:1,recovery:1,experiment:false}
-export const M4_OPTIONS={disasters:false}
+export const defaults:NatureOptions={wildlife:true,bears:6,disasters:true,frequency:1,intensity:1,recovery:1,experiment:false}
+export const M4_OPTIONS={disasters:false,wildlife:false}
 export function settings(input:Partial<NatureOptions> & {legacy?:boolean;generations?:boolean;skills?:boolean}):NatureOptions {
   const config={...defaults}
   for(const key of Object.keys(defaults) as (keyof NatureOptions)[]){
     const v=input[key]
     if(v===undefined) continue
-    if(typeof v!==typeof defaults[key] || typeof v==='number' && ![0.5,1,2].includes(v))
+    if(typeof v!==typeof defaults[key] || typeof v==='number' && (key==='bears' ? !Number.isInteger(v)||v<0||v>40 : ![0.5,1,2].includes(v)))
       throw RangeError('유효하지 않은 자연 설정 · '+key)
     Object.assign(config,{[key]:v})
   }
-  if(input.legacy || input.generations===false || input.skills===false) config.disasters=false
+  if(input.legacy || input.generations===false || input.skills===false) config.wildlife=config.disasters=false
   return config
 }
 export interface Disaster extends Point {

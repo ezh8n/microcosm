@@ -1,6 +1,8 @@
 import { Resource, SIZE, Terrain, type Resident, type World } from './types.ts'
 import { RESOURCE_MAX, distance, emptyStock, point, tile } from './rules.ts'
 import { random, seedOf } from './random.ts'
+import { createFauna } from './fauna.ts'
+import { populateAnimals } from './animals.ts'
 import { createEnvironment, createRelief, createSafety, settings, type NatureOptions } from './ecology.ts'
 import { createEconomy,createAccount } from './wealth.ts'
 import { founderLife } from './life.ts'
@@ -122,7 +124,7 @@ export function createWorld(seed: string, population = 30, options: Partial<Opti
   }
   const w: World = {
     nature:settings(options), env:createEnvironment(seedOf('environment:'+seed)), relief:createRelief(),
-    seed, tick: 0, version: 5, economy:createEconomy(), founders: population, rng: seedOf(seed), social: createSocial(seed,options),
+    seed, tick: 0, version: 6, fauna:createFauna(), economy:createEconomy(), founders: population, rng: seedOf(seed), social: createSocial(seed,options),
     terrain: new Uint8Array(SIZE ** 2), resource: new Uint8Array(SIZE ** 2), amount: new Uint8Array(SIZE ** 2),
     residents: [], houses: [], depleted: [], events: [], weather: '맑음', temperature: 17,
     totals: { gathered: emptyStock(), regrown: emptyStock(), consumed: emptyStock(), steps: 0 },
@@ -133,5 +135,6 @@ export function createWorld(seed: string, population = 30, options: Partial<Opti
   spawn(w, population)
   createLog(w, 'start', {x: MID, y: MID}, [], '주민 ' + population + '명이 섬에 도착했습니다.',
     '새로운 정착지를 찾아 강가에 모였습니다.', '네 채의 오두막을 중심으로 탐색을 시작했습니다.')
+  if(w.nature.wildlife) populateAnimals(w)
   return w
 }

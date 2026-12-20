@@ -7,6 +7,12 @@ const palette: Record<string, string> = {
   d:'#ac3a2a', r:'#e74937', p:'#ff9072', s:'#79534b', n:'#9c9891', q:'#d2cec5', v:'#8274cc',
 }
 const pixels = {
+  bear: [
+    '..kkkk......kkkk..','.kbbbbkkkkkkbbbbk.','kboobbooooobbboobk','kboobbbbbbbbbboobk',
+    '.kbbbbbbbbbbbbbbk.','.kbbbbbbbbbbbbbbk.','.kbbwwbbbbbwwbbbk.','kbbbkkbbbbbkkbbbbk',
+    'kbbbkkboooobkkbbsk','kbbbbooyyyyoobbbsk','kbbbooykkkkyoobbsk','.ksbboyykkyyobssk.',
+    '.kssboyyyyyyobssk.','..kkssboooobsskk..','....kkkkkkkkkk....',
+  ],
   island: [
     '..........kk...........', '.........kmak..........', '......kkkmmmak.........',
     '.....kmmmmaaaakk.......', '....kmmmaaaagmakk......', '...kmaaaaaagaaaak......',

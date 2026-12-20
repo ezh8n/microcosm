@@ -2,6 +2,7 @@
 @import './ui/family.css';
 @import './ui/economy.css';
 @import './ui/nature.css';
+@import './ui/animals.css';
 @font-face{font-family:Galmuri;src:url('galmuri/dist/Galmuri11.woff2') format('woff2');font-display:swap}
 @font-face{font-family:Galmuri;src:url('galmuri/dist/Galmuri11-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:Pixelify;src:url('@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}

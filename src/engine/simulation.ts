@@ -8,6 +8,7 @@ import { compete, observe, socialStep } from './social.ts'
 import { indexFor, type SpatialIndex } from './spatial.ts'
 import { birthday, endLife, familyStep, record, teach, tend } from './life.ts'
 import { economyStep, harvestDelay, inherit, visitPantry } from './economy.ts'
+import { animalStep } from './animals.ts'
 import { disasterStep,growthFactor } from './disasters.ts'
 import { respond,responseStep,unsafe } from './response.ts'
 import { hazardLabels } from './ecology.ts'
@@ -202,7 +203,7 @@ function arrive(w: World, p: Resident, index: SpatialIndex) {
 
 function act(w: World, p: Resident, index: SpatialIndex) {
   if (p.action === 'dead') return
-  const responding=w.env.next>1 && respond(w,p,index)
+  const responding=(w.env.next>1 || w.fauna.animals.length>0) && respond(w,p,index)
   if (!survive(w,p,index) || responding) return
   const carried = p.age<12 && p.life.parents.length && tend(w,p,index)
   if (p.age<2 && p.life.parents.length) {
@@ -271,7 +272,8 @@ export function step(w: World, ticks = 1): void {
     if ((w.tick + 32) % TICKS_PER_DAY === 0) midnight(w)
     if(w.nature.disasters || w.env.next>1) disasterStep(w)
     if (w.tick % 24 === 0 && w.depleted.length) regrow(w)
-    if(w.env.next>1) responseStep(w,index)
+    if(w.fauna.animals.length) animalStep(w,index)
+    if(w.env.next>1 || w.fauna.animals.length) responseStep(w,index)
     // Rotate who acts first so contested resources do not always go to low IDs.
     for (let j = 0; j < w.residents.length; j++) {
       act(w, w.residents[(w.tick + j) % w.residents.length], index)

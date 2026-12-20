@@ -107,10 +107,10 @@ function finish(t:Trial,controls:number[][]) {
 }
 
 export function study(seed:string,n=population,climate=new Map<number,string>()) {
-  const initial=createWorld(seed,n,{...policies.none,disasters:false})
+  const initial=createWorld(seed,n,{...policies.none,disasters:false,wildlife:false})
   const first=sample(initial)
   function start(settings:Pick<Options,'stockpile'|'barter'|'skills'|'inheritance'>) {
-    const w=createWorld(seed,n,{...settings,disasters:false})
+    const w=createWorld(seed,n,{...settings,disasters:false,wildlife:false})
     const applied=w.social.options
     assert.deepEqual(applied,{...settings,generations:true,information:true,aid:true,legacy:false})
     w.social.options=initial.social.options

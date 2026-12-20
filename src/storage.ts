@@ -8,15 +8,16 @@ import { createAccount, createEconomy, MARKET_WINDOW, MAX_LEDGER, MAX_REGULARS, 
 import { createEnvironment,createRelief,createSafety,settings,hazardLabels,type RiskMemory } from './engine/ecology.ts'
 import { seedOf } from './engine/random.ts'
 
+import { createFauna } from './engine/fauna.ts'
 export interface Save {
-  version: 5
+  version: 6
   world: World
   selected: number
   favorites: number[]
   savedAt: number
 }
 
-type OldWorld = Omit<World, 'version' | 'residents' | 'social' | 'founders' | 'economy' | 'nature' | 'relief' | 'env'>
+type OldWorld = Omit<World, 'version' | 'residents' | 'social' | 'founders' | 'economy' | 'nature' | 'relief' | 'env' | 'fauna'>
 type OldResident = Omit<Resident, 'account' | 'safety'>
 type OldSocial = Omit<SocialState, 'options'>
 type M2Options = Pick<SocialState['options'], 'information' | 'aid' | 'legacy'>
@@ -38,7 +39,8 @@ type WorldV3 = OldWorld & {
 type WorldV4=OldWorld & Pick<World,'founders'|'economy'|'social'> & {
   version:4; residents:Omit<Resident,'safety'>[]
 }
-type OldSave = Omit<Save, 'version' | 'world'> & { version: 1 | 2 | 3 | 4; world: WorldV1 | WorldV2 | WorldV3 | WorldV4 }
+type WorldV5=Omit<World,'version'|'fauna'|'nature'> & {version:5; nature:Pick<World['nature'],'disasters'|'intensity'|'recovery'|'experiment'|'frequency'>}
+type OldSave = Omit<Save, 'version' | 'world'> & { version: 1 | 2 | 3 | 4 | 5; world: WorldV1 | WorldV2 | WorldV3 | WorldV4 | WorldV5 }
 
 function addFamily(w: WorldV1 | WorldV2): WorldV3 {
   if (w.version === 2 && !w.social?.options) throw new Error('저장된 사회 상태를 읽을 수 없습니다.')
@@ -81,10 +83,12 @@ function addEconomy(world:WorldV1|WorldV2|WorldV3):WorldV4 {
 
 function migrate(input: OldSave): Save {
   const { world, selected, favorites, savedAt } = structuredClone(input)
+  if(world.version===5) return {version:6,selected,favorites,savedAt,
+    world:{...world,version:6,fauna:createFauna(),nature:settings({...world.nature,wildlife:false})}}
   const w=world.version===4?world:addEconomy(world)
   const residents=w.residents.map(p=>({...p,safety:createSafety()}))
-  return {version:5,selected,favorites,savedAt,world:{...w,version:5,residents,
-    nature:settings({disasters:false}),env:createEnvironment(seedOf('environment:'+w.seed)),relief:createRelief()}}
+  return {version:6,selected,favorites,savedAt,world:{...w,version:6,residents,fauna:createFauna(),
+    nature:settings({disasters:false,wildlife:false}),env:createEnvironment(seedOf('environment:'+w.seed)),relief:createRelief()}}
 }
 
 function integer(n: number, max = Number.MAX_SAFE_INTEGER) {
@@ -99,7 +103,7 @@ const score = (n: number) => integer(n, 100)
 const signed = (n: number, bound=100) => Number.isInteger(n) && Math.abs(n) <= bound
 const socialKinds = ['danger','warning','rescue','shelter','repair','migrate', 'share', 'aid', 'repay', 'refuse', 'compete', 'meet', 'discover', 'verify']
 const flowKinds = ['deposit','withdraw','redistribute','trade','decline','inherit']
-const eventKinds = ['disaster','response', 'start', 'build', 'death', 'gather', 'season', 'weather', 'other', ...socialKinds, ...flowKinds,
+const eventKinds = ['animal','disaster','response', 'start', 'build', 'death', 'gather', 'season', 'weather', 'other', ...socialKinds, ...flowKinds,
   'partner', 'birth', 'adult', 'care', 'learn']
 
 function validContents(w: World | OldSave['world']) {
@@ -319,6 +323,40 @@ function validEconomy(w: World) {
   return trades===2*t.trades && deposited===t.deposited && withdrawn===t.withdrawn && inherited===t.inherited
 }
 
+function validFauna(w:World) {
+  const {fauna:f,nature:n}=w
+  if(!f || !n || typeof n.wildlife!=='boolean' || !integer(n.bears,40) ||
+     !Array.isArray(f.animals)||f.animals.length>4096 || !stock(f.eaten) || !f.counts ||
+     !Object.keys(createFauna().counts).every(k=>integer(f.counts[k as keyof typeof f.counts]))) return false
+  const animal=(v:number)=>integer(v,f.animals.length)&&v>0
+  const human=(v:number)=>integer(v,w.residents.length)&&v>0
+  const meter=(v:number)=>Number.isFinite(v)&&v>=0&&v<=100
+  if (w.events.some(e=>e.animal!==undefined&&!animal(e.animal))) return false
+  let living=0
+  for(const [i,a] of f.animals.entries()) {
+    if(!position(a)||!position(a.den)||a.id!==i+1||a.species!=='bear'||!uint32(a.rng)||
+      !['female','male'].includes(a.sex)||!integer(a.age)||!Number.isSafeInteger(a.born)||a.born>w.tick||
+      !integer(a.generation)||a.generation<1||!integer(a.lifespan)||!integer(a.until)||
+      !integer(a.sense,13)||!integer(a.range,SIZE)||!integer(a.speed,3)||
+      (a.spring!==undefined&&(!tile(a.spring)||w.resource[a.spring]!==Resource.Water))||
+      ![a.name,a.reason,a.action,a.cause].every(s=>typeof s==='string')||
+      ![a.health,a.thirst,a.hunger,a.fatigue,a.traits?.friendly,a.traits?.aggression,a.traits?.caution,a.traits?.curiosity].every(meter)||
+      !Array.isArray(a.diet)||!a.diet.every(d=>d==='food'||d==='water')||
+      !Array.isArray(a.memories)||a.memories.some(m=>!position(m)||!integer(m.tick,w.tick)||
+        typeof m.text!=='string'||m.human!==null&&!human(m.human)||m.animal!==null&&!animal(m.animal))||
+      !Array.isArray(a.humans)||a.humans.some(b=>!human(b.id)||!signed(b.trust)||!integer(b.tick,w.tick))||
+      !Array.isArray(a.kin)||a.kin.some(b=>!animal(b.id)||!signed(b.trust)||!integer(b.tick,w.tick))||
+      !Array.isArray(a.children)||!Array.isArray(a.parents)||![0,2].includes(a.parents.length)||
+      new Set(a.parents).size!==a.parents.length||new Set(a.children).size!==a.children.length||
+      a.parents.some(id=>!animal(id)||id>=a.id||!f.animals[id-1]?.children?.includes(a.id))||
+      a.children.some(id=>!animal(id)||id<=a.id||!f.animals[id-1]?.parents?.includes(a.id))||
+      a.owner!==null|| (a.died!==null&&(!integer(a.died,w.tick)||a.died<a.born))||
+      (a.health>0)!==(a.died===null))return false
+    if(a.health&&++living>96)return false
+  }
+  return true
+}
+
 function validNature(w:World) {
   const {nature:n,env:e,relief:r}=w
   const finite=(v:number,max=100)=>Number.isFinite(v)&&v>=0&&v<=max
@@ -363,7 +401,7 @@ function validNature(w:World) {
 
 export function decode(value: unknown): Save {
   const s = value as Save | OldSave
-  if ((s?.version !== 1 && s?.version !== 2 && s?.version !== 3 && s?.version !== 4 && s?.version !== 5) || s.world?.version !== s.version) {
+  if ((s?.version !== 1 && s?.version !== 2 && s?.version !== 3 && s?.version !== 4 && s?.version !== 5 && s?.version !== 6) || s.world?.version !== s.version) {
     throw new Error('지원하지 않는 저장 버전입니다.')
   }
   const w = s.world
@@ -374,10 +412,11 @@ export function decode(value: unknown): Save {
     || ![s.selected,...s.favorites].every(id=> integer(id,w.residents.length) && id>0)) {
     throw new Error('저장된 세계를 읽을 수 없습니다.')
   }
-  const save = s.version === 5 ? s : migrate(s)
+  const save = s.version === 6 ? s : migrate(s)
   if (!validSocial(save.world)) throw new Error('저장된 사회 상태를 읽을 수 없습니다.')
   if (!validFamily(save.world)) throw new Error('저장된 가족과 생애 기록을 읽을 수 없습니다.')
   if (!validEconomy(save.world)) throw new Error('저장된 경제 상태를 읽을 수 없습니다.')
+  if (!validFauna(save.world)) throw new Error('저장된 동물과 혈통을 읽을 수 없습니다.')
   if (!validNature(save.world)) throw new Error('저장된 자연환경을 읽을 수 없습니다.')
   return save
 }

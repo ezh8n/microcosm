@@ -1,0 +1,78 @@
+import { expect, test, type Page } from '@playwright/test'
+import { createWorld, step } from '../src/engine/index.ts'
+import { advanceUntil } from '../src/engine/advance.ts'
+
+const tick=async(page:Page)=>Number(await page.locator('#time').getAttribute('data-tick'))
+const animals=async(page:Page)=>{
+  await page.locator('[data-tab="nature"]').click()
+  await page.locator('[data-nature="animals"]').click()
+}
+
+test.beforeEach(async({page})=>{
+  page.on('pageerror',e=>{throw e})
+  await page.goto('/')
+  await expect(page.locator('#app')).toHaveClass(/loaded/)
+})
+
+test('곰을 목록과 지도에서 고르고 카메라 추적과 영역 표시를 전환한다',async({page})=>{
+  await page.locator('#pause').click()
+  await expect(page.locator('#app')).toHaveClass(/paused/)
+  const w=createWorld('해솔섬')
+  step(w,await tick(page))
+  const a=w.fauna.animals[0]
+  await animals(page)
+  await expect(page.locator('#animal-directory [data-animal]')).toHaveCount(w.fauna.animals.length)
+  await expect(page.locator('#pick-bear')).toHaveCount(0)
+  await page.locator('#animal-directory [data-animal="1"]').click()
+  await expect(page.locator('#animal-name')).toHaveText(a.name)
+  await expect(page.locator('#animal-reason')).toHaveText(a.reason)
+  await expect(page.locator('#animal-health')).toHaveText(String(Math.round(a.health)))
+  await expect(page.locator('#animal-point')).toHaveText(a.x+', '+a.y)
+  await expect(page.locator('#nature-content')).toContainText(a.range+'칸')
+  await page.locator('[data-layer="habitat"]').click()
+  await expect(page.locator('[data-layer="habitat"]')).toHaveAttribute('aria-pressed','true')
+  await page.locator('#animal-locate').click()
+  await page.locator('[data-tab="person"]').click()
+  await page.locator('#map').click({position:{x:600,y:442}})
+  await expect(page.locator('#animal-name')).toHaveText(a.name)
+  await page.locator('#animal-follow').click()
+  await expect(page.locator('#animal-follow')).toHaveAttribute('aria-pressed','true')
+  await page.mouse.move(530,430)
+  await page.mouse.down()
+  await page.mouse.move(550,435,{steps:3})
+  await page.mouse.up()
+  await expect(page.locator('#animal-follow')).toHaveAttribute('aria-pressed','false')
+  await page.locator('#animal-list').click()
+  await page.locator('[data-until="encounter"]').click()
+  const {event}=advanceUntil(w,'encounter')
+  const contact=w.events.find(e=>e.id===event)
+  await expect.poll(()=>tick(page),{timeout:30000}).toBe(w.tick)
+  if(contact?.animal){
+    await expect(page.locator('#animal-name')).toHaveText(w.fauna.animals[contact.animal-1].name)
+  } else await expect(page.locator('#toast')).toContainText('새 만남이 없었습니다')
+})
+
+test('초기 곰이 없는 실험에서 곰을 추가하고 등장 기록에서 관찰한다',async({page})=>{
+  await page.locator('#create').click()
+  await page.locator('#count').fill('25')
+  await page.locator('#bears').fill('0')
+  await page.locator('#experiment').check()
+  await page.locator('#generate .primary').click()
+  await expect(page.locator('#dialog')).toBeHidden()
+  await expect(page.locator('#population')).toHaveText('25명')
+  await animals(page)
+  await expect(page.locator('#animal-count')).toContainText('곰 0마리')
+  await page.locator('#pick-bear').click()
+  await page.locator('#map').click({position:{x:450,y:450}})
+  await expect(page.locator('#animal-name')).toHaveText('곰 1')
+  await expect(page.locator('#app')).toHaveClass(/paused/)
+  await page.locator('#animal-memories [data-event]').first().click()
+  await expect(page.locator('#dialog')).toContainText('실험 모드')
+  await page.locator('#dialog [data-animal="1"]').click()
+  await expect(page.locator('#animal-profile')).toBeVisible()
+  await page.setViewportSize({width:390,height:844})
+  await page.locator('#reopen').click()
+  expect(await page.locator('#nature-view').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2)
+  await page.locator('#animal-follow').click()
+  await expect(page.locator('#follow-label')).toContainText('곰 1 추적')
+})

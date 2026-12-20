@@ -1,4 +1,4 @@
-import { SIZE, type World } from '../engine/types.ts'
+import { SIZE, type World, type Point } from '../engine/types.ts'
 import type { WorldMap } from '../map/index.ts'
 import { byId } from './shell.ts'
 
@@ -26,7 +26,7 @@ export class Minimap {
     }
     requestAnimationFrame(refresh)
   }
-  draw(world: World, selected: number, reset: boolean) {
+  draw(world: World, selected: number, reset: boolean, animal?:Point) {
     if (reset) {
       const g = this.terrain.getContext('2d')!
       world.terrain.forEach((kind, i) => {
@@ -41,8 +41,13 @@ export class Minimap {
       g.fillStyle = '#552e28'
       g.fillRect(p.x - 1,p.y - 1,3,3)
     }
-    const selectedPerson = world.residents.find(r => r.id === selected)!
+    for (const a of world.fauna.animals) {
+      if (!a.health) continue
+      g.fillStyle='#983e1b'
+      g.fillRect(a.x-2,a.y-2,4,4)
+    }
+    const focus = animal ?? world.residents[selected-1]
     g.fillStyle = '#fff7a8'
-    g.fillRect(selectedPerson.x - 3,selectedPerson.y - 3,6,6)
+    g.fillRect(focus.x - 3,focus.y - 3,6,6)
   }
 }

@@ -3,20 +3,21 @@ import { step } from './simulation.ts'
 
 // The worker advances the same fixed ticks used for normal playback, with a strict
 // upper bound even on uninhabited islands. No family event is created by seeking.
-export function advanceUntil(w:World,until:'year'|'birth'|'family'|'winter'|'trade'|'disaster') {
+export function advanceUntil(w:World,until:'year'|'birth'|'family'|'winter'|'trade'|'disaster'|'encounter') {
   const from=w.tick
   if (until==='year') step(w,TICKS_PER_YEAR)
   else if (until==='winter') {
     const winter=3*DAYS_PER_SEASON*TICKS_PER_DAY - TICKS_PER_DAY/3
     step(w,(winter-w.tick%TICKS_PER_YEAR+TICKS_PER_YEAR)%TICKS_PER_YEAR || TICKS_PER_YEAR)
   } else {
-    const kinds = until==='disaster' ? ['disaster'] : until==='trade' ? ['trade'] : until==='birth' ? ['birth'] : ['partner','birth','adult','death']
+    const kinds = until==='encounter' ? ['animal','response'] : until==='disaster' ? ['disaster'] : until==='trade' ? ['trade'] : until==='birth' ? ['birth'] : ['partner','birth','adult','death']
     for (let i=0;i<TICKS_PER_YEAR;i++) {
       step(w)
       const last=w.events.at(-1)
       if (last?.tick!==w.tick) continue
       for (let j=w.events.length-1;j>=0 && w.events[j].tick===w.tick;j--) {
         const e=w.events[j]
+        if (until==='encounter' && (!e.animal || !e.actors.length)) continue
         if (until==='disaster' && !w.env.incidents.some(d=>d.id===e.incident && d.start===w.tick)) continue
         if (kinds.includes(e.kind)) return {ticks:w.tick-from,event:e.id,child:e.kind==='birth'?e.actors[0]:null}
       }

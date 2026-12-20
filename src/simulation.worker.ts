@@ -1,3 +1,4 @@
+import { addAnimal } from './engine/animals.ts'
 import { ignite } from './engine/disasters.ts'
 import { hazardLabels } from './engine/ecology.ts'
 import { advanceUntil } from './engine/advance.ts'
@@ -12,9 +13,9 @@ let remainder = 0
 let timer: ReturnType<typeof setInterval> | undefined
 let outstanding = 0
 
-function send(reset = false,advanced?:Snapshot['advanced']) {
+function send(reset = false,advanced?:Snapshot['advanced'],added?:number|null) {
   outstanding++
-  self.postMessage({ world, speed, reset, advanced } satisfies Snapshot)
+  self.postMessage({ world, speed, reset, advanced, added } satisfies Snapshot)
 }
 
 function advance() {
@@ -44,6 +45,15 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
     case 'create':
       world = createWorld(data.seed, data.population, data.options)
       speed = 1
+      break
+    case 'animal':
+      if (world.nature.experiment && data.species==='bear' &&
+        [data.x,data.y].every(v=>Number.isInteger(v) && v>=0 && v<256)) {
+        speed=0
+        const a=addAnimal(world,data.species,{x:data.x,y:data.y})
+        send(false,undefined,a?.id??null)
+        return
+      }
       break
     case 'disaster':
       if (world.nature.experiment && Object.hasOwn(hazardLabels,data.kind) &&

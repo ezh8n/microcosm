@@ -23,6 +23,7 @@ const worker = new Simulation()
 const command = (data: Command) => worker.postMessage(data)
 const dialog = byId<HTMLDialogElement>('dialog')
 const map = new WorldMap(byId('map'), id => select(id, false), stopFollow)
+map.onAnimal = id=>selectAnimal(id,false)
 const mini = new Minimap(map, stopFollow)
 const compact = matchMedia('(max-width: 780px)')
 compact.addEventListener('change', () => showPanel(!compact.matches))
@@ -30,6 +31,8 @@ let world: World
 let selected = 1
 let favorites = new Set<number>()
 let following = false
+let selectedAnimal:number|null=null
+let animalFollowing=false
 let tab: Tab = 'person'
 let socialPage: SocialPage = 'trust'
 let familyPage: FamilyPage = 'tree'
@@ -62,20 +65,29 @@ function showPanel(open: boolean) {
 function redraw(reset = false) {
   if (!world) return
   if (!world.residents[selected-1].health) following = false
-  map.update(world, selected, following, tickDuration(speed))
-  mini.draw(world, selected, reset)
+  const animal=selectedAnimal!==null ? world.fauna.animals.find(a=>a.id===selectedAnimal) : undefined
+  if (!animal?.health) animalFollowing=false
+  map.update(world, animal ? null:selected, following, tickDuration(speed))
+  map.watchAnimal(animal?.id??null,animalFollowing)
+  mini.draw(world, selected, reset, animal)
   const current = world.residents.find(p => p.id === selected)!
-  byId('follow-label').textContent = following ? current.name+' 추적 중' : ''
+  byId('follow-label').textContent = following ? current.name+' 추적 중' : animalFollowing && animal ? animal.name+' 추적 중' : ''
   if (tab === 'person') showPerson(current, following, favorites.has(selected))
   if (tab === 'social') showSocial(world, current, socialPage)
   if (tab === 'family') showFamily(world, current, familyPage, favorites.has(selected))
   if (tab === 'economy') showEconomy(world,current,economyPage)
-  if (tab === 'nature') showNature(world,current,naturePage,layers)
+  if (tab === 'nature') showNature(world,current,naturePage,layers,selectedAnimal,animalFollowing)
   if (tab === 'world') showWorld(world)
   if (tab === 'events') showHistory(world,historyFilter)
 }
 
 function switchTab(next: Tab) {
+  if(next!=='nature' || naturePage!=='animals'){
+    selectedAnimal=null
+    animalFollowing=false
+    if(naturePage==='animals' && next!=='nature') naturePage='hazards'
+  }
+  if(next==='nature' && naturePage==='animals') following=false
   if (tab !== next) byId('body').replaceChildren()
   tab = next
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(el => {
@@ -97,9 +109,21 @@ function select(id: number, center: boolean, next:Tab = 'person') {
   if (center) map.center(p.x,p.y)
   switchTab(next)
 }
+function selectAnimal(id:number,center:boolean) {
+  const animal=world.fauna.animals.find(a=>a.id===id)
+  if(!animal) return
+  if(dialog.open) dialog.close()
+  animalFollowing=false
+  selectedAnimal=id
+  naturePage='animals'
+  if(center) map.center(animal.x,animal.y)
+  switchTab('nature')
+  byId('body').scrollTop=0
+}
 function stopFollow() {
-  if (following) {
+  if (following || animalFollowing) {
     following = false
+    animalFollowing=false
     redraw()
   }
 }
@@ -173,12 +197,32 @@ function receive(data: Snapshot) {
   byId('population').textContent = world.residents.filter(r => r.health).length+'명'
   byId('houses').textContent = world.houses.length+'채'
   updateAlert(world)
+  if (data.added!==undefined){
+    byId('app').inert=false
+    if (data.added!==null) {
+      selectAnimal(data.added,true)
+      notify('동물을 추가했습니다 · 일시정지')
+    } else {
+      notify('여기에 동물을 추가할 수 없습니다. 육지와 개체 한도를 확인하세요.')
+      showPanel(true)
+      redraw()
+    }
+    return
+  }
   if (data.advanced) {
     const {event,child} = data.advanced
     const target = advancing
     const entry = world.events.find(e=>e.id===event)
     advancing = undefined
     byId('app').inert = false
+    if(target==='encounter'){
+      if(entry?.animal){
+        selectAnimal(entry.animal,false)
+        map.center(entry.x,entry.y)
+      }else redraw()
+      notify((entry?.text ?? '1년 동안 새 만남이 없었습니다.')+' · 일시정지')
+      return
+    }
     if (target==='disaster') {
       if (entry) {
         following=false
@@ -268,6 +312,8 @@ function newWorld() {
     <button class="primary">세계 생성</button>
   </form>`)
   const input = byId<HTMLInputElement>('new-seed')
+  const wildlife=byId<HTMLInputElement>('wildlife')
+  wildlife.onchange=()=>{ byId<HTMLInputElement>('bears').disabled=!wildlife.checked }
   byId('example').onclick = () => {
     input.value = '해솔섬'
     byId<HTMLInputElement>('count').value = '100'
@@ -346,19 +392,24 @@ function cancelPick(){
   byId('app').classList.remove('choosing-place')
 }
 
-function pickIncident(){
+function pickIncident(animal=false){
   if(!world.nature.experiment) return
-  const kind=byId<HTMLSelectElement>('incident-kind').value as Hazard
+  const kind=byId<HTMLSelectElement>('incident-kind')?.value as Hazard
   command({type:'play',speed:0})
   stopFollow()
   byId('toast').hidden=true
   const cancel=byId('cancel-pick')
-  cancel.querySelector('span')!.textContent=hazardLabels[kind]+' · 지도에서 위치 선택'
+  cancel.querySelector('span')!.textContent=(animal?'곰 추가':hazardLabels[kind])+' · 지도에서 위치 선택'
   cancel.hidden=false
   byId('app').classList.add('choosing-place')
   if(compact.matches) showPanel(false)
   map.pickLocation((x,y)=>{
     cancelPick()
+    if(animal){
+      byId('app').inert=true
+      command({type:'animal',species:'bear',x,y})
+      return
+    }
     command({type:'disaster',kind,x,y})
     map.center(x,y)
     notify(hazardLabels[kind]+' · 실험 위치 ('+x+', '+y+')')
@@ -396,6 +447,23 @@ function inspectBond(id:number) {
 }
 
 const controls: Record<string, () => void> = {
+  'pick-bear':()=>pickIncident(true),
+  'animal-follow':()=>{
+    animalFollowing=!animalFollowing
+    if(animalFollowing && compact.matches) showPanel(false)
+    redraw()
+  },
+  'animal-locate':()=>{
+    const a=world.fauna.animals.find(a=>a.id===selectedAnimal)
+    if(a) map.center(a.x,a.y)
+    if(compact.matches) showPanel(false)
+  },
+  'animal-list':()=>{
+    selectedAnimal=null
+    animalFollowing=false
+    redraw()
+    byId('body').scrollTop=0
+  },
   'pick-incident':pickIncident,
   'cancel-pick':cancelPick,
   'economy-report':()=>openEconomyReport(modal,dialog),
@@ -410,6 +478,7 @@ const controls: Record<string, () => void> = {
     <p>장부에서 거래를 누르면 두 주민이 무엇을 주고받았는지, 왜 거절했는지 알 수 있습니다. 개인 화면에서는 채집 숙련도와 집에 비축한 열매를 확인하세요.</p>
     <p>지도의 청록색 화살표는 물물교환, 상자는 비축분이 오간 순간을 뜻합니다. 줄무늬 천막은 여러 가구가 거래하는 시장 후보지입니다.</p>
     <h3>자연재해와 주민 대응</h3>
+    <p>자연 탭에서 동물을 누르거나 지도에서 곰을 선택하세요. 행동과 기억, 혈통을 읽고 동물 추적을 누르면 움직임을 따라갑니다. 동물 서식지를 켜면 활동 영역을 살펴볼 수 있습니다.</p>
     <p>자연 탭에서 다음 재해를 기다리거나 기록을 눌러 피해와 회복 상황을 보세요. 지도 표시는 여러 개를 함께 켤 수 있습니다. 주민 대응에서 선택한 주민의 위험 기억과 섬의 구조 기록을 확인할 수 있습니다.</p>
     <p>새 세계에서 실험 모드를 켜면 재해 종류를 정한 뒤 위치 선택을 누르고 지도에 직접 발생시킬 수 있습니다. 취소하려면 Esc를 누르세요.</p>
     <h3>가족과 생애</h3>
@@ -443,7 +512,7 @@ const controls: Record<string, () => void> = {
   people:()=>modal('주민 목록', directory(world,favorites)),
   list:()=>controls.people(),
   settlement:()=>switchTab('world'),
-  close:()=>showPanel(false), reopen:()=>showPanel(true), 'follow-label':()=>switchTab('person'),
+  close:()=>showPanel(false), reopen:()=>showPanel(true), 'follow-label':()=>switchTab(animalFollowing?'nature':'person'),
 }
 
 document.addEventListener('click', event => {
@@ -458,6 +527,7 @@ document.addEventListener('click', event => {
     command({type:'advance',until:advancing})
   }
   else if (data.kin) select(Number(data.kin),true,'family')
+  else if(data.animal) selectAnimal(Number(data.animal),true)
   else if (data.nature) {
     naturePage=data.nature as NaturePage
     switchTab('nature')

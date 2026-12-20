@@ -139,7 +139,7 @@ test('같은 시드와 틱의 다른 저장본을 연 뒤 새 위치에서 주�
       tx.onabort = () => reject(tx.error)
       const worlds = JSON.parse(slots,(k,v)=>['amount','terrain','resource'].includes(k) && Array.isArray(v) ? Uint8Array.from(v) : v)
       worlds.forEach((world:unknown,i:number) => tx.objectStore('saves').put({
-        version:5,world,selected,favorites:[],savedAt:Date.now(),
+        version:6,world,selected,favorites:[],savedAt:Date.now(),
       },i+1))
       open.result.close()
     }
