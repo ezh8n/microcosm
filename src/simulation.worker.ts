@@ -30,7 +30,7 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
   remainder = 0
   switch (data.type) {
     case 'create':
-      world = createWorld(data.seed, data.population)
+      world = createWorld(data.seed, data.population, data.options)
       speed = 1
       break
     case 'restore':

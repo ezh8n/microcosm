@@ -2,6 +2,7 @@ import { calendar } from '../engine/clock.ts'
 import type { Action, Item, Resident, World, WorldEvent } from '../engine/types.ts'
 import { byId, icon, button, safe } from './shell.ts'
 import { portrait, sprite } from './art.ts'
+import { mood } from './social.ts'
 
 const states = [
   ['health', '체력', 'heart'], ['hunger', '허기', 'food'],
@@ -18,18 +19,19 @@ export const dateLabel = (tick: number) => {
   return `${year}년 ${season} ${day}일`
 }
 
-export type Tab = 'person' | 'world' | 'events'
+export type Tab = 'person' | 'social' | 'world' | 'events'
 export function setupPerson() {
   byId('body').innerHTML = `<section class="person">
     <div class="profile">
       <div id="avatar"></div>
-      <div><div class="name"><strong id="name"></strong><span id="age"></span></div>
+      <div><div class="name"><strong id="name"></strong><span id="age"></span><span class="mood" id="mood"></span></div>
       <button id="locate" title="주민 위치로 이동">${icon('MapPin',14)}<span id="coordinates"></span></button></div>
       ${button('star','즐겨찾기','Star')}
     </div>
     <div class="doing">
       <div>${icon('Footprints',17)}<b id="action"></b></div>
       <p id="reason"></p>
+      <button id="basis" hidden>관련 기억 ${icon('ChevronRight',14)}</button>
     </div>
     <div class="meters">
     ${states.map(([key,label,glyph])=> `<div class="meter ${key}">${sprite(glyph,19)}
@@ -38,6 +40,10 @@ export function setupPerson() {
     <h3>${icon('Backpack',17)}소지품</h3>
     <div class="inventory">
     ${items.map(key => `<div title="${labels[key]}" aria-label="${labels[key]}">${sprite(key,22)}<b id="${key}"></b></div>`).join('')}
+    </div>
+    <div class="person-links">
+      <button data-social="trust">${icon('Users',16)}관계 <b id="bond-count"></b></button><i></i>
+      <button data-social="memories">${icon('BookOpen',16)}기억 <b id="memory-count"></b></button>
     </div>
     <div class="row actions">
       <button id="follow" class="primary">${icon('LocateFixed',18)}<span id="tracking"></span></button>
@@ -54,6 +60,12 @@ export function showPerson(p: Resident, follow: boolean, favorite: boolean) {
     byId('name').textContent = p.name
   }
   byId('age').textContent = p.age+'세'
+  mood(p)
+  byId('bond-count').textContent = String(p.mind.bonds.length)
+  byId('memory-count').textContent = String(p.mind.memories.length)
+  const basis = byId('basis')
+  basis.hidden = !p.mind.memories.some(m=>m.event===p.mind.influence)
+  basis.dataset.memory = p.mind.influence ? String(p.mind.influence) : ''
   byId('coordinates').textContent = p.x+', '+p.y
   byId('star').setAttribute('aria-pressed', String(favorite))
   byId('action').textContent = actions[p.action]
@@ -81,6 +93,7 @@ export function showWorld(w: World) {
   const alive = w.residents.filter(p => p.health)
   const settled = alive.filter(p => p.home)
   const stock = w.totals
+  const {counters,options} = w.social
   const box = byId('body')
   if (!byId('ticks')) box.innerHTML = `<section class="stats">
     <h2>${sprite('island',34)}${safe(w.seed)}</h2>
@@ -88,6 +101,14 @@ export function showWorld(w: World) {
     <div class="stat"><span>정착한 주민</span><b id="settled"></b></div>
     <div class="stat"><span>오두막</span><b id="cottages"></b></div>
     <div class="stat"><span>날씨</span><b id="weather"></b></div>
+    <h3>${icon('Users')}주민 간 교류</h3>
+    <div class="stat"><span>수원 공유 · 확인</span><b id="reports"></b></div>
+    <small id="tip-note">최근 수원 정보가 없는 주민이 근처 이웃에게 위치를 묻습니다.</small>
+    <button id="tip-link" hidden></button>
+    <div class="stat"><span>도움 요청 · 거절</span><b id="requests"></b></div>
+    <div class="stat"><span>나눈 물 · 열매</span><b id="gifts"></b></div>
+    <div class="stat"><span>보답 · 경쟁</span><b id="reciprocity"></b></div>
+    <button id="compare">1,000명 실험 결과</button>
     <h3>${icon('Sprout')}자원 변화</h3>
     <table><thead><tr><th>자원</th><th>채집</th><th>소비</th><th>재생</th></tr></thead>
     <tbody>${items.map(key=>`<tr><td>${sprite(key,16)}${labels[key]}</td>
@@ -100,6 +121,19 @@ export function showWorld(w: World) {
   byId('settled').textContent = settled.length+'명'
   byId('cottages').textContent = w.houses.length+'채'
   byId('weather').textContent = w.weather+' · '+w.temperature+'°C'
+  const counts = (a:number,b:number) => a+'회 · '+b+'회'
+  byId('reports').textContent = options.information ? counts(counters.shared,counters.verified) : '공유 꺼짐'
+  byId('tip-note').hidden = !options.information || counters.shared > 0
+  const witness = w.residents.find(p=>p.mind.memories.some(m=>m.source==='heard'))
+  const link = byId('tip-link')
+  link.hidden = !witness
+  if (witness) {
+    link.dataset.tips = String(witness.id)
+    link.textContent = witness.name+'의 수원 제보 기억 보기'
+  }
+  byId('requests').textContent = options.aid ? counts(counters.requested,counters.refused) : '나눔 꺼짐'
+  byId('gifts').textContent = counters.water+'개 · '+counters.food+'개'
+  byId('reciprocity').textContent = counts(counters.repaid,counters.contested)
   byId('ticks').textContent = w.tick.toLocaleString('ko-KR')
   for (const key of items) {
     byId('g-'+key).textContent = String(stock.gathered[key])
@@ -108,18 +142,51 @@ export function showWorld(w: World) {
   }
 }
 
-export function showHistory(w: World) {
+const filters = {
+  all: { label:'전체', kinds:[] },
+  water: { label:'수원', kinds:['discover','share','verify'] },
+  aid: { label:'나눔', kinds:['aid','refuse','repay'] },
+  compete: { label:'경쟁', kinds:['compete'] },
+}
+export type HistoryFilter = keyof typeof filters
+
+export function showHistory(w: World, filter: HistoryFilter) {
   const box = byId('body')
-  const last = String(w.events.at(-1)?.id)
-  if (box.querySelector('.history')?.getAttribute('data-last') === last) return
-  const scroll = box.scrollTop
-  box.innerHTML = `<section class="history" data-last="${last}">
+  if (!byId('timeline')) box.innerHTML = `<section class="history">
     <h2>섬의 기록</h2><small>최근 주요 사건 200건까지 표시합니다.</small>
-    ${[...w.events].reverse().map(e => `<button data-event="${e.id}">
-      <span>${dateLabel(e.tick)} · ${calendar(e.tick).time}</span>
-      <b>${safe(e.text)}</b>${icon('MapPin',16)}</button>`).join('')}
+    <nav class="segments" aria-label="사건 종류">${Object.entries(filters).map(([key,v])=>
+      `<button data-filter="${key}">${v.label}</button>`).join('')}</nav>
+    <div id="timeline"></div>
+    <p class="quiet" id="no-record">최근 기록에 해당 사건이 없습니다.</p>
   </section>`
-  box.scrollTop = scroll
+  const timeline = byId('timeline')
+  if (timeline.dataset.filter !== filter) {
+    timeline.dataset.filter = filter
+    box.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.filter===filter)))
+    timeline.replaceChildren()
+    timeline.dataset.last = '0'
+    box.scrollTop = 0
+  }
+  // Retain the buttons the observer may be reading, even at high speed.
+  const previous = Number(timeline.dataset.last)
+  const newest = w.events.at(-1)?.id ?? 0
+  if (newest === previous) return
+  const first = w.events[0]?.id ?? 0
+  while (timeline.lastElementChild && Number(timeline.lastElementChild.getAttribute('data-event')) < first) {
+    timeline.lastElementChild.remove()
+  }
+  const kinds:string[] = filters[filter].kinds
+  const rows:string[] = []
+  for (let i=w.events.length-1; i>=0 && w.events[i].id>previous; i--) {
+    const e = w.events[i]
+    if (filter!=='all' && !kinds.includes(e.kind)) continue
+    rows.push(`<button data-event="${e.id}">
+      <span>${dateLabel(e.tick)} · ${calendar(e.tick).time}</span>
+      <b>${safe(e.text)}</b>${icon('MapPin',16)}</button>`)
+  }
+  if (rows.length) timeline.insertAdjacentHTML('afterbegin',rows.join(''))
+  timeline.dataset.last = String(newest)
+  byId('no-record').hidden = !!timeline.childElementCount
 }
 
 export function detail(e: WorldEvent, w: World) {

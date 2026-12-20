@@ -1,9 +1,9 @@
-import type { World } from './engine/types.ts'
+import type { World, Options } from './engine/types.ts'
 
 export const speeds = [1, 2, 5, 10, 50] as const
 export type Speed = (typeof speeds)[number]
 export type Command =
-  | { type: 'create'; seed: string; population: number }
+  | { type: 'create'; seed: string; population: number; options?: Pick<Options, 'information' | 'aid'> }
   | { type: 'restore'; world: World }
   | { type: 'play'; speed: Speed | 0 }
   | { type: 'step' }

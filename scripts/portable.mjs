@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { bindComparison, comparisonMarkup } from '../src/ui/comparison.ts'
 
 // Vite inlines the dedicated worker. Embed the remaining bundle and fonts for file:// use.
 const read = path => readFileSync(path,'utf8')
@@ -20,3 +21,19 @@ if (html.includes('src="./assets/') || html.includes('href="./assets/') ||
 writeFileSync('dist/THIRD_PARTY_NOTICES.txt', notices)
 writeFileSync('dist/Microcosm.html',html)
 console.log('Created dist/Microcosm.html')
+
+// Use the same display and seed/day controls in the standalone research note.
+const report = `<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Microcosm · 1,000명 실험 결과</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1e9d3;font:16px/1.5 "Malgun Gothic",sans-serif;color:#3c3126}
+main{max-width:620px;margin:4vh auto;padding:26px 32px;border:3px solid #493724;background:#fff8e5;border-radius:14px;box-shadow:0 5px #493724}
+h1{font-size:22px;line-height:1.4;margin:6px 0 14px}aside{color:#466d43;font-size:13px;font-weight:700}
+@media(max-width:620px){main{margin:8px;padding:14px}}
+${read('src/ui/comparison.css')}
+</style>
+<main><aside>Microcosm &nbsp; / &nbsp; M2</aside><h1>수원 정보와 물자를 나누면 몇 명이 더 살아남을까?</h1>
+${comparisonMarkup()}</main>
+<script>(${bindComparison.toString()})(document.querySelector('.comparison'))</script></html>`
+writeFileSync('dist/M2-comparison.html',report)

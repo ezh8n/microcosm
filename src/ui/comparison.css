@@ -1,0 +1,42 @@
+dialog:has(.comparison){width:536px;max-height:91dvh}
+#compare{background:#efdfb8;border:2px solid #cdb786}
+.comparison{font-size:14px;color:#473825}
+.comparison-toolbar,.comparison-head,.comparison-days{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.comparison-toolbar>b{font-size:18px}
+.comparison select{border:2px solid #ad945c;background:#fffdf6;color:#392e24;border-radius:6px;padding:5px 8px;font:inherit;cursor:pointer}
+.comparison-base{font-size:13px;color:#715735;margin:8px 0 12px}
+.comparison-days{margin-bottom:16px}
+.comparison button{cursor:pointer;font:inherit;color:inherit;border:none;display:flex;align-items:center;justify-content:center;flex:1;min-width:0;border-radius:6px;background:#efe2bc;white-space:nowrap}
+.comparison-days button{height:33px;padding:0 4px}
+.comparison button[aria-pressed=true]{font-weight:700;background:#466d43;color:#fffdec}
+.comparison button:hover{box-shadow:0 0 0 2px #948261}
+.comparison-head{margin-bottom:12px;font-size:14px}
+.comparison-head span{font-size:13px}
+.comparison .gain{color:#38683c}
+.comparison .loss{color:#ad3e2e}
+.comparison-row{display:grid;grid-template-columns:90px 1fr 65px 66px;align-items:center;font-size:14px;gap:5px;margin:10px 0;text-align:right}
+.comparison-row>span{text-align:left}
+.comparison-row>div{height:14px;background:#ecdfbe;border-radius:3px;overflow:hidden}
+.comparison-row i{display:block;height:100%;background:#938264;box-shadow:none}
+.comparison-row:nth-child(3) i{background:#3e88a9}
+.comparison-row:nth-child(4) i{background:#d98d34}
+.comparison-row:nth-child(5) i{background:#53804c}
+.comparison small{color:#755f45;line-height:1.55;font-size:12px}
+.comparison-trend{margin:17px 0 10px;border-top:2px dashed #d6c699;padding-top:14px}
+.trend-grid{display:flex;gap:3px;margin-top:10px}
+.trend-grid button{display:flex;flex-direction:column;gap:4px;padding:6px 0;background:transparent;border-radius:5px;height:auto;font-size:12px}
+.trend-grid button[aria-pressed=true]{background:#efe2bc;color:inherit}
+.trend-plot{width:100%;height:66px;position:relative;background:linear-gradient(transparent 49%,#bfb08d 49%,#bfb08d 51%,transparent 51%)}
+.trend-plot em{position:absolute;width:44%;left:28%;background:#52814c}
+.loss+.trend-plot em{background:#bc5942}
+.comparison table{width:100%;text-align:right;border-collapse:collapse;margin:14px 0}
+.comparison th,.comparison td{font-size:13px;padding:7px 1px;border-bottom:1px solid #ddcba1}
+.comparison th:first-child,.comparison td:first-child{text-align:left}
+.comparison p{font-size:13px;line-height:1.6;word-break:keep-all;margin:12px 0 6px}
+@media(max-width:480px){
+  .comparison-row{grid-template-columns:75px 1fr 56px 55px;font-size:12px;gap:3px}
+  .comparison-head,.comparison-head span,.comparison-base,.comparison-days,.comparison th,.comparison td{font-size:12px}
+  .trend-grid button,.comparison small{font-size:11px}
+  .comparison-days{gap:3px}
+  dialog:has(.comparison) .modal-body{padding:15px 12px 19px}
+}

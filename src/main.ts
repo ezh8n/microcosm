@@ -1,14 +1,16 @@
 import './style.css'
 import Simulation from './simulation.worker.ts?worker&inline'
 import { calendar } from './engine/clock.ts'
-import type { World } from './engine/types.ts'
+import type { Point, World } from './engine/types.ts'
 import { speeds, tickDuration, type Command, type Snapshot, type Speed } from './protocol.ts'
 import { writeSave, readSave, type Save } from './storage.ts'
 import { WorldMap } from './map/index.ts'
 import { Minimap } from './ui/minimap.ts'
 import { sprite } from './ui/art.ts'
 import { mount, byId, icon, button, safe } from './ui/shell.ts'
-import { dateLabel, detail, directory, showHistory, showPerson, showWorld, type Tab } from './ui/inspector.ts'
+import { dateLabel, detail, directory, showHistory, showPerson, showWorld, type HistoryFilter, type Tab } from './ui/inspector.ts'
+import { bondDetail, memoryDetail, showSocial, type SocialPage } from './ui/social.ts'
+import { openComparison } from './ui/comparison.ts'
 
 mount()
 const worker = new Simulation()
@@ -23,6 +25,8 @@ let selected = 1
 let favorites = new Set<number>()
 let following = false
 let tab: Tab = 'person'
+let socialPage: SocialPage = 'trust'
+let historyFilter: HistoryFilter = 'all'
 let speed: Speed | 0 = 1
 let preferred: Speed = 1
 let resume: Speed | 0 = 0
@@ -50,8 +54,9 @@ function redraw(reset = false) {
   const current = world.residents.find(p => p.id === selected)!
   byId('follow-label').textContent = following ? current.name+' 추적 중' : ''
   if (tab === 'person') showPerson(current, following, favorites.has(selected))
+  if (tab === 'social') showSocial(world, current, socialPage)
   if (tab === 'world') showWorld(world)
-  if (tab === 'events') showHistory(world)
+  if (tab === 'events') showHistory(world,historyFilter)
 }
 
 function switchTab(next: Tab) {
@@ -64,13 +69,15 @@ function switchTab(next: Tab) {
   redraw()
 }
 
-function select(id: number, center: boolean) {
+function select(id: number, center: boolean, next:Tab = 'person') {
   if (dialog.open) dialog.close()
+  if (tab==='social' && next==='social') byId('body').replaceChildren()
   selected = id
+  socialPage = 'trust'
   following = false
   const p = world.residents.find(r => r.id === id)!
   if (center) map.center(p.x,p.y)
-  switchTab('person')
+  switchTab(next)
 }
 function stopFollow() {
   if (following) {
@@ -98,13 +105,15 @@ worker.onmessage = ({ data }: MessageEvent<Snapshot>) => {
   if (speed) preferred = speed
   if (data.reset) {
     following = false
+    socialPage = 'trust'
+    historyFilter = 'all'
     favorites = new Set(pending?.favorites)
     const nearest = world.residents.reduce((best,p) => {
       const d = (a: typeof p) => Math.hypot(a.x-126,a.y-128)
       return d(p) < d(best) ? p : best
     })
     selected = pending?.selected ?? nearest.id
-    map.reset()
+    map.resetWorld()
     if (pending) {
       const p = world.residents.find(r=>r.id===selected)!
       map.center(p.x,p.y)
@@ -147,6 +156,7 @@ function modal(title: string, html: string) {
   byId('dismiss').onclick = () => dialog.close()
 }
 dialog.addEventListener('close', () => {
+  if (!dialog.open) dialog.replaceChildren()
   if (resume) command({type:'play',speed:resume})
   resume = 0
 })
@@ -161,11 +171,23 @@ function newWorld() {
     <button id="random" type="button" title="무작위 시드">${icon('Dices')}</button></div>
     <label for="count">초기 주민 수</label>
     <input id="count" type="number" min="1" max="100" required value="30">
-    <p>같은 시드와 인원으로 시작하면 같은 세계가 펼쳐집니다. 섬 크기는 256×256칸입니다.</p>
+    <fieldset class="social-options">
+      <legend>주민 간 교류</legend>
+      <label><input type="checkbox" id="share" checked>${sprite('water',17)}수원 위치 공유</label>
+      <label><input type="checkbox" id="aid" checked>${sprite('food',17)}물과 식량 나눔</label>
+    </fieldset>
+    <button type="button" id="example">${sprite('water',16)}수원 공유 관찰용 설정 · 해솔섬 100명</button>
+    <p>시드와 인원을 유지하고 교류 조건만 바꿔 비교할 수 있습니다.</p>
     <p>현재 세계의 저장하지 않은 진행 상황은 사라집니다.</p>
     <button class="primary">세계 생성</button>
   </form>`)
   const input = byId<HTMLInputElement>('new-seed')
+  byId('example').onclick = () => {
+    input.value = '해솔섬'
+    byId<HTMLInputElement>('count').value = '100'
+    byId<HTMLInputElement>('share').checked = true
+    byId<HTMLInputElement>('aid').checked = true
+  }
   byId('random').onclick = () => { input.value = '새섬-'+Math.floor(Math.random()*1e6) }
   byId('generate').onsubmit = e => {
     e.preventDefault()
@@ -173,7 +195,8 @@ function newWorld() {
     if (!seed) { input.focus(); return }
     resume = 0
     preferred = 1
-    command({type:'create',seed,population:byId<HTMLInputElement>('count').valueAsNumber})
+    command({type:'create',seed,population:byId<HTMLInputElement>('count').valueAsNumber,
+      options:{information:byId<HTMLInputElement>('share').checked,aid:byId<HTMLInputElement>('aid').checked}})
     dialog.close()
   }
 }
@@ -220,7 +243,7 @@ async function slots(mode: 'save'|'load') {
 async function store(slot: number) {
   try {
     const tick = world.tick
-    await writeSave(slot, { version:1, world, selected, favorites:[...favorites], savedAt:Date.now() })
+    await writeSave(slot, { version:2, world, selected, favorites:[...favorites], savedAt:Date.now() })
     dialog.close()
     notify(`${slot}번 칸에 저장했습니다 · ${tick}틱`)
   } catch {
@@ -228,10 +251,7 @@ async function store(slot: number) {
   }
 }
 
-function inspectEvent(id: number) {
-  const e = world.events.find(event=>event.id===id)
-  if (!e) return
-  modal(e.text, detail(e,world))
+function linkPlace(e:Point) {
   byId('goto').onclick = () => {
     stopFollow()
     map.center(e.x,e.y)
@@ -240,11 +260,37 @@ function inspectEvent(id: number) {
   }
 }
 
+function inspectEvent(id: number) {
+  const e = world.events.find(event=>event.id===id)
+  if (!e) return
+  modal(e.text, detail(e,world))
+  linkPlace(e)
+}
+
+function inspectMemory(id:number) {
+  const p = world.residents[selected-1]
+  const memory = p.mind.memories.find(m=>m.event===id)
+  if (!memory) return inspectEvent(id)
+  modal(p.name+'의 기억',memoryDetail(world,p,memory))
+  linkPlace(memory)
+}
+
+function inspectBond(id:number) {
+  const p = world.residents[selected-1]
+  const bond = p.mind.bonds.find(b=>b.other===id)
+  if (bond) modal(p.name+' · '+world.residents[id-1].name,bondDetail(world,p,bond))
+}
+
 const controls: Record<string, () => void> = {
+  compare:()=>openComparison(modal,dialog),
   create:newWorld, new:newWorld, save:()=>void slots('save'), load:()=>void slots('load'),
   help:()=>modal('관찰 안내',`
     <h3>주민을 따라가 보세요</h3>
     <p>지도에서 주민을 고르면 선택 이유와 소지품을 볼 수 있습니다. 별을 누르면 주민 목록 맨 위에 표시됩니다. 추적 중 지도를 끌면 추적을 멈춥니다.</p>
+    <h3>관계와 기억</h3>
+    <p>관계 탭에서 두 사람이 서로를 얼마나 신뢰하는지 비교해 보세요. 기억을 누르면 당시 상황과 감정 변화를 확인할 수 있습니다.</p>
+    <p>주민 머리 위에 물방울이 뜨면 수원 위치를 들었다는 뜻입니다. 하트는 물이나 열매를 받은 순간, 느낌표는 경쟁에서 밀리거나 요청을 거절당한 순간에 나타납니다.</p>
+    <p>섬 이름을 눌러 해솔섬 100명 예시로 시작하면 첫날부터 수원 공유를 볼 수 있습니다. 세계 탭에서 최근 제보와 1,000명 실험 결과를 확인해 보세요.</p>
     <h3>지도와 시간</h3>
     <p>끌어서 이동하고 휠이나 두 손가락으로 확대합니다. 왼쪽 아래 전체 지도를 누르면 해당 위치로 이동합니다.</p>
     <p>스페이스바로 재생과 정지를 전환합니다. 마침표를 누르면 15분씩 진행합니다. H 키로 처음 위치에 돌아옵니다.</p>
@@ -277,6 +323,22 @@ document.addEventListener('click', event => {
   if (!el || !world) return
   const data = el.dataset
   if (data.tab) switchTab(data.tab as Tab)
+  else if (data.filter) {
+    historyFilter = data.filter as HistoryFilter
+    showHistory(world,historyFilter)
+  }
+  else if (data.social) {
+    socialPage = data.social as SocialPage
+    switchTab('social')
+  }
+  else if (data.memory) inspectMemory(Number(data.memory))
+  else if (data.bond) inspectBond(Number(data.bond))
+  else if (data.network) select(Number(data.network),true,'social')
+  else if (data.tips) {
+    select(Number(data.tips),true,'social')
+    socialPage = 'memories'
+    redraw()
+  }
   else if (data.person) select(Number(data.person),true)
   else if (data.event) inspectEvent(Number(data.event))
   else if (data.speed) {

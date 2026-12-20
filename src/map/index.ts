@@ -115,6 +115,13 @@ export class WorldMap {
     this.dirty=true
   }
 
+  resetWorld(){
+    // Two saves may share seed, population and tick but have different histories.
+    this.world=undefined
+    this.markers=[]
+    this.reset()
+  }
+
   reset(){
     this.zoomLevel=1
     this.scale=this.defaultScale
@@ -267,12 +274,12 @@ export class WorldMap {
     }
     this.markers=[]
     const selected=world.residents.find(a=>a.id===this.selected)
-    for(const a of world.residents) if(a!==selected) this.resident(a,now,ox,oy,detail)
-    if(selected) this.resident(selected,now,ox,oy,detail)
+    for(const a of world.residents) if(a!==selected) this.resident(a,now,ox,oy,detail,world.tick)
+    if(selected) this.resident(selected,now,ox,oy,detail,world.tick)
     if(detail) this.weather(world,ox,oy,width,height)
   }
 
-  private resident(a:Resident,now:number,ox:number,oy:number,detail:boolean) {
+  private resident(a:Resident,now:number,ox:number,oy:number,detail:boolean,tick:number) {
     const motion=this.moves.get(a.id)!
     const pt=location(motion,now)
     const p=this.p,g=p.ctx
@@ -312,8 +319,35 @@ export class WorldMap {
       g.drawImage(person(a.id,a.action,step),-12,-25)
       g.restore()
       if(!awake) drawRest(p,x+6,y-20-Math.round(Math.sin(this.clock/440)*2))
+      const memory=a.mind.memories.findLast(m=>m.received || m.source==='heard' ||
+        ((m.kind==='compete' || m.kind==='refuse') && m.trustDelta < -1))
+      if(memory && tick-memory.tick<8 && this.scale>=1) {
+        this.signal(x+10,y-29, memory.received ? 'aid' : memory.source==='heard' ? 'tip' : 'conflict')
+      }
     }
     if(selected) drawCursor(p,x,y-34+Math.round(Math.sin(this.clock/220)))
+  }
+
+  private signal(x:number,y:number,kind:'aid'|'tip'|'conflict') {
+    const p=this.p
+    p.box(x-1,y-1,13,11,'#493428')
+    p.box(x-2,y,15,9,'#493428')
+    p.box(x,y+9,4,2,'#493428')
+    p.box(x-1,y,13,9,'#fffae6')
+    p.box(x+1,y+9,2,1,'#fffae6')
+    if(kind==='tip') {
+      for(let j=0;j<4;j++) p.box(x+5-j,y+j+1,1+2*j,3,'#2685b4')
+      p.box(x+3,y+7,5,1,'#26669a')
+      p.box(x+4,y+4,2,2,'#83ddeb')
+    } else if(kind==='aid') {
+      p.box(x+2,y+1,3,2,'#cf3b38')
+      p.box(x+6,y+1,3,2,'#cf3b38')
+      for(let j=0;j<5;j++) p.box(x+1+j,y+2+j,9-2*j,2,'#d84642')
+      p.box(x+2,y+2,2,1,'#ffc8a8')
+    } else {
+      p.box(x+4,y+1,3,4,'#ae4a23')
+      p.box(x+4,y+6,3,2,'#ae4a23')
+    }
   }
 
   private smoke(x:number,y:number,id:number){
