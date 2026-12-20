@@ -1,0 +1,72 @@
+#civic-view{padding:12px 14px 17px;word-break:keep-all}
+#civic-view h3,.civic-detail h3{display:flex;align-items:center;gap:7px;font-size:14px;border-top:2px dashed #d6c397;margin:14px 0 7px;padding-top:12px}
+#civic-content>h3:first-child{border:0;margin:0;padding-top:2px}
+#civic-view small,.civic-detail small{display:block;font-size:12px;line-height:1.5;font-weight:400;color:#735f42;white-space:normal}
+#civic-view .civic-muted{font-size:13px;margin:6px 0 10px;color:#725d40;line-height:1.6}
+.civic-overview,.policy,.public-stock{display:flex;align-items:center;gap:9px;border-radius:7px;background:#ecf1d2;border:1px solid #b5bf88;padding:8px 10px;color:#355634}
+.civic-overview{margin-bottom:10px}
+.civic-overview b{font-size:16px;line-height:1.4}
+#civic-view .civic-overview small{color:#536444;margin-top:3px}
+.civic-seek{display:grid;grid-template-columns:1fr 1fr 38px;gap:7px}
+.civic-seek button{font-size:13px;height:36px;padding:0 4px;gap:5px}
+.civic-seek #group-layer{border:2px solid #ab8f5d;background:#fff5d3;box-shadow:0 2px #725532}
+.civic-seek #group-layer[aria-pressed=true]{background:#574630;border-color:#3d2e1f;color:#ffe6ab}
+.civic-seek #group-layer[aria-pressed=true] svg{fill:#ffe6ab}
+#civic-view .civic-caption{text-align:center;margin:9px 0 0}
+.civic-top{display:flex;align-items:center;justify-content:space-between;margin:-5px 0 5px}
+.civic-top button{font-size:13px;padding:0 3px;height:29px;gap:4px;color:#694f2e}
+#politics-report,#local-group button,#person-group button{width:100%;justify-content:start;gap:6px;font-size:13px;height:34px;padding:0 6px}
+#politics-report{background:#f7edce;border:1px solid #d5bb82;margin:9px 0 5px;color:#4c4728}
+#politics-report:hover{background:#f3e2b0}
+#politics-report svg:last-child,#local-group button svg:last-child,#person-group button span{margin-left:auto}
+#person-group button{color:#365f37;margin:-5px 0 10px;padding:0 4px;font-size:14px}
+#person-group span{font-size:13px;color:var(--ink2);font-weight:400}
+.civic-scroll{max-height:226px;overflow:auto;scrollbar-width:thin;scrollbar-color:#b99f70 transparent}
+#groups{max-height:263px}
+#civic-view .civic-row,.civic-detail .civic-row{width:100%;text-align:left;justify-content:start;white-space:normal;
+  height:auto;min-height:44px;padding:7px 3px;gap:7px;border-radius:0;border-bottom:1px solid #ddc99b;font-size:14px;line-height:1.45}
+.civic-row>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.civic-row>span small{margin-top:2px}
+.civic-row>b{font-size:12px;color:#3a6137}
+.civic-row>b.negative{color:#a33c2d}
+.civic-row>svg:last-child{color:#867049}
+.civic-row img.portrait{width:34px;flex:none}
+#civic-view .civic-event{padding:8px 5px}
+#civic-view .civic-event b{display:block;color:#405e36;margin:3px 0}
+#civic-view .civic-event small:first-child{margin:0}
+#civic-view .civic-event small:last-child{font-size:13px;color:#664c33}
+.civic-summary{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:4px 0}
+.civic-summary span{flex:1;padding:7px 0;text-align:center;font-size:12px;color:#765e3b;background:#f3e8c7;border-radius:6px}
+.civic-summary b{display:block;margin-top:3px;color:#435f30;font-size:16px}
+#civic-pages{margin:6px 0 11px}
+#civic-pages button{width:25%;padding:0 3px;font-size:14px}
+#civic-view .leader-card{border:1px solid #dac08c;background:#f9edc9;border-radius:7px;padding:7px}
+#civic-view .leader-card:hover,.faction button:hover{background:#f5e0a5}
+.leader-card img.portrait{width:39px;background:#f9db8e;border:1px solid #977243;border-radius:6px}
+.leader-card>b{font-size:14px;text-align:center}
+#civic-view .leader-card span small{font-size:11px}
+.policy,.public-stock{background:#f8eecc;border-color:#d8be86}
+#civic-view .policy small{margin-top:3px}
+.faction{margin-top:9px;font-size:13px}
+.faction b{color:#486637}
+.faction>div{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.faction button{height:28px;font-size:13px;padding:0 8px;border:1px solid #e0c691;color:#76532b;background:#fff5d5}
+.public-stock{display:grid;gap:10px;padding:11px}
+.public-stock>b,.public-stock>div,.civic-counts>div{display:flex;align-items:center;gap:6px;font-size:13px}
+.public-stock>b{font-size:14px}
+.public-stock>div{color:#4b3b26}
+.public-stock strong{width:54px;font-size:13px;text-align:right}
+.track .stock-food{background:#d4583d}
+.track .stock-water{background:#44a6c3}
+.civic-counts>div{padding:5px 0}
+.civic-counts .track>div{background:#659557}
+.civic-counts span{width:60px}
+#civic-voters .civic-row{padding:9px 4px}
+#civic-voters .civic-row small{font-size:13px;line-height:1.55}
+.civic-detail .event-actions button{height:auto;padding:8px 10px;min-height:38px;white-space:normal;word-break:keep-all}
+.civic-detail p{line-height:1.65;word-break:keep-all}
+@media(max-width:375px){
+  #tabs button[data-tab],.history .segments button[data-filter]{font-size:12px;padding:0}
+  #civic-view{padding:10px 11px 16px}
+  #civic-view .civic-seek button{font-size:12px;gap:3px}
+}

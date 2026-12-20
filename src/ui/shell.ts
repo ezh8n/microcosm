@@ -3,7 +3,7 @@ import {
   Plus, Minus, Scan, Pause, Play, StepForward, Star, X, MapPin, PanelRightOpen, Footprints, Backpack, List, Clock3,
   Eye, Dices, ChevronRight, LocateFixed, House, Sprout, History, ArrowLeft, Check, Network, FastForward, Baby, ScrollText,
   Store, ArrowRightLeft, Snowflake, ChartNoAxesCombined, Trees, Layers3, TriangleAlert, FlaskConical,
-  Wind, Waves, Flame, Sun, Mountain, Shield,
+  Wind, Waves, Flame, Sun, Mountain, Shield, Flag, Crown, Vote, Warehouse, Handshake,
 } from 'lucide'
 import { speeds } from '../protocol.ts'
 import { sprite } from './art.ts'
@@ -12,7 +12,7 @@ const icons = { CircleHelp, ChevronDown, Users, Earth, BookOpen, Save, FolderOpe
   Plus, Minus, Scan, Pause, Play, StepForward, Star, X, MapPin, PanelRightOpen, Footprints, Backpack, List, Clock3,
   Eye, Dices, ChevronRight, LocateFixed, House, Sprout, History, ArrowLeft, Check, Network, FastForward, Baby, ScrollText,
   Store, ArrowRightLeft, Snowflake, ChartNoAxesCombined, Trees, Layers3, TriangleAlert, FlaskConical,
-  Wind, Waves, Flame, Sun, Mountain, Shield }
+  Wind, Waves, Flame, Sun, Mountain, Shield, Flag, Crown, Vote, Warehouse, Handshake }
 type Icon = keyof typeof icons
 
 export function icon(name: Icon, width = 19) {
@@ -29,7 +29,7 @@ export function safe(value: string) {
 
 export function mount() {
   byId('app').innerHTML = `
-    <canvas id="map" aria-label="섬 지도. 주민을 누르면 관찰할 수 있습니다."></canvas>
+    <canvas id="map" aria-label="섬 지도. 주민, 동물, 집단 깃발을 눌러 관찰하세요."></canvas>
     <header>
       <div class="panel brand">
         <div class="title">${sprite('island', 43)}<h1>Microcosm</h1></div>
@@ -58,6 +58,7 @@ export function mount() {
         <button data-tab="social">${icon('Users',17)}관계</button>
         <button data-tab="family">${icon('Network',16)}가족</button>
         <button data-tab="economy">${icon('Store',17)}경제</button>
+        <button data-tab="politics">${icon('Flag',17)}집단</button>
         <button data-tab="nature">${icon('Trees',17)}자연</button>
         <button data-tab="world">${icon('Earth',17)}세계</button>
         <button data-tab="events">${icon('BookOpen',17)}기록</button>

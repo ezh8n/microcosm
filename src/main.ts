@@ -13,6 +13,8 @@ import { bondDetail, memoryDetail, showSocial, type SocialPage } from './ui/soci
 import { showFamily, lifeDetail, lineage, type FamilyPage } from './ui/family.ts'
 import { showEconomy, findFlow, flowDetail, type EconomyPage } from './ui/economy.ts'
 import { openEconomyReport } from './ui/economy-report.ts'
+import { showPolitics, civicSettings, civicOptions, civicDetail, reserveDetail, type CivicPage } from './ui/politics.ts'
+import { openPoliticsReport } from './ui/politics-study.ts'
 import { openPressure } from './ui/pressure.ts'
 import { openComparison } from './ui/comparison.ts'
 import { hazardLabels, type Hazard } from './engine/ecology.ts'
@@ -25,6 +27,7 @@ const command = (data: Command) => worker.postMessage(data)
 const dialog = byId<HTMLDialogElement>('dialog')
 const map = new WorldMap(byId('map'), id => select(id, false), stopFollow)
 map.onAnimal = id=>selectAnimal(id,false)
+map.onGroup = id=>selectGroup(id,false)
 const mini = new Minimap(map, stopFollow)
 const compact = matchMedia('(max-width: 780px)')
 compact.addEventListener('change', () => showPanel(!compact.matches))
@@ -39,6 +42,9 @@ let socialPage: SocialPage = 'trust'
 let familyPage: FamilyPage = 'tree'
 let economyPage: EconomyPage = 'island'
 let naturePage:NaturePage='hazards'
+let groupId:number|null=null
+let civicPage:CivicPage='members'
+let groupLayer=true
 const layers=new Set<Layer>()
 type Advance = Extract<Command,{type:'advance'}>['until']
 let advancing: Advance | undefined
@@ -68,15 +74,18 @@ function redraw(reset = false) {
   if (!world.residents[selected-1].health) following = false
   const animal=selectedAnimal!==null ? world.fauna.animals.find(a=>a.id===selectedAnimal) : undefined
   if (!animal?.health) animalFollowing=false
-  map.update(world, animal ? null:selected, following, tickDuration(speed))
+  const political=tab==='politics'
+  map.update(world, animal||political ? null:selected, following, tickDuration(speed))
   map.watchAnimal(animal?.id??null,animalFollowing)
-  mini.draw(world, selected, reset, animal)
+  map.watchGroup(political?groupId:null,political&&groupLayer)
+  mini.draw(world,selected,reset,political?world.civic.groups.find(g=>g.id===groupId):animal)
   const current = world.residents.find(p => p.id === selected)!
   byId('follow-label').textContent = following ? current.name+' 추적 중' : animalFollowing && animal ? animal.name+' 추적 중' : ''
   if (tab === 'person') showPerson(world,current,following,favorites.has(selected))
   if (tab === 'social') showSocial(world, current, socialPage)
   if (tab === 'family') showFamily(world, current, familyPage, favorites.has(selected))
   if (tab === 'economy') showEconomy(world,current,economyPage)
+  if (political) showPolitics(world,current,groupId,civicPage,groupLayer)
   if (tab === 'nature') showNature(world,current,naturePage,layers,selectedAnimal,animalFollowing)
   if (tab === 'world') showWorld(world)
   if (tab === 'events') showHistory(world,historyFilter)
@@ -88,7 +97,7 @@ function switchTab(next: Tab) {
     animalFollowing=false
     if(naturePage==='animals' && next!=='nature') naturePage='hazards'
   }
-  if(next==='nature' && naturePage==='animals') following=false
+  if(next==='politics' || next==='nature' && naturePage==='animals') following=false
   if (tab !== next) byId('body').replaceChildren()
   tab = next
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(el => {
@@ -109,6 +118,16 @@ function select(id: number, center: boolean, next:Tab = 'person') {
   const p = world.residents.find(r => r.id === id)!
   if (center) map.center(p.x,p.y)
   switchTab(next)
+}
+function selectGroup(id:number|null,center:boolean,page:CivicPage='members'){
+  const g=id===null?null:world.civic.groups.find(g=>g.id===id)
+  if(g===undefined) return
+  if(dialog.open) dialog.close()
+  groupId=id
+  civicPage=page
+  if(center && g) map.center(g.x,g.y)
+  switchTab('politics')
+  byId('body').scrollTop=0
 }
 function selectAnimal(id:number,center:boolean) {
   const animal=world.fauna.animals.find(a=>a.id===id)
@@ -157,6 +176,9 @@ function receive(data: Snapshot) {
   if (data.reset) {
     cancelPick()
     naturePage='hazards'
+    groupId=null
+    civicPage='members'
+    groupLayer=true
     for(const layer of layers) map.setLayer(layer,false)
     layers.clear()
     following = false
@@ -216,6 +238,13 @@ function receive(data: Snapshot) {
     const entry = world.events.find(e=>e.id===event)
     advancing = undefined
     byId('app').inert = false
+    if(target==='group'||target==='vote'){
+      if(entry?.group) selectGroup(entry.group,true,target==='vote'?'votes':'members')
+      else redraw()
+      const none=target==='group'?'새 집단이 생기지 않았습니다.':'새 표결이 없었습니다.'
+      notify((entry?.text ?? '1년 동안 '+none)+' · 일시정지')
+      return
+    }
     if(target==='encounter'||target==='bond'){
       if(entry?.animal){
         selectAnimal(entry.animal,false)
@@ -308,6 +337,7 @@ function newWorld() {
       <label><input type="checkbox" id="barter" checked>${icon('ArrowRightLeft',17)}이웃과 물물교환</label>
     </fieldset>
     ${natureSettings()}
+    ${civicSettings()}
     <button type="button" id="example">${sprite('water',16)}수원 공유 관찰용 설정 · 해솔섬 100명</button>
     <p>시드와 인원은 그대로 두고 조건을 하나씩 바꿔 비교해 보세요.</p>
     <p>현재 세계의 저장하지 않은 진행 상황은 사라집니다.</p>
@@ -334,7 +364,7 @@ function newWorld() {
     resume = 0
     preferred = 1
     command({type:'create',seed,population:byId<HTMLInputElement>('count').valueAsNumber,
-      options:{...natureOptions(),information:byId<HTMLInputElement>('share').checked,aid:byId<HTMLInputElement>('aid').checked,
+      options:{...natureOptions(),...civicOptions(),information:byId<HTMLInputElement>('share').checked,aid:byId<HTMLInputElement>('aid').checked,
         stockpile:byId<HTMLInputElement>('stockpile').checked,barter:byId<HTMLInputElement>('barter').checked}})
     dialog.close()
   }
@@ -452,6 +482,18 @@ function inspectBond(id:number) {
 }
 
 const controls: Record<string, () => void> = {
+  'politics-report':()=>openPoliticsReport(modal,dialog),
+  'group-return':()=>selectGroup(null,false),
+  'group-layer':()=>{groupLayer=!groupLayer;redraw()},
+  'group-location':()=>{
+    const g=world.civic.groups.find(g=>g.id===groupId)
+    if(g){
+      groupLayer=true
+      redraw()
+      map.center(g.x,g.y)
+      if(compact.matches) showPanel(false)
+    }
+  },
   'pick-bear':()=>pickIncident('bear'),
   'pick-dog':()=>pickIncident('dog'),
   'animal-follow':()=>{
@@ -484,6 +526,9 @@ const controls: Record<string, () => void> = {
     <p>경제 탭에서 겨울 첫날로 건너뛰면 섬에 남은 열매와 주민 간 재산 격차를 볼 수 있습니다. 다음 교환을 누르면 최대 1년 동안 거래를 기다렸다가 장부를 엽니다.</p>
     <p>장부에서 거래를 누르면 두 주민이 무엇을 주고받았는지, 왜 거절했는지 알 수 있습니다. 개인 화면에서는 채집 숙련도와 집에 비축한 열매를 확인하세요.</p>
     <p>지도의 청록색 화살표는 물물교환, 상자는 비축분이 오간 순간을 뜻합니다. 줄무늬 천막은 여러 가구가 거래하는 시장 후보지입니다.</p>
+    <h3>집단과 정치</h3>
+    <p>집단 탭에서 지도 깃발이나 목록을 누르면 구성원과 지도자, 표결 결과, 공동 창고와 외교를 살펴볼 수 있습니다. 주민 정보에서도 소속 집단으로 이동할 수 있습니다.</p>
+    <p>다음 집단 또는 다음 표결을 누르면 섬 전체에서 해당 사건까지 최대 1년을 진행합니다. 표결 기록을 열어 주민별 선택과 이유를 확인하세요.</p>
     <h3>자연재해와 주민 대응</h3>
     <p>자연 탭에서 동물을 누르거나 지도에서 곰과 개를 선택하세요. 행동과 기억, 혈통을 읽고 동물 추적을 누르면 움직임을 따라갑니다. 동물 서식지를 켜면 활동 영역을 살펴볼 수 있습니다.</p>
     <p>다음 인연을 누르면 들개와 주민이 새로 반려 관계를 맺을 때까지 최대 1년 진행합니다. 보호자를 눌러 서로의 신뢰와 생애 기록을 살펴보세요.</p>
@@ -535,6 +580,24 @@ document.addEventListener('click', event => {
     command({type:'advance',until:advancing})
   }
   else if (data.kin) select(Number(data.kin),true,'family')
+  else if(data.group) selectGroup(Number(data.group),true)
+  else if(data.civic){
+    civicPage=data.civic as CivicPage
+    redraw()
+    byId('body').scrollTop=0
+  }
+  else if(data.civicEvent){
+    const record=civicDetail(world,Number(data.civicEvent))
+    if(!record) return notify('최근 집단 기록에서 벗어난 사건입니다.')
+    modal(record.title,record.html)
+    linkPlace(record.point)
+  }
+  else if(data.reserve){
+    const entry=reserveDetail(world,data.reserve)
+    if(!entry) return notify('최근 공동 창고 장부에서 벗어난 내역입니다.')
+    modal('공동 창고 장부',entry.html)
+    linkPlace(entry.point)
+  }
   else if(data.animal) selectAnimal(Number(data.animal),true)
   else if (data.nature) {
     naturePage=data.nature as NaturePage

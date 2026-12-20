@@ -3,6 +3,7 @@
 @import './ui/economy.css';
 @import './ui/nature.css';
 @import './ui/animals.css';
+@import './ui/politics.css';
 @font-face{font-family:Galmuri;src:url('galmuri/dist/Galmuri11.woff2') format('woff2');font-display:swap}
 @font-face{font-family:Galmuri;src:url('galmuri/dist/Galmuri11-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:Pixelify;src:url('@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
@@ -58,7 +59,7 @@ header .calendar{position:absolute;left:50%;transform:translateX(-50%);padding:0
 #follow-label:empty,#reopen[hidden]+#follow-label{display:none}
 aside{right:var(--gap);top:calc(var(--gap) + 76px);width:306px;display:flex;flex-direction:column;max-height:calc(100% - var(--gap)*2 - 82px);overflow:hidden}
 #tabs{padding:7px 6px 6px;gap:1px;background:#efdfb8;border-bottom:2px solid #cab280;flex-shrink:0}
-#tabs button{font-size:13px;padding:0 2px;flex:1;gap:3px;height:44px;flex-direction:column}
+#tabs button{font-size:13px;padding:0 1px;flex:1;gap:3px;height:44px;flex-direction:column}
 #tabs [data-tab] svg{width:16px;height:16px}
 #tabs #close{flex:0;padding:0 2px;color:var(--ink2)}
 #tabs button[aria-pressed=true]{background:var(--ink);color:#fff8df;box-shadow:inset 0 -2px #231c13}
@@ -186,7 +187,7 @@ input{height:40px;padding:5px 12px;background:#fffdf6;border:2px solid #ad945c;b
 .segments button{width:50%;font-size:14px;border-bottom:3px solid transparent;border-radius:5px 5px 0 0;margin-bottom:-2px;color:var(--ink2)}
 .segments button[aria-pressed=true]{color:#355d39;border-bottom-color:var(--leaf)}
 .history .segments{margin-bottom:2px}
-.history .segments button{flex:1;padding:0 2px;font-size:13px}
+.history .segments button{flex:1;padding:0 1px;font-size:13px}
 .bond-graph{position:relative;height:130px;margin:0 auto;background:#f4e8c9;border-radius:7px}
 .bond-graph svg{width:100%;height:100%}
 .bond-graph button{position:absolute;transform:translateX(-50%);flex-direction:column;padding:0;gap:3px;font-size:12px}

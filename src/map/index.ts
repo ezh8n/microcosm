@@ -1,3 +1,5 @@
+import { pennant } from './flags.ts'
+import { groupColor } from '../engine/civic.ts'
 import { drawAnimal } from './beasts.ts'
 import type { Animal } from '../engine/fauna.ts'
 import { Brush, cottage, hash } from './art.ts'
@@ -43,6 +45,15 @@ export class WorldMap {
     if(this.animalId!==id || this.animalFollowing!==follow) this.dirty=true
     this.animalId=id
     this.animalFollowing=follow
+  }
+  private groupId:number|null=null
+  private groupsShown=false
+  private flags:Marker[]=[]
+  onGroup:(id:number)=>void=()=>{}
+  watchGroup(id:number|null,show:boolean) {
+    if(this.groupId!==id||this.groupsShown!==show)this.dirty=true
+    this.groupId=id
+    this.groupsShown=show
   }
   private tickMs=0
   private markers:Marker[]=[]
@@ -154,6 +165,8 @@ export class WorldMap {
     // Two saves may share seed, population and tick but have different histories.
     this.world=undefined
     this.watchAnimal(null,false)
+    this.watchGroup(null,false)
+    this.flags=[]
     this.markers=[]
     this.reset()
   }
@@ -198,6 +211,15 @@ export class WorldMap {
     this.dragged=this.pointers.size>1
   }
 
+  private flagAt(x:number,y:number) {
+    if(!this.groupsShown)return
+    const s=this.scale
+    for(let i=this.flags.length-1;i>=0;i--) {
+      const f=this.flags[i],dx=x-f.x,dy=y-f.y
+      if((Math.abs(dx)<Math.max(7,4*s)&&dy>=-32*s-5&&dy<5*s+5)||
+        (dx>=0&&dx<19*s&&dy>=-28*s&&dy<=-12*s))return f.id
+    }
+  }
   private hit(x:number,y:number) {
     let closest:number|undefined, distance=Infinity
     const sx=Math.max(12,9*this.scale),sy=Math.max(15,12*this.scale)
@@ -212,7 +234,7 @@ export class WorldMap {
     const {x,y}=this.point(e)
     const prev=this.pointers.get(e.pointerId)
     if(!prev) {
-      this.canvas.style.cursor=this.picking?'crosshair':this.hit(x,y)===undefined?'grab':'pointer'
+      this.canvas.style.cursor=this.picking?'crosshair':this.flagAt(x,y)===undefined&&this.hit(x,y)===undefined?'grab':'pointer'
       return
     }
     if(!this.dragged&&Math.hypot(x-prev.startX,y-prev.startY)<4) return
@@ -245,6 +267,12 @@ export class WorldMap {
         this.cancel(e)
         fn(limit(Math.round(this.centerX+(x-this.width/2)/(this.scale*TILE)),0,SIZE-1),
           limit(Math.round(this.centerY+(y-this.height/2)/(this.scale*TILE)),0,SIZE-1))
+        return
+      }
+      const flag=this.flagAt(x,y)
+      if(flag!==undefined) {
+        this.onGroup(flag)
+        this.cancel(e)
         return
       }
       const id=this.hit(x,y)
@@ -350,6 +378,24 @@ export class WorldMap {
     for(const a of world.residents) if(a!==selected) this.resident(a,now,ox,oy,detail,world.tick)
     for(const a of world.fauna.animals) if(a.health || this.animalId===a.id) this.beast(a,now,ox,oy,detail)
     if(selected) this.resident(selected,now,ox,oy,detail,world.tick)
+    this.flags=[]
+    if(this.groupsShown) {
+      const visible=world.civic.groups.filter(a=>a.ended===null&&a.x>=minX&&a.x<=maxX&&a.y>=minY&&a.y<=maxY)
+      visible.sort((a,b)=>Number(a.id===this.groupId)-Number(b.id===this.groupId))
+      for(const a of visible) {
+        const x=px(a.x),y=px(a.y)
+        this.flags.push({id:a.id,x:(x-ox)*this.scale,y:(y-oy)*this.scale})
+        g.save()
+        g.translate(x,y)
+        if(detail)pennant(p,a,this.clock,a.id===this.groupId)
+        else {
+          const r=(a.id===this.groupId?7:5)/this.scale
+          p.box(-r,-r,2*r,2*r,'#fff4d3')
+          p.box(-r*.75,-r*.75,1.5*r,1.5*r,groupColor(a.id))
+        }
+        g.restore()
+      }
+    }
     if(detail) this.weather(world,ox,oy,width,height)
   }
 
@@ -412,6 +458,15 @@ export class WorldMap {
       p.oval(x,y,9,3,'#fffbe0')
       p.oval(x,y,8,2,'#e4ab21')
     } else p.shadow(x,y,7,2)
+    if(this.groupsShown&&a.group!==null&&a.group===this.groupId){
+      p.oval(x,y,9,3,'#fff5dc')
+      p.oval(x,y,8,2,groupColor(a.group))
+      if(this.world?.civic.groups[a.group-1]?.leader===a.id){
+        p.box(x-5,y-30,11,5,'#532e18')
+        p.box(x-4,y-29,9,3,'#ffc750')
+        for(const d of [-4,0,4])p.box(x+d-1,y-32,3,3,'#ffc750')
+      }
+    }
     if(a.action==='dead') {
       p.box(x-4,y-8,9,9,'#504544')
       p.box(x-3,y-9,7,9,'#afa9a0')

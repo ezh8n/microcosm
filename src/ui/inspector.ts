@@ -4,6 +4,7 @@ import { byId, icon, button, safe } from './shell.ts'
 import { portrait, sprite } from './art.ts'
 import { mood } from './social.ts'
 import { personPets, animalGlyph } from './pets.ts'
+import { groupLink, membership } from './politics.ts'
 
 const states = [
   ['health', '체력', 'heart'], ['hunger', '허기', 'food'],
@@ -20,7 +21,7 @@ export const dateLabel = (tick: number) => {
   return `${year}년 ${season} ${day}일`
 }
 
-export type Tab = 'person' | 'social' | 'family' | 'economy' | 'nature' | 'world' | 'events'
+export type Tab = 'person' | 'social' | 'family' | 'economy' | 'politics' | 'nature' | 'world' | 'events'
 export function setupPerson() {
   byId('body').innerHTML = `<section class="person">
     <div class="profile">
@@ -48,6 +49,7 @@ export function setupPerson() {
     </div>
     <button id="pedigree-link" data-family="tree">${icon('Network',16)}가계도 · 생애 <span id="kin-summary"></span>${icon('ChevronRight',15)}</button>
     <button id="danger-link" data-nature="memory" hidden>${icon('Shield',16)}위험 기억 <span></span>${icon('ChevronRight',15)}</button>
+    <div id="person-group" hidden></div>
     <div id="person-pets" class="companions" hidden></div>
     <div class="row actions">
       <button id="follow" class="primary">${icon('LocateFixed',18)}<span id="tracking"></span></button>
@@ -59,6 +61,7 @@ export function setupPerson() {
 export function showPerson(w: World, p: Resident, follow: boolean, favorite: boolean) {
   if (!byId('name')) setupPerson()
   personPets(w,p)
+  membership(w,p)
   if (byId('avatar').dataset.id !== String(p.id)) {
     byId('avatar').dataset.id = String(p.id)
     byId('avatar').innerHTML = portrait(p.id)
@@ -176,6 +179,7 @@ const filters = {
   compete: { label:'경쟁', kinds:['compete'] },
   family: { label:'가족', kinds:['partner','birth','adult','care','learn','death'] },
   economy: { label:'경제', kinds:['deposit','withdraw','redistribute','trade','decline','inherit'] },
+  politics: { label:'집단', kinds:['politics'] },
   nature: { label:'자연', kinds:['disaster','response','danger','warning','rescue','shelter','repair','migrate','animal','companion'] },
 }
 export type HistoryFilter = keyof typeof filters
@@ -223,6 +227,7 @@ export function detail(e: WorldEvent, w: World) {
   return `<p class="when">${dateLabel(e.tick)} ${calendar(e.tick).time} · (${e.x}, ${e.y})</p>
   <h3>원인</h3><p>${safe(e.cause)}</p><h3>결과</h3><p>${safe(e.result)}</p>
   <div class="event-actions">${e.actors.map(id => `<button data-person="${id}">${icon('Eye')}${safe(w.residents.find(p=>p.id===id)!.name)} 관찰</button>`).join('')}
+  ${e.group ? groupLink(w,e.group,e.id):''}
   ${e.animal?`<button data-animal="${e.animal}">${sprite(animalGlyph(w.fauna.animals[e.animal-1]),18)}${safe(w.fauna.animals[e.animal-1].name)} 관찰</button>`:''}
   ${e.incident && w.env.incidents.some(d=>d.id===e.incident)?`<button data-incident="${e.incident}">${icon('TriangleAlert')}재해 상세 보기</button>`:''}
   ${w.events.some(item=> item.id === e.previous) ? `<button data-event="${e.previous}">${icon('History')}이전 관련 사건</button>` : ''}

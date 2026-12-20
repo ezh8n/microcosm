@@ -1,0 +1,57 @@
+dialog:has(.politics-study){width:645px}
+.politics-study{font-size:14px;line-height:1.55;color:#3f3427;word-break:keep-all;font-variant-numeric:tabular-nums}
+.politics-study [hidden]{display:none}
+.politics-study select,.politics-study button{font:inherit;cursor:pointer;color:inherit}
+.politics-study select:focus-visible,.politics-study button:focus-visible{outline:3px solid #aa5715;outline-offset:2px}
+.gov-top,.gov-tabs,.gov-picker,.gov-cards,.gov-water,.gov-legend,.gov-scale{display:flex;align-items:center;gap:5px}
+.gov-top,.gov-picker,.gov-scale{justify-content:space-between}
+.gov-top strong{font-size:17px;color:#335b40}
+.gov-top{margin-bottom:10px}
+.politics-study select{font-size:13px;background:#fffdf5;border-radius:6px;border:1px solid #be9e63;padding:6px 8px;max-width:72%;min-height:34px}
+.gov-tabs{border-bottom:2px solid #d6bc83}
+.gov-tabs button{display:block;flex:1;background:#fffced;border:1px solid #c8a968;border-radius:6px 6px 0 0;border-bottom:0;height:37px;font-weight:bold;padding:0 3px}
+.gov-tabs button:hover,.gov-water button:hover{background:#f5e8bd}
+.gov-tabs button[aria-pressed=true]{background:#345d42;color:#fffbe6;border-color:#345d42}
+.gov-water{padding:3px;margin:14px 0 9px;background:#e9dfbf;border-radius:7px}
+.gov-water button{display:block;flex:1;height:31px;border:0;border-radius:5px;background:transparent;padding:0 4px;font-size:13px}
+.gov-water button[aria-pressed=true]{background:#fffdf0;box-shadow:0 1px 2px #69583b5c;color:#275a3b;font-weight:bold}
+.politics-study .gov-picker{margin:14px 0 10px;font-size:14px;font-weight:700;color:#513e25}
+.gov-picker select{font-weight:400;min-width:42%}
+.gov-cards{gap:0;border:1px solid #bcc399;border-radius:7px;padding:10px 0;margin:12px 0 15px;background:#edf0d3}
+.gov-cards>div{flex:1;text-align:center;font-size:13px;color:#506046}
+.gov-cards>div+div{border-left:1px solid #b8bd89}
+.gov-cards strong{display:block;font-size:17px;color:#295635}
+.gov-graph{padding:11px 16px 8px;background:#faf0d4;border-radius:7px;border:1px solid #d8c192}
+.gov-graph svg{display:block;width:100%}
+.gov-legend{justify-content:center;gap:15px;flex-wrap:wrap}
+.gov-legend span{display:flex;align-items:center;gap:6px;color:var(--ink-line);font-size:13px;font-weight:bold}
+.gov-legend span:before{content:'';width:16px;border-top:3px solid var(--ink-line)}
+.gov-legend span:first-child:before{border-style:dashed;border-width:3px 0 0}
+.gov-scale{font-size:12px;color:#6f593d}
+.politics-study p,.modal-body .politics-study p{margin:7px 0 14px;color:#6e5435;font-size:13px;line-height:1.65}
+.politics-study h3,.modal-body .politics-study h3{display:block;color:#48361f;font-size:15px;line-height:1.5;margin:18px 0 7px}
+.politics-study table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;margin:10px 0}
+.politics-study th,.politics-study td{padding:6px 4px;border-bottom:1px solid #e4d2a3}
+.politics-study th:first-child{text-align:left}
+.politics-study thead th{background:#f0e2bf;color:#6c502d;font-weight:500}
+.politics-study tr:nth-child(even){background:#f7efd7}
+.politics-study p.gov-note,.modal-body .politics-study p.gov-note{border-left:3px solid #69865c;background:#f2f1dc;padding:9px 12px;color:#4e5535}
+#study-last,#study-source-link{display:block;margin:0 auto;padding:7px 11px;border-radius:6px;background:#e2efef;color:#285864;border:1px solid #88b5bb;font-weight:bold;font-size:13px}
+#study-last:hover,#study-source-link:hover{background:#c9e8e5}
+@media(max-width:530px){
+  dialog:has(.politics-study) .modal-body{padding:13px 10px 20px}
+  .gov-top strong{font-size:15px}
+  .gov-tabs{gap:2px}
+  .gov-tabs button,.gov-legend span,.gov-cards>div,.politics-study table,.politics-study select,.politics-study p,.modal-body .politics-study p{font-size:12px}
+  .gov-tabs button{padding:0 1px;white-space:normal}
+  .gov-cards strong{font-size:14px}
+  .politics-study select{padding:5px;max-width:69%}
+  .politics-study th,.politics-study td{padding:6px 2px}
+  .gov-graph{padding:8px}
+  .gov-legend{gap:8px}
+  .politics-study td{white-space:nowrap}
+}
+@media(max-width:369px){
+  .gov-cards strong{font-size:13px}
+  .politics-study table,.gov-tabs button,.gov-cards>div{font-size:11px}
+}
