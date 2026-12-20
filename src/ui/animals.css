@@ -23,3 +23,28 @@
 #animal-den{color:#426637}
 #animal-memories .risk-note{line-height:1.6}
 #animal-memories small{margin-bottom:3px}
+#animal-summary{gap:9px;padding:7px 10px}
+#animal-summary b{font-size:16px}
+#animal-summary small{font-size:13px}
+#nature-view .animal-lab button{font-size:13px;gap:4px;padding:0 5px}
+#nature-view .animal-lab b{font-size:13px;gap:4px}
+.animal-skip{gap:8px}
+#nature-view .animal-skip button{flex:1;padding:0 4px}
+.animal-caption{display:block;text-align:center;margin-top:10px;font-size:12px;word-break:keep-all}
+#animal-filter{margin-left:auto;font-size:13px;min-width:93px}
+.companions{margin:0 0 10px;border:1px solid #bbbd8a;background:#ecf0ce;border-radius:7px;padding:3px}
+.companions button{width:100%;justify-content:start;text-align:left;height:auto;min-height:31px;padding:4px 6px;color:#3f5b31;font-size:14px}
+.companions button:hover{background:#dce5b6}
+.companions button+button{border-top:1px solid #c4c696}
+.companions button svg:last-child{margin-left:auto}
+.companions small{display:block;font-size:12px;color:#556440;margin:3px 0;font-weight:400;white-space:normal}
+.companions>small{padding:3px 6px}
+.companions img{width:36px}
+.pet-links{max-height:108px;overflow:auto;scrollbar-width:thin}
+#person-pets [data-life]{font-size:13px;border-top:1px solid #c4c696}
+.trait-row{display:grid;grid-template-columns:100px 1fr 24px;gap:8px;align-items:center;font-size:13px;margin:9px 0}
+.trait-row b{text-align:right}
+.trait-row .track>div{height:100%;background:#69935a}
+#pet-traits{max-height:153px;overflow:auto;scrollbar-width:thin}
+#nature-content .stat{font-size:14px}
+#nature-content .stat b{white-space:normal;text-align:right}

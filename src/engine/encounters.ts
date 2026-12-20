@@ -7,6 +7,7 @@ import { animalBond, clamp, fleeAnimal, moveAnimal, nearbyAnimals, rememberAnima
 import { createLog } from './history.ts'
 import { rememberRisk, stamp } from './response.ts'
 import { bondTo, experience } from './social.ts'
+import { dogGuard } from './companions.ts'
 
 function log(w:World,a:Animal,p:Resident | undefined,title:string,reason:string,result:string) {
   const event=createLog(w,'animal',a,p?[p.id]:[],a.name+'의 '+title,reason,result)
@@ -150,7 +151,7 @@ export function bearEncounter(w:World,a:Animal,index:SpatialIndex) {
   let protection=0
   if (gap<=2 && drive>=20) {
     const helpers=nearby.filter(q=>volunteer(w,q,p,a)).slice(0,3)
-    protection=defend(w,a,p,helpers)
+    protection=defend(w,a,p,helpers)+dogGuard(w,a,p)
     if (drive-protection<18) return withdraw(w,a,p,'여러 사람이 길목을 지켜 접근을 포기했습니다.')
   }
   if (gap<=1 && drive>=60 && (gap===0 || route(w,p,tile(a))?.length===1)) return strike(w,a,p,protection,threatened)

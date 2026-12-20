@@ -56,6 +56,7 @@ test('초기 곰이 없는 실험에서 곰을 추가하고 등장 기록에서 
   await page.locator('#create').click()
   await page.locator('#count').fill('25')
   await page.locator('#bears').fill('0')
+  await page.locator('#dogs').fill('0')
   await page.locator('#experiment').check()
   await page.locator('#generate .primary').click()
   await expect(page.locator('#dialog')).toBeHidden()

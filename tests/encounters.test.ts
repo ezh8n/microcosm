@@ -8,7 +8,7 @@ import { bearEncounter } from '../src/engine/encounters.ts'
 import { rememberRisk,respond } from '../src/engine/response.ts'
 
 function encounter(n=1) {
-  const w=createWorld('숲가',n,{wildlife:false,disasters:false,experiment:true})
+  const w=createWorld('숲가',n,{wildlife:false,dogs:0,disasters:false,experiment:true})
   w.terrain.fill(Terrain.Forest)
   w.houses=[]
   w.tick=0

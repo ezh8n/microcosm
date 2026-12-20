@@ -7,6 +7,9 @@ export const probes = new WeakMap<World, {
   onGather?: (p: Resident, tile: number, amount: number) => void
   refuse?: (donor: Resident, recipient: Resident, item: 'food'|'water') => boolean
   onTrade?:(give:Item,want:Item)=>void
+  noDogWarnings?:boolean
+  noDogProtection?:boolean
+  freeDogFood?:boolean
   lockPantry?: boolean
   keepLast?: boolean
   doubleWater?: boolean

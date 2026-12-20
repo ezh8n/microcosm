@@ -13,7 +13,7 @@ const age = (p: Resident) => (p.health ? '' : '향년 ') + p.age + '세'
 const status = (p: Resident) => p.health ? (p.age < 18 ? '미성년' : '성인') : '사망'
 const kind: Record<LifeKind,string> = {
   arrival:'첫 기록', partner:'동반자', birth:'탄생', child:'자녀 출생', care:'돌봄',
-  learn:'배움', adult:'성인', loss:'사별', death:'사망', home:'정착',
+  learn:'배움', adult:'성인', loss:'사별', death:'사망', home:'정착', companion:'반려 동물',
 }
 const cause = { thirst:'갈증', hunger:'굶주림', age:'노쇠', unknown:'미상', disaster:'자연재해', bear:'곰' }
 

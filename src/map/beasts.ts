@@ -22,6 +22,45 @@ export function drawAnimal(p:Brush,a:Animal,clock:number,moving:boolean,left:boo
     g.restore()
     return
   }
+  if(a.species==='dog'){
+    // A curled white-tipped tail, cream bib and dark-tipped ears remain visible at 1×.
+    const outline='#3c2932',tan=a.id%2?'#cb7643':'#ad6c45',light='#f3af5c',white='#ffefc6'
+    const paw=(x:number,y:number,far=false)=>{
+      p.box(x,y-6,3,7,outline)
+      p.box(x+1,y-5,1,4,far?'#8d5137':tan)
+      p.box(x,y-1,4,2,outline)
+      p.box(x+1,y-1,2,1,white)
+    }
+    if(!asleep){paw(-5-stride,-1,true);paw(3+stride,-1,true)}
+    g.translate(0,asleep?4:-bob)
+    const wag=asleep?3:(a.owner || moving)?phase%3:1
+    p.box(-12,-13+wag,4,7,outline);p.box(-11,-11+wag,4,5,outline)
+    p.box(-11,-12+wag,2,5,tan);p.box(-10,-9+wag,3,3,light)
+    p.box(-14,-15+wag,4,4,outline);p.box(-13,-14+wag,2,3,white)
+    if(!asleep){paw(-7+stride,0);paw(1-stride,0)}
+    p.box(-8,-11,15,7,outline);p.box(-7,-12,14,9,outline)
+    p.box(-7,-10,12,6,tan);p.box(-6,-11,11,2,light)
+    p.box(-4,-5,9,1,white);p.box(3,-12,4,7,white)
+    g.translate(asleep?-3:0,asleep?6:eating?5+phase%2:alarm?-1:0)
+    for(const x of [1,8]){
+      p.box(x,-19,2,6,outline);p.box(x,-17,4,4,outline)
+      p.box(x+1,-16,2,2,'#d88c74')
+    }
+    p.box(1,-15,11,7,outline);p.box(2,-16,9,9,outline)
+    p.box(2,-14,9,5,tan);p.box(3,-15,7,2,light)
+    p.box(7,-14,2,5,white);p.box(5,-13,2,asleep?1:3,outline);p.box(10,-13,1,asleep?1:2,outline)
+    if(!asleep)p.box(5,-13,1,1,'#ffffff')
+    p.box(7,-11,8,4,outline);p.box(6,-10,7,2,white);p.box(12,-11,3,2,outline)
+    if(!asleep && !eating){p.box(9,-8,2,3,'#ae4549');p.box(9,-8,2,2,'#ff826e')}
+    if(a.owner){
+      p.box(1,-9,7,3,outline);p.box(1,-9,7,2,'#158982');p.box(3,-9,3,1,'#57ece0')
+      p.box(5,-7,3,3,outline);p.box(5,-7,2,2,'#ffe65f')
+      if(a.action==='놀이'){p.box(5,-24,4,3,'#ed5451');p.box(6,-22,2,2,'#ed5451')}
+    }
+    if(alarm||/경고/.test(a.action))for(let j=0;j<3;j++)p.box(13+j*2,-16+j,2,2,'#fff39a')
+    g.restore()
+    return
+  }
   const foot=(x:number,far:boolean,sign:number)=>{
     const y=far?-2:0
     x+=sign*stride

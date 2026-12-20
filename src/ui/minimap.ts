@@ -43,7 +43,7 @@ export class Minimap {
     }
     for (const a of world.fauna.animals) {
       if (!a.health) continue
-      g.fillStyle='#983e1b'
+      g.fillStyle=a.species==='bear'?'#983e1b':a.owner?'#ba172e':'#05656b'
       g.fillRect(a.x-2,a.y-2,4,4)
     }
     const focus = animal ?? world.residents[selected-1]

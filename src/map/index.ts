@@ -334,10 +334,10 @@ export class WorldMap {
       for(const a of world.fauna.animals) if(a.health && (this.animalId===null||a.id===this.animalId)){
         g.beginPath()
         g.arc(px(a.den.x),px(a.den.y),a.range*TILE,0,Math.PI*2)
-        g.fillStyle='#b6743119'
+        g.fillStyle=a.species==='dog'?'#20957512':'#b6743119'
         g.fill()
         g.lineWidth=1.5/this.scale
-        g.strokeStyle='#532e18bb'
+        g.strokeStyle=a.species==='dog'?'#15544888':'#532e18bb'
         g.setLineDash([6/this.scale,5/this.scale])
         g.stroke()
         p.box(px(a.den.x)-4,px(a.den.y)-4,9,9,'#57321b')
@@ -364,7 +364,7 @@ export class WorldMap {
     if(!detail){
       const u=1/this.scale
       p.box(x-4*u,y-4*u,8*u,8*u,selected?'#ffce3b':'#532e18')
-      p.box(x-2*u,y-2*u,4*u,4*u,'#eda552')
+      p.box(x-2*u,y-2*u,4*u,4*u,a.owner?'#45eddf':a.species==='dog'?'#fff1bd':'#eda552')
       return
     }
     if(selected) {

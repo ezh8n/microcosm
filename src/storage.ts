@@ -10,7 +10,7 @@ import { seedOf } from './engine/random.ts'
 
 import { createFauna } from './engine/fauna.ts'
 export interface Save {
-  version: 6
+  version: 7
   world: World
   selected: number
   favorites: number[]
@@ -18,7 +18,7 @@ export interface Save {
 }
 
 type OldWorld = Omit<World, 'version' | 'residents' | 'social' | 'founders' | 'economy' | 'nature' | 'relief' | 'env' | 'fauna'>
-type OldResident = Omit<Resident, 'account' | 'safety'>
+type OldResident = Omit<Resident, 'account' | 'safety' | 'pets'>
 type OldSocial = Omit<SocialState, 'options'>
 type M2Options = Pick<SocialState['options'], 'information' | 'aid' | 'legacy'>
 type WorldV1 = OldWorld & {
@@ -37,10 +37,11 @@ type WorldV3 = OldWorld & {
   social: OldSocial & { options: M2Options & { generations: boolean } }
 }
 type WorldV4=OldWorld & Pick<World,'founders'|'economy'|'social'> & {
-  version:4; residents:Omit<Resident,'safety'>[]
+  version:4; residents:Omit<Resident,'safety'|'pets'>[]
 }
 type WorldV5=Omit<World,'version'|'fauna'|'nature'> & {version:5; nature:Pick<World['nature'],'disasters'|'intensity'|'recovery'|'experiment'|'frequency'>}
-type OldSave = Omit<Save, 'version' | 'world'> & { version: 1 | 2 | 3 | 4 | 5; world: WorldV1 | WorldV2 | WorldV3 | WorldV4 | WorldV5 }
+type WorldV6=Omit<World,'version'|'residents'|'nature'> & {version:6; residents:Omit<Resident,'pets'>[]; nature:Omit<World['nature'],'dogs'|'taming'|'domestication'>}
+type OldSave = Omit<Save, 'version' | 'world'> & { version: 1 | 2 | 3 | 4 | 5 | 6; world: WorldV1 | WorldV2 | WorldV3 | WorldV4 | WorldV5 | WorldV6 }
 
 function addFamily(w: WorldV1 | WorldV2): WorldV3 {
   if (w.version === 2 && !w.social?.options) throw new Error('저장된 사회 상태를 읽을 수 없습니다.')
@@ -83,11 +84,20 @@ function addEconomy(world:WorldV1|WorldV2|WorldV3):WorldV4 {
 
 function migrate(input: OldSave): Save {
   const { world, selected, favorites, savedAt } = structuredClone(input)
-  if(world.version===5) return {version:6,selected,favorites,savedAt,
-    world:{...world,version:6,fauna:createFauna(),nature:settings({...world.nature,wildlife:false})}}
+  if(world.version===6 || world.version===5) {
+    const residents=world.residents.map(p=>({...p,pets:[]}))
+    const fauna=createFauna()
+    if(world.version===6) {
+      fauna.animals=world.fauna.animals
+      fauna.eaten=world.fauna.eaten
+      Object.assign(fauna.counts,world.fauna.counts)
+    }
+    const nature=settings(world.version===6?{...world.nature,dogs:0}:{...world.nature,wildlife:false})
+    return {version:7,selected,favorites,savedAt,world:{...world,version:7,residents,nature,fauna}}
+  }
   const w=world.version===4?world:addEconomy(world)
-  const residents=w.residents.map(p=>({...p,safety:createSafety()}))
-  return {version:6,selected,favorites,savedAt,world:{...w,version:6,residents,fauna:createFauna(),
+  const residents=w.residents.map(p=>({...p,pets:[],safety:createSafety()}))
+  return {version:7,selected,favorites,savedAt,world:{...w,version:7,residents,fauna:createFauna(),
     nature:settings({disasters:false,wildlife:false}),env:createEnvironment(seedOf('environment:'+w.seed)),relief:createRelief()}}
 }
 
@@ -101,7 +111,7 @@ const stock = (s: Stock) => s && ITEMS.every(key=>integer(s[key]))
 const uint32 = (n: number) => integer(n, 0xffffffff)
 const score = (n: number) => integer(n, 100)
 const signed = (n: number, bound=100) => Number.isInteger(n) && Math.abs(n) <= bound
-const socialKinds = ['danger','warning','rescue','shelter','repair','migrate', 'share', 'aid', 'repay', 'refuse', 'compete', 'meet', 'discover', 'verify']
+const socialKinds = ['companion','danger','warning','rescue','shelter','repair','migrate', 'share', 'aid', 'repay', 'refuse', 'compete', 'meet', 'discover', 'verify']
 const flowKinds = ['deposit','withdraw','redistribute','trade','decline','inherit']
 const eventKinds = ['animal','disaster','response', 'start', 'build', 'death', 'gather', 'season', 'weather', 'other', ...socialKinds, ...flowKinds,
   'partner', 'birth', 'adult', 'care', 'learn']
@@ -180,7 +190,7 @@ function validSocial(w: World) {
   })
 }
 
-const lifeKinds: LifeKind[] = ['arrival','partner','birth','child','care','learn','adult','loss','death','home']
+const lifeKinds: LifeKind[] = ['companion','arrival','partner','birth','child','care','learn','adult','loss','death','home']
 
 function validFamily(w: World) {
   const people = w.residents
@@ -325,16 +335,23 @@ function validEconomy(w: World) {
 
 function validFauna(w:World) {
   const {fauna:f,nature:n}=w
-  if(!f || !n || typeof n.wildlife!=='boolean' || !integer(n.bears,40) ||
+  if(!f || !n || typeof n.wildlife!=='boolean' || !integer(n.bears,40) || !integer(n.dogs,50) ||
+     typeof n.taming!=='boolean'||typeof n.domestication!=='boolean'||
      !Array.isArray(f.animals)||f.animals.length>4096 || !stock(f.eaten) || !f.counts ||
      !Object.keys(createFauna().counts).every(k=>integer(f.counts[k as keyof typeof f.counts]))) return false
   const animal=(v:number)=>integer(v,f.animals.length)&&v>0
   const human=(v:number)=>integer(v,w.residents.length)&&v>0
   const meter=(v:number)=>Number.isFinite(v)&&v>=0&&v<=100
-  if (w.events.some(e=>e.animal!==undefined&&!animal(e.animal))) return false
+  if (w.events.some(e=>(e.animal!==undefined&&!animal(e.animal))||
+    (e.bond!==undefined && (typeof e.bond!=='boolean'||!e.animal||e.kind!=='companion')))) return false
+  for(const p of w.residents) {
+    if(!Array.isArray(p.pets)||new Set(p.pets.map(v=>v.id)).size!==p.pets.length||
+      p.pets.some(v=>!animal(v.id)||f.animals[v.id-1]?.species!=='dog'||!signed(v.trust)||
+      !integer(v.contacts)||!integer(v.tick,w.tick))) return false
+  }
   let living=0
   for(const [i,a] of f.animals.entries()) {
-    if(!position(a)||!position(a.den)||a.id!==i+1||a.species!=='bear'||!uint32(a.rng)||
+    if(!position(a)||!position(a.den)||a.id!==i+1||!['bear','dog'].includes(a.species)||!uint32(a.rng)||
       !['female','male'].includes(a.sex)||!integer(a.age)||!Number.isSafeInteger(a.born)||a.born>w.tick||
       !integer(a.generation)||a.generation<1||!integer(a.lifespan)||!integer(a.until)||
       !integer(a.sense,13)||!integer(a.range,SIZE)||!integer(a.speed,3)||
@@ -348,9 +365,11 @@ function validFauna(w:World) {
       !Array.isArray(a.kin)||a.kin.some(b=>!animal(b.id)||!signed(b.trust)||!integer(b.tick,w.tick))||
       !Array.isArray(a.children)||!Array.isArray(a.parents)||![0,2].includes(a.parents.length)||
       new Set(a.parents).size!==a.parents.length||new Set(a.children).size!==a.children.length||
-      a.parents.some(id=>!animal(id)||id>=a.id||!f.animals[id-1]?.children?.includes(a.id))||
+      a.parents.some(id=>!animal(id)||id>=a.id||a.species!==f.animals[id-1]?.species||!f.animals[id-1]?.children?.includes(a.id))||
       a.children.some(id=>!animal(id)||id<=a.id||!f.animals[id-1]?.parents?.includes(a.id))||
-      a.owner!==null|| (a.died!==null&&(!integer(a.died,w.tick)||a.died<a.born))||
+      (a.owner!==null&&(a.species!=='dog'||!human(a.owner)))||
+      [a.lastCare,a.watched].some(v=>v!==undefined&&!integer(v,w.tick))||
+      [a.former,a.birthHome].some(v=>v!==undefined&&!human(v))|| (a.died!==null&&(!integer(a.died,w.tick)||a.died<a.born))||
       (a.health>0)!==(a.died===null))return false
     if(a.health&&++living>96)return false
   }
@@ -401,7 +420,7 @@ function validNature(w:World) {
 
 export function decode(value: unknown): Save {
   const s = value as Save | OldSave
-  if ((s?.version !== 1 && s?.version !== 2 && s?.version !== 3 && s?.version !== 4 && s?.version !== 5 && s?.version !== 6) || s.world?.version !== s.version) {
+  if ((s?.version !== 1 && s?.version !== 2 && s?.version !== 3 && s?.version !== 4 && s?.version !== 5 && s?.version !== 6 && s?.version !== 7) || s.world?.version !== s.version) {
     throw new Error('지원하지 않는 저장 버전입니다.')
   }
   const w = s.world
@@ -412,7 +431,7 @@ export function decode(value: unknown): Save {
     || ![s.selected,...s.favorites].every(id=> integer(id,w.residents.length) && id>0)) {
     throw new Error('저장된 세계를 읽을 수 없습니다.')
   }
-  const save = s.version === 6 ? s : migrate(s)
+  const save = s.version === 7 ? s : migrate(s)
   if (!validSocial(save.world)) throw new Error('저장된 사회 상태를 읽을 수 없습니다.')
   if (!validFamily(save.world)) throw new Error('저장된 가족과 생애 기록을 읽을 수 없습니다.')
   if (!validEconomy(save.world)) throw new Error('저장된 경제 상태를 읽을 수 없습니다.')

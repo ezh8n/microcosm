@@ -18,7 +18,7 @@ export interface Point { x: number; y: number }
 export interface Options { information: boolean; aid: boolean; legacy: boolean; generations: boolean
   stockpile: boolean; barter: boolean; inheritance: boolean; skills: boolean
 }
-export type SocialKind = 'share' | 'aid' | 'repay' | 'refuse' | 'compete' | 'meet' | 'discover' | 'verify' | 'danger' | 'warning' | 'rescue' | 'shelter' | 'repair' | 'migrate'
+export type SocialKind = 'companion' | 'share' | 'aid' | 'repay' | 'refuse' | 'compete' | 'meet' | 'discover' | 'verify' | 'danger' | 'warning' | 'rescue' | 'shelter' | 'repair' | 'migrate'
 export interface Memory extends Point {
   event: number
   tick: number
@@ -75,7 +75,7 @@ export interface SocialState {
 export const TICKS_PER_YEAR = TICKS_PER_DAY * DAYS_PER_SEASON * 4
 export const MAX_ACTIVE = 1000
 export const MAX_RESIDENTS = 10000
-export type LifeKind = 'arrival' | 'partner' | 'birth' | 'child' | 'care' | 'learn' | 'adult' | 'loss' | 'death' | 'home'
+export type LifeKind = 'companion' | 'arrival' | 'partner' | 'birth' | 'child' | 'care' | 'learn' | 'adult' | 'loss' | 'death' | 'home'
 export interface LifeEntry extends Point {
   tick: number
   event: number | null
@@ -129,6 +129,7 @@ export interface Economy {
     deposited:number; withdrawn:number; redistributed:number; inherited:number }
 }
 export interface Resident extends Point {
+  pets:{id:number;trust:number;tick:number;contacts:number}[]
   safety: Safety
   account: Account
   life: Life
@@ -154,6 +155,7 @@ export interface WorldEvent extends Point {
   tick: number
   kind: 'start' | 'build' | 'death' | 'gather' | 'season' | 'weather' | 'other' | SocialKind | 'partner' | 'birth' | 'adult' | 'care' | 'learn' | FlowKind | 'disaster' | 'response' | 'animal'
   animal?:number
+  bond?:boolean
   incident?:number
   actors: number[]
   text: string
@@ -163,7 +165,7 @@ export interface WorldEvent extends Point {
   resource?: Item
 }
 export interface World {
-  version: 6
+  version: 7
   fauna:Fauna
   nature: NatureOptions
   env: Environment

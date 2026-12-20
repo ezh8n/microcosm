@@ -12,7 +12,7 @@ export type Command =
   | { type: 'restore'; world: World }
   | { type: 'play'; speed: Speed | 0 }
   | { type: 'step' }
-  | { type: 'advance'; until: 'birth' | 'family' | 'year' | 'winter' | 'trade' | 'disaster' | 'encounter' }
+  | { type: 'advance'; until: 'birth' | 'family' | 'year' | 'winter' | 'trade' | 'disaster' | 'encounter' | 'bond' }
 
 export interface Snapshot {
   world: World

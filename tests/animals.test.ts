@@ -10,7 +10,7 @@ import { random } from '../src/engine/random.ts'
 import { sample } from '../scripts/experiment.ts'
 
 function isolated(type:number=Resource.Food) {
-  const w=createWorld('고요한 섬',1,{disasters:false,wildlife:true,bears:0,experiment:true})
+  const w=createWorld('고요한 섬',1,{disasters:false,wildlife:true,bears:0,dogs:0,experiment:true})
   const i=w.resource.findIndex((k,i)=>k===type && i/SIZE<90)
   const a=addAnimal(w,'bear',point(i))!
   return {w,a,i,index:indexFor(w)}
@@ -18,7 +18,7 @@ function isolated(type:number=Resource.Food) {
 
 describe('wildlife',()=>{
   it('starts in forest or mountain habitat without consuming resident randomness',()=>{
-    const w=createWorld('해솔섬',30,{wildlife:true,bears:40})
+    const w=createWorld('해솔섬',30,{wildlife:true,bears:40,dogs:0})
     const other=createWorld('해솔섬',30,{wildlife:false})
     expect(w.rng).toBe(other.rng)
     expect(w.residents).toEqual(other.residents)
@@ -103,7 +103,7 @@ describe('wildlife',()=>{
     expect(w.fauna.animals.at(-1)?.id).toBe(maxAnimals+1)
   })
   it('replays resource consumption and staggered actions including a reconstructed index',()=>{
-    const w=createWorld('산골',12,{wildlife:true,bears:6,disasters:false})
+    const w=createWorld('산골',12,{wildlife:true,bears:6,dogs:0,disasters:false})
     const init=sample(w)
     step(w,137)
     const copy=structuredClone(w)

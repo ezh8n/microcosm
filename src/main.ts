@@ -17,6 +17,7 @@ import { openPressure } from './ui/pressure.ts'
 import { openComparison } from './ui/comparison.ts'
 import { hazardLabels, type Hazard } from './engine/ecology.ts'
 import { showNature, natureSettings, natureOptions, incidentDetails, responseDetail, updateAlert, type Layer, type NaturePage } from './ui/nature.ts'
+import type { Species } from './engine/fauna.ts'
 
 mount()
 const worker = new Simulation()
@@ -72,7 +73,7 @@ function redraw(reset = false) {
   mini.draw(world, selected, reset, animal)
   const current = world.residents.find(p => p.id === selected)!
   byId('follow-label').textContent = following ? current.name+' 추적 중' : animalFollowing && animal ? animal.name+' 추적 중' : ''
-  if (tab === 'person') showPerson(current, following, favorites.has(selected))
+  if (tab === 'person') showPerson(world,current,following,favorites.has(selected))
   if (tab === 'social') showSocial(world, current, socialPage)
   if (tab === 'family') showFamily(world, current, familyPage, favorites.has(selected))
   if (tab === 'economy') showEconomy(world,current,economyPage)
@@ -215,12 +216,13 @@ function receive(data: Snapshot) {
     const entry = world.events.find(e=>e.id===event)
     advancing = undefined
     byId('app').inert = false
-    if(target==='encounter'){
+    if(target==='encounter'||target==='bond'){
       if(entry?.animal){
         selectAnimal(entry.animal,false)
         map.center(entry.x,entry.y)
       }else redraw()
-      notify((entry?.text ?? '1년 동안 새 만남이 없었습니다.')+' · 일시정지')
+      const none=target==='bond'?'1년 동안 새 반려 관계가 없었습니다.':'1년 동안 새 만남이 없었습니다.'
+      notify((entry?.text ?? none)+' · 일시정지')
       return
     }
     if (target==='disaster') {
@@ -313,7 +315,9 @@ function newWorld() {
   </form>`)
   const input = byId<HTMLInputElement>('new-seed')
   const wildlife=byId<HTMLInputElement>('wildlife')
-  wildlife.onchange=()=>{ byId<HTMLInputElement>('bears').disabled=!wildlife.checked }
+  wildlife.onchange=()=>{
+    for(const key of ['bears','dogs','taming','domestication']) byId<HTMLInputElement>(key).disabled=!wildlife.checked
+  }
   byId('example').onclick = () => {
     input.value = '해솔섬'
     byId<HTMLInputElement>('count').value = '100'
@@ -392,22 +396,23 @@ function cancelPick(){
   byId('app').classList.remove('choosing-place')
 }
 
-function pickIncident(animal=false){
+function pickIncident(species?:Species){
   if(!world.nature.experiment) return
   const kind=byId<HTMLSelectElement>('incident-kind')?.value as Hazard
   command({type:'play',speed:0})
   stopFollow()
   byId('toast').hidden=true
   const cancel=byId('cancel-pick')
-  cancel.querySelector('span')!.textContent=(animal?'곰 추가':hazardLabels[kind])+' · 지도에서 위치 선택'
+  const label=species ? (species==='bear'?'곰 추가':'들개 추가'):hazardLabels[kind]
+  cancel.querySelector('span')!.textContent=label+' · 지도에서 위치 선택'
   cancel.hidden=false
   byId('app').classList.add('choosing-place')
   if(compact.matches) showPanel(false)
   map.pickLocation((x,y)=>{
     cancelPick()
-    if(animal){
+    if(species){
       byId('app').inert=true
-      command({type:'animal',species:'bear',x,y})
+      command({type:'animal',species,x,y})
       return
     }
     command({type:'disaster',kind,x,y})
@@ -447,7 +452,8 @@ function inspectBond(id:number) {
 }
 
 const controls: Record<string, () => void> = {
-  'pick-bear':()=>pickIncident(true),
+  'pick-bear':()=>pickIncident('bear'),
+  'pick-dog':()=>pickIncident('dog'),
   'animal-follow':()=>{
     animalFollowing=!animalFollowing
     if(animalFollowing && compact.matches) showPanel(false)
@@ -478,7 +484,8 @@ const controls: Record<string, () => void> = {
     <p>장부에서 거래를 누르면 두 주민이 무엇을 주고받았는지, 왜 거절했는지 알 수 있습니다. 개인 화면에서는 채집 숙련도와 집에 비축한 열매를 확인하세요.</p>
     <p>지도의 청록색 화살표는 물물교환, 상자는 비축분이 오간 순간을 뜻합니다. 줄무늬 천막은 여러 가구가 거래하는 시장 후보지입니다.</p>
     <h3>자연재해와 주민 대응</h3>
-    <p>자연 탭에서 동물을 누르거나 지도에서 곰을 선택하세요. 행동과 기억, 혈통을 읽고 동물 추적을 누르면 움직임을 따라갑니다. 동물 서식지를 켜면 활동 영역을 살펴볼 수 있습니다.</p>
+    <p>자연 탭에서 동물을 누르거나 지도에서 곰과 개를 선택하세요. 행동과 기억, 혈통을 읽고 동물 추적을 누르면 움직임을 따라갑니다. 동물 서식지를 켜면 활동 영역을 살펴볼 수 있습니다.</p>
+    <p>다음 인연을 누르면 들개와 주민이 새로 반려 관계를 맺을 때까지 최대 1년 진행합니다. 보호자를 눌러 서로의 신뢰와 생애 기록을 살펴보세요.</p>
     <p>자연 탭에서 다음 재해를 기다리거나 기록을 눌러 피해와 회복 상황을 보세요. 지도 표시는 여러 개를 함께 켤 수 있습니다. 주민 대응에서 선택한 주민의 위험 기억과 섬의 구조 기록을 확인할 수 있습니다.</p>
     <p>새 세계에서 실험 모드를 켜면 재해 종류를 정한 뒤 위치 선택을 누르고 지도에 직접 발생시킬 수 있습니다. 취소하려면 Esc를 누르세요.</p>
     <h3>가족과 생애</h3>

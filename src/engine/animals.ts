@@ -5,6 +5,8 @@ import { winter } from './economy.ts'
 import { createLog } from './history.ts'
 import { animalBond, animalIndex, clamp, fleeAnimal, maxAnimals, maxLineage, moveAnimal, nearbyAnimals, rememberAnimal } from './animal-tools.ts'
 import { bearEncounter } from './encounters.ts'
+import { dogDens, dogExplore, avoidBear } from './dogs.ts'
+import { dogInteraction, dogDied } from './companions.ts'
 import type { Animal, Species, Traits } from './fauna.ts'
 import { route, type SpatialIndex } from './spatial.ts'
 
@@ -17,6 +19,9 @@ export const profiles:Record<Species,Profile>={
   bear:{name:'곰',habitat:[Terrain.Forest,Terrain.Mountain],maturity:3,years:19,speed:1,sense:11,range:32,
     hunger:3.9,thirst:1.65,diet:['food','water'],hibernates:true,spacing:2,litterLimit:7,
     traits:{friendly:15,aggression:42,caution:64,curiosity:45}},
+  dog:{name:'개',habitat:[Terrain.Plain,Terrain.Forest],maturity:2,years:12,speed:1,sense:11,range:18,
+    hunger:2.7,thirst:2.15,diet:['food','water'],hibernates:false,spacing:1,litterLimit:10,
+    traits:{friendly:43,aggression:34,caution:55,curiosity:58}},
 }
 
 function note(w:World,a:Animal,verb:string,reason:string,result:string,relative:number|null=null) {
@@ -40,7 +45,9 @@ function generate(w:World,species:Species,at:Point,parents?:[Animal,Animal]) {
   const id=pop.length+1,profile=profiles[species]
   const stream={rng:seedOf(w.seed+'|'+species+'|'+id+'|'+w.tick)}
   const between=(spread:number)=>Math.floor(random(stream)*(2*spread+1))-spread
-  const gene=(trait:keyof Traits)=>parents?
+  // Learned trust is absent at birth. Disable selection by drawing the same
+  // trait distribution for every new dog, irrespective of its parents.
+  const gene=(trait:keyof Traits)=>parents && (species!=='dog' || w.nature.domestication)?
     clamp(Math.round((parents[0].traits[trait]+parents[1].traits[trait])/2)+between(9)):
     clamp(profile.traits[trait]+between(31))
   const age=parents?0:profile.maturity+3+between(3)
@@ -56,6 +63,7 @@ function generate(w:World,species:Species,at:Point,parents?:[Animal,Animal]) {
     action:'경계',reason:parents?'가까운 부모의 움직임을 살핍니다.':'주변의 먹이와 숨을 곳을 살핍니다.',
     rng:stream.rng,until:w.tick+1,owner:null,
   }
+  if(species==='dog' && parents && parents[0].owner!==null) a.birthHome=parents[0].owner
   pop.push(a)
   index.insert(a)
   return a
@@ -97,6 +105,7 @@ export function populateAnimals(w:World) {
     }
     if(den) generate(w,'bear',den)
   }
+  for(const at of dogDens(w)) generate(w,'dog',at)
 }
 
 export function killAnimal(w:World,a:Animal,reason:string) {
@@ -108,6 +117,7 @@ export function killAnimal(w:World,a:Animal,reason:string) {
   w.fauna.counts.deaths++
   animalIndex(w).remove(a)
   note(w,a,'죽음',reason,a.name+'의 삶이 끝났습니다.')
+  if(a.species==='dog') dogDied(w,a)
 }
 
 function related(a:Animal,b:Animal) {
@@ -160,6 +170,7 @@ function forage(w:World,a:Animal,index:SpatialIndex,water:boolean) {
     if(w.amount[i]===RESOURCE_MAX[resource]) w.depleted.push(i)
     w.amount[i]--
     w.fauna.eaten[item]++
+    if(a.species==='dog' && a.owner!==null) w.fauna.counts[water?'petWater':'petFood']++
     if(water) {
       a.thirst=clamp(a.thirst-55)
       if(!a.spring) rememberAnimal(w,a,'마실 수 있는 수원의 위치를 익혔습니다.')
@@ -249,6 +260,16 @@ function takeTurn(w:World,a:Animal,index:SpatialIndex) {
     if(!a.health) killAnimal(w,a,'주민의 집단 방어로 입은 상처가 깊었습니다.')
     return
   }
+  if(a.species==='dog') {
+    if(dogInteraction(w,a,index)) {
+      if(!a.health) killAnimal(w,a,'곁을 지키던 중 입은 부상으로 숨졌습니다.')
+      return
+    }
+    if(avoidBear(w,a)) {
+      if(!a.health) killAnimal(w,a,'곰을 피하다 입은 부상으로 숨졌습니다.')
+      return
+    }
+  }
   if(a.fatigue>=85 && a.hunger<76 && a.thirst<76) {
     a.fatigue-=50
     a.action='휴식'
@@ -273,7 +294,9 @@ function takeTurn(w:World,a:Animal,index:SpatialIndex) {
       return
     }
   }
-  if(!breed(w,a,index)) explore(w,a)
+  if(breed(w,a,index)) return
+  if(a.species==='dog' && dogExplore(w,a,index)) return
+  explore(w,a)
 }
 
 export function animalStep(w:World,index:SpatialIndex) {

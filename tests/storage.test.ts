@@ -29,7 +29,7 @@ it('M4 원본의 비축과 미결 거래를 보존하고 이전 관찰 조건을
   expect(nature.disasters).toBe(false)
   expect(w.economy.pending).toHaveLength(1)
   expect(isDeepStrictEqual({...save,version:4,world:{...w,version:4,
-    residents:residents.map(({safety,...p})=>p)}},original)).toBe(true)
+    residents:residents.map(({safety,pets,...p})=>p)}},original)).toBe(true)
   const baseline=createWorld('해솔섬',30,{disasters:false,wildlife:false})
   step(baseline,w.tick+96)
   step(save.world,96)
@@ -45,8 +45,22 @@ it('재해 도중 저장한 v5의 침수, 위험 기억과 다음 하루를 재�
   expect(world.env.danger.some(Boolean)).toBe(true)
   step(direct,world.tick+96)
   step(world,96)
-  expect(JSON.stringify(world.residents)).toEqual(JSON.stringify(direct.residents))
+  expect(isDeepStrictEqual(JSON.parse(JSON.stringify(world.residents)),JSON.parse(JSON.stringify(direct.residents)))).toBe(true)
   expect(isDeepStrictEqual(world.env,direct.env)).toBe(true)
+})
+
+it('실제 v6의 곰과 재해를 유지하고 개와 보호자를 소급 생성하지 않는다',()=>{
+  const bytes=readFileSync(new URL('./fixtures/stage-b-v6.json.gz',import.meta.url))
+  const input=JSON.parse(gunzipSync(bytes).toString(),(k,v)=>Array.isArray(v)&&k==='source'?Uint32Array.from(v):
+    Array.isArray(v)&&['amount','terrain','resource','danger','blocked','pollution','scar'].includes(k)?Uint8Array.from(v):v)
+  const {world}=decode(input)
+  const direct=createWorld('해솔섬',30,{dogs:0})
+  expect(input.world.nature.dogs).toBeUndefined()
+  expect(world.nature.dogs).toBe(0)
+  step(direct,world.tick+96)
+  step(world,96)
+  expect(isDeepStrictEqual(JSON.parse(JSON.stringify(world.residents)),JSON.parse(JSON.stringify(direct.residents)))).toBe(true)
+  expect(world.fauna).toEqual(direct.fauna)
 })
 
 it('동물의 경로와 기억을 이어 가고 잘못된 동물 참조를 거부한다',()=>{
@@ -70,16 +84,16 @@ describe('M1 저장본 변환', () => {
     const previous = legacySlot()
     const before = structuredClone(previous)
     const save = decode(previous)
-    expect(save.version).toBe(6)
+    expect(save.version).toBe(7)
     const { social, residents, founders, economy, env, nature, relief, fauna, ...rest } = save.world
     expect(founders).toBe(30)
-    expect(rest).toMatchObject({ version: 6, tick: 137, rng: 729349418 })
+    expect(rest).toMatchObject({ version: 7, tick: 137, rng: 729349418 })
     expect(social.options).toEqual({ information: true, aid: true, legacy: false, generations: true, ...enabled })
     expect(economy).toEqual(createEconomy())
     expect(social.pending).toEqual([])
     expect(residents.some(p => p.plan?.route.length)).toBe(true)
     expect(residents.every(p => p.mind.seenTick === 137 && p.mind.firstWaterTick === null)).toBe(true)
-    const originalResidents = residents.map(({ mind, life, account, safety, ...p }) => p)
+    const originalResidents = residents.map(({ mind, life, account, safety, pets, ...p }) => p)
     const original = { ...save, version: 1, world: { ...rest, version: 1, residents: originalResidents } }
     expect(isDeepStrictEqual(original, before)).toBe(true)
 
@@ -114,7 +128,7 @@ describe('M2 저장본 변환', () => {
     expect(residents.every(({life:l}) => l.generation === 1 && !l.parents.length &&
       !l.children.length && l.partner === null && l.born === null)).toBe(true)
     const original = { ...save, version: 2, world: { ...rest, version: 2, social: { ...social, options },
-      residents: residents.map(({ life, account, safety, ...p }) => p) } }
+      residents: residents.map(({ life, account, safety, pets, ...p }) => p) } }
     expect(isDeepStrictEqual(original,before)).toBe(true)
     expect(social.pending).toHaveLength(3)
     expect(residents[97].mind.tip).toMatchObject({ from: 28, confidence: 91 })
@@ -167,7 +181,7 @@ describe('M3 저장본 변환', () => {
     expect(new Set(residents.map(p=>p.account)).size).toBe(33)
     expect(residents[30].life).toMatchObject({parents:[1,12],born:2593,generation:2,care:27})
     const original = { ...save, version: 3, world: { ...rest, version: 3, social: { ...social, options },
-      residents: residents.map(({ account, safety, ...p }) => p) } }
+      residents: residents.map(({ account, safety, pets, ...p }) => p) } }
     expect(isDeepStrictEqual(original,before)).toBe(true)
     const again = decode(input)
     step(save.world,TICKS_PER_DAY)
@@ -195,7 +209,7 @@ describe('세대와 생애 기록', () => {
     const child = world.residents[world.founders]
     expect(child).toBeDefined()
     expect(child.life.parents).toHaveLength(2)
-    save = { version: 6, world, selected: child.id, favorites: [...child.life.parents], savedAt: 1_800_000_000_000 }
+    save = { version: 7, world, selected: child.id, favorites: [...child.life.parents], savedAt: 1_800_000_000_000 }
   }, 15_000)
 
   it('실제 출생 후 저장한 혈통과 즐겨찾기를 불러와 첫돌을 지나도 같은 결과가 나온다', () => {
@@ -271,11 +285,11 @@ describe('세대와 생애 기록', () => {
   })
 })
 
-describe('저장 형식 v4', () => {
+describe('저장 형식 v7', () => {
   const world = createWorld('저장과 재개')
   step(world, 37)
   const save: Save = {
-    version: 6, world, selected: 7, favorites: [2, 7], savedAt: 1_800_000_000_000,
+    version: 7, world, selected: 7, favorites: [2, 7], savedAt: 1_800_000_000_000,
   }
 
   it('구조화 복제로 관찰 상태와 세계를 보존하고 같은 결과로 재개한다', () => {
@@ -293,7 +307,7 @@ describe('저장 형식 v4', () => {
   it('저장본과 세계의 버전을 각각 확인한다', () => {
     for (const invalid of [null, {}, { ...save, version: 0 }, { ...save, version: 1 },
       { ...save, version: 2 }, { ...save, world: { ...world, version: 1 } },
-      { ...save, version: 3 }, { ...save, version: 7, world: { ...world, version: 7 } }]) {
+      { ...save, version: 3 }, { ...save, version: 8, world: { ...world, version: 8 } }]) {
       expect(() => decode(invalid)).toThrow(/버전/)
     }
   })

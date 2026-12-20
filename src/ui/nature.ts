@@ -39,6 +39,11 @@ export function natureSettings() {
     <legend>야생동물</legend>
     <label><input id="wildlife" type="checkbox" checked>야생동물 활성화</label>
     <label>${sprite('bear',19)}초기 곰 수<input id="bears" type="number" min="0" max="40" required value="6"></label>
+    <label>${sprite('dog',19)}초기 들개 수<input id="dogs" type="number" min="0" max="50" required value="18"></label>
+    <label><input id="taming" type="checkbox" checked>길들이기</label>
+    <small>서로 신뢰하는 주민과 들개가 반려 관계를 맺을 수 있습니다.</small>
+    <label><input id="domestication" type="checkbox" checked>가축화</label>
+    <small>개가 부모의 성향을 물려받아 세대를 거치며 무리의 특성이 달라질 수 있습니다.</small>
   </fieldset>`
 }
 export function natureOptions(){
@@ -50,6 +55,9 @@ export function natureOptions(){
     experiment:byId<HTMLInputElement>('experiment').checked,
     wildlife:byId<HTMLInputElement>('wildlife').checked,
     bears:byId<HTMLInputElement>('wildlife').checked?byId<HTMLInputElement>('bears').valueAsNumber:0,
+    dogs:byId<HTMLInputElement>('wildlife').checked?byId<HTMLInputElement>('dogs').valueAsNumber:0,
+    taming:byId<HTMLInputElement>('taming').checked,
+    domestication:byId<HTMLInputElement>('domestication').checked,
   }
 }
 function text(id:string,s:string) {

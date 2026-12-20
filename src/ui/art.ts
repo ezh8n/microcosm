@@ -6,7 +6,15 @@ const palette: Record<string, string> = {
   g:'#2e6a43', a:'#6ba338', m:'#afd43c', t:'#2f9d99', u:'#2475a6', c:'#53c3e4', f:'#aff0f4',
   d:'#ac3a2a', r:'#e74937', p:'#ff9072', s:'#79534b', n:'#9c9891', q:'#d2cec5', v:'#8274cc',
 }
+const dog = [
+  '..k..........k..','.kok........kok.','.kobk......kbok.','.kppbkkkkkkbppk.',
+  '.kopboooooobpok.','.kboooowwoooobk.','.koowwowwowwook.','kbookkowwokkoobk',
+  'kbookkowwokkoobk','kbboowwwwwwoobbk','.kbwwwkkkkwwwbk.','.kbwwwwkkwwwwbk.',
+  '..kkwwkwwkwwkk..','....kkwppwkk....','......kkkk......',
+]
 const pixels = {
+  dog,
+  pet:[...dog.slice(0,14),'...kdrryyrrdk...','....kkkyykkk....','.......kk.......'],
   bear: [
     '..kkkk......kkkk..','.kbbbbkkkkkkbbbbk.','kboobbooooobbboobk','kboobbbbbbbbbboobk',
     '.kbbbbbbbbbbbbbbk.','.kbbbbbbbbbbbbbbk.','.kbbwwbbbbbwwbbbk.','kbbbkkbbbbbkkbbbbk',

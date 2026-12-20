@@ -47,7 +47,7 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
       speed = 1
       break
     case 'animal':
-      if (world.nature.experiment && data.species==='bear' &&
+      if (world.nature.experiment && (data.species==='bear'||data.species==='dog') &&
         [data.x,data.y].every(v=>Number.isInteger(v) && v>=0 && v<256)) {
         speed=0
         const a=addAnimal(world,data.species,{x:data.x,y:data.y})
