@@ -1,32 +1,40 @@
-import { MAX_ACTIVE, MAX_RESIDENTS, SIZE, TICKS_PER_YEAR, Resource, Terrain, type LifeKind, type Point, type Resident,
+import { MAX_ACTIVE, MAX_RESIDENTS, SIZE, TICKS_PER_YEAR, Resource, Terrain, type Flow, type LifeKind, type Point, type Resident,
   type SocialState, type Stock, type World } from './engine/types.ts'
-import { CAPACITY, ITEMS, RESOURCE_MAX } from './engine/rules.ts'
+import { CAPACITY, ITEMS, RESOURCE_MAX, tile as tileAt } from './engine/rules.ts'
 import { createMind, createSocial, MAX_BONDS, MAX_MEMORIES } from './engine/mind.ts'
 import { closeKin, founderLife } from './engine/life.ts'
+import { createAccount, createEconomy, MARKET_WINDOW, MAX_LEDGER, MAX_REGULARS, MAX_VISITS, PANTRY_CAP } from './engine/wealth.ts'
 
 export interface Save {
-  version: 3
+  version: 4
   world: World
   selected: number
   favorites: number[]
   savedAt: number
 }
 
-type OldWorld = Omit<World, 'version' | 'residents' | 'social' | 'founders'>
+type OldWorld = Omit<World, 'version' | 'residents' | 'social' | 'founders' | 'economy'>
+type OldResident = Omit<Resident, 'account'>
+type OldSocial = Omit<SocialState, 'options'>
+type M2Options = Pick<SocialState['options'], 'information' | 'aid' | 'legacy'>
 type WorldV1 = OldWorld & {
   version: 1
-  residents: Omit<Resident, 'mind' | 'life'>[]
+  residents: Omit<OldResident, 'mind' | 'life'>[]
 }
 type WorldV2 = OldWorld & {
   version: 2
-  residents: Omit<Resident, 'life'>[]
-  social: Omit<SocialState, 'options'> & { options: Omit<SocialState['options'], 'generations'> }
+  residents: Omit<OldResident, 'life'>[]
+  social: OldSocial & { options: M2Options }
 }
-type OldSave = Omit<Save, 'version' | 'world'> & { version: 1 | 2; world: WorldV1 | WorldV2 }
+type WorldV3 = OldWorld & {
+  version: 3
+  founders: number
+  residents: OldResident[]
+  social: OldSocial & { options: M2Options & { generations: boolean } }
+}
+type OldSave = Omit<Save, 'version' | 'world'> & { version: 1 | 2 | 3; world: WorldV1 | WorldV2 | WorldV3 }
 
-// Upgrade a copy. Merely listing or opening an old slot must never replace it.
-function migrate(input: OldSave): Save {
-  const { world: w, selected, favorites, savedAt } = structuredClone(input)
+function addFamily(w: WorldV1 | WorldV2): WorldV3 {
   if (w.version === 2 && !w.social?.options) throw new Error('저장된 사회 상태를 읽을 수 없습니다.')
   const social = w.version === 1 ? createSocial(w.seed)
     : { ...w.social, options: { ...w.social.options, generations: !w.social.options.legacy } }
@@ -49,9 +57,23 @@ function migrate(input: OldSave): Save {
     }
     return { ...p, life }
   })
+  return { ...w, version: 3, founders: residents.length, residents, social }
+}
+
+// Upgrade a copy. Merely listing or opening an old slot must never replace it.
+function migrate(input: OldSave): Save {
+  const { world, selected, favorites, savedAt } = structuredClone(input)
+  const w = world.version === 3 ? world : addFamily(world)
+  if (!w.social?.options) throw new Error('저장된 사회 상태를 읽을 수 없습니다.')
+  const { information, aid, legacy, generations } = w.social.options
+  const enabled = generations && !legacy
+  const options = { information, aid, legacy, generations,
+    stockpile: enabled, barter: enabled, inheritance: enabled, skills: enabled }
+  // Existing inventories and family ties remain. No retroactive trades or inheritance.
+  const residents = w.residents.map(p => ({ ...p, account: createAccount() }))
   return {
-    version: 3, selected, favorites, savedAt,
-    world: { ...w, version: 3, founders: residents.length, residents, social },
+    version: 4, selected, favorites, savedAt,
+    world: { ...w, version: 4, residents, social: { ...w.social, options }, economy: createEconomy() },
   }
 }
 
@@ -66,13 +88,14 @@ const uint32 = (n: number) => integer(n, 0xffffffff)
 const score = (n: number) => integer(n, 100)
 const signed = (n: number, bound=100) => Number.isInteger(n) && Math.abs(n) <= bound
 const socialKinds = ['share', 'aid', 'repay', 'refuse', 'compete', 'meet', 'discover', 'verify']
-const eventKinds = ['start', 'build', 'death', 'gather', 'season', 'weather', 'other', ...socialKinds,
+const flowKinds = ['deposit','withdraw','redistribute','trade','decline','inherit']
+const eventKinds = ['start', 'build', 'death', 'gather', 'season', 'weather', 'other', ...socialKinds, ...flowKinds,
   'partner', 'birth', 'adult', 'care', 'learn']
 
-function validContents(w: World | WorldV1 | WorldV2) {
+function validContents(w: World | OldSave['world']) {
   const actor = (id: number) => integer(id, w.residents.length) && id > 0
   const water = (i: number) => tile(i) && w.resource[i] === Resource.Water
-  if (!w.residents.length || w.residents.length > (w.version === 3 ? MAX_RESIDENTS : MAX_ACTIVE)
+  if (!w.residents.length || w.residents.length > (w.version >= 3 ? MAX_RESIDENTS : MAX_ACTIVE)
       || !integer(w.totals.steps)
       || !stock(w.totals.consumed) || !stock(w.totals.regrown) || !stock(w.totals.gathered)
       || typeof w.seed !== 'string' || !Number.isFinite(w.temperature)
@@ -89,7 +112,7 @@ function validContents(w: World | WorldV1 | WorldV2) {
       && [p.health,p.hunger,p.thirst,p.fatigue].every(v => Number.isFinite(v) && v>=0 && v<=100)
       && (p.home === null || (integer(p.home,w.houses.length) && p.home>0))
       && (p.spring === null || water(p.spring))
-      && (p.plan === null || (p.plan && ['explore','gather','settle','build','rest'].includes(p.plan.goal)
+      && (p.plan === null || (p.plan && ['explore','gather','settle','build','rest','store','withdraw'].includes(p.plan.goal)
         && tile(p.plan.target) && Array.isArray(p.plan.route) && p.plan.route.every(tile)))
       && stock(p.inventory) && ITEMS.every(key => p.inventory[key]<=CAPACITY[key]))
     && w.events.every(e => position(e) && integer(e.id) && e.id > 0 && integer(e.tick,w.tick)
@@ -215,9 +238,80 @@ function validFamily(w: World) {
   return links === 2 * (people.length - w.founders)
 }
 
+function validEconomy(w: World) {
+  const e = w.economy
+  const options = w.social.options
+  const flags = [options.stockpile,options.barter,options.inheritance,options.skills]
+  if (flags.some(flag => typeof flag !== 'boolean') || (!options.generations && flags.some(Boolean))) return false
+  if (!e?.totals || !Array.isArray(e.pending) || e.pending.length>w.residents.length ||
+      !Array.isArray(e.ledger) || e.ledger.length>MAX_LEDGER ||
+      !Array.isArray(e.visits) || e.visits.length>MAX_VISITS) return false
+  const t = e.totals
+  if (![t.trades,t.offered,t.declined,t.expired,t.repeated,t.deposited,t.withdrawn,t.redistributed,t.inherited]
+      .every(n=>integer(n)) || t.repeated>t.trades || t.redistributed>t.withdrawn ||
+      t.offered !== t.trades+t.declined+t.expired+e.pending.length ||
+      e.visits.length>t.trades || (!options.barter && t.offered) || (!options.inheritance && t.inherited) ||
+      (!options.stockpile && (t.deposited || t.withdrawn))) return false
+  const actor = (id:number) => integer(id,w.residents.length) && id>0
+  const parties = (a:number,b:number) => actor(a) && actor(b) && a!==b
+  const household = (n:number,id:number) => n===-id || (integer(n,w.houses.length) && n>0)
+  const history = (rows:{tick:number}[]) => rows.every((r,i) =>
+    r && integer(r.tick,w.tick) && (!i || rows[i-1].tick<=r.tick))
+  if (!history(e.ledger) || !history(e.visits) ||
+      e.visits.some(v=>!position(v) || !parties(v.from,v.to) || v.a===v.b || w.tick-v.tick>=MARKET_WINDOW ||
+        !household(v.a,v.from) || !household(v.b,v.to))) return false
+
+  // An offer is not a reservation. The engine checks availability again on the next tick.
+  const senders = new Set<number>(), pairs = new Set<number>()
+  for (const offer of e.pending) {
+    if (!offer || !parties(offer.from,offer.to) || offer.due!==w.tick+1 ||
+        !ITEMS.includes(offer.give) || !ITEMS.includes(offer.want) || offer.give===offer.want) return false
+    const key = Math.min(offer.from,offer.to)*MAX_RESIDENTS + Math.max(offer.from,offer.to)
+    if (senders.has(offer.from) || pairs.has(key)) return false
+    senders.add(offer.from)
+    pairs.add(key)
+  }
+  const lastEvent = w.events.at(-1)?.id ?? 0
+  function entry(f: Flow) {
+    if (!position(f) || !integer(f.tick,w.tick) || !flowKinds.includes(f.kind) ||
+        (f.event!==null && (!integer(f.event,lastEvent) || !f.event)) || typeof f.reason!=='string' ||
+        !actor(f.from) || !actor(f.to) || !ITEMS.includes(f.item) || !integer(f.quantity) || !f.quantity) return false
+    if (f.kind==='trade' || f.kind==='decline') {
+      return options.barter && f.from!==f.to && f.quantity===1 &&
+        f.received!==null && ITEMS.includes(f.received) && f.received!==f.item
+    }
+    if (f.received!==null) return false
+    if (f.kind==='inherit') {
+      const max = CAPACITY[f.item] + (options.stockpile && f.item==='food' ? PANTRY_CAP : 0)
+      return options.inheritance && f.from!==f.to && f.quantity<=max
+    }
+    if (!options.stockpile || f.item!=='food') return false
+    return f.kind==='redistribute' ? f.from!==f.to && f.quantity===1 : f.from===f.to && f.quantity<=CAPACITY.food
+  }
+  if (!e.ledger.every(entry)) return false
+  let trades=0, deposited=0, withdrawn=0, inherited=0
+  for (const p of w.residents) {
+    const a = p.account
+    if (!a || !integer(a.pantry,PANTRY_CAP) || (a.pantry && (!options.stockpile || !p.home)) ||
+        !stock(a.harvested) || ![a.deposited,a.withdrawn,a.inherited,a.trades].every(n=>integer(n)) ||
+        !Array.isArray(a.regulars) || a.regulars.length>MAX_REGULARS || !history(a.regulars) ||
+        a.regulars.some(r=>!parties(r.id,p.id) ||
+          !integer(r.count,a.trades) || !r.count) || new Set(a.regulars.map(r=>r.id)).size!==a.regulars.length ||
+        a.regulars.reduce((sum,r)=>sum+r.count,0)>a.trades ||
+        (a.last!==null && (!entry(a.last) || (p.id!==a.last.from && p.id!==a.last.to)))) return false
+    if ((p.plan?.goal==='store' || p.plan?.goal==='withdraw') &&
+        (!options.stockpile || !p.home || p.plan.target!==tileAt(w.houses[p.home-1]))) return false
+    trades+=a.trades
+    deposited+=a.deposited
+    withdrawn+=a.withdrawn
+    inherited+=a.inherited
+  }
+  return trades===2*t.trades && deposited===t.deposited && withdrawn===t.withdrawn && inherited===t.inherited
+}
+
 export function decode(value: unknown): Save {
   const s = value as Save | OldSave
-  if ((s?.version !== 1 && s?.version !== 2 && s?.version !== 3) || s.world?.version !== s.version) {
+  if ((s?.version !== 1 && s?.version !== 2 && s?.version !== 3 && s?.version !== 4) || s.world?.version !== s.version) {
     throw new Error('지원하지 않는 저장 버전입니다.')
   }
   const w = s.world
@@ -228,9 +322,10 @@ export function decode(value: unknown): Save {
     || ![s.selected,...s.favorites].every(id=> integer(id,w.residents.length) && id>0)) {
     throw new Error('저장된 세계를 읽을 수 없습니다.')
   }
-  const save = s.version === 3 ? s : migrate(s)
+  const save = s.version === 4 ? s : migrate(s)
   if (!validSocial(save.world)) throw new Error('저장된 사회 상태를 읽을 수 없습니다.')
   if (!validFamily(save.world)) throw new Error('저장된 가족과 생애 기록을 읽을 수 없습니다.')
+  if (!validEconomy(save.world)) throw new Error('저장된 경제 상태를 읽을 수 없습니다.')
   return save
 }
 

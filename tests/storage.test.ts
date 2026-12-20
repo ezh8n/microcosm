@@ -4,32 +4,37 @@ import { gunzipSync } from 'node:zlib'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createWorld, step } from '../src/engine/index.ts'
 import { SIZE, TICKS_PER_DAY, TICKS_PER_YEAR, Resource, type World } from '../src/engine/types.ts'
+import { createAccount, createEconomy, PANTRY_CAP } from '../src/engine/wealth.ts'
 import { decode, type Save } from '../src/storage.ts'
 
 // M1 commit 80a5ab7, createWorld('해솔섬', 30) after 137 ticks.
 // M2 commit 53ff287, createWorld('해솔섬', 100) after 5 ticks with two requests and one tip pending.
+// M3 commit 552c775, createWorld('해솔섬', 30) after 5000 ticks with three newborns.
 // Only the three typed arrays were converted to lists for compressed JSON.
-function legacySlot(version: 1 | 2 = 1): unknown {
-  const path = version === 1 ? './fixtures/m1-v1.json.gz' : './fixtures/m2-v2.json.gz'
+function legacySlot(version: 1 | 2 | 3 = 1): unknown {
+  const path = './fixtures/m' + version + '-v' + version + '.json.gz'
   const bytes = readFileSync(new URL(path, import.meta.url))
   return JSON.parse(gunzipSync(bytes).toString(), (key, value) =>
     ['terrain','resource','amount'].includes(key) && Array.isArray(value) ? Uint8Array.from(value) : value)
 }
+
+const enabled = { stockpile:true, barter:true, skills:true, inheritance:true }
 
 describe('M1 저장본 변환', () => {
   it('실제 v1 상태와 경로를 유지하고 사회 상태를 시드에서 초기화한다', () => {
     const previous = legacySlot()
     const before = structuredClone(previous)
     const save = decode(previous)
-    expect(save.version).toBe(3)
-    const { social, residents, founders, ...rest } = save.world
+    expect(save.version).toBe(4)
+    const { social, residents, founders, economy, ...rest } = save.world
     expect(founders).toBe(30)
-    expect(rest).toMatchObject({ version: 3, tick: 137, rng: 729349418 })
-    expect(social.options).toEqual({ information: true, aid: true, legacy: false, generations: true })
+    expect(rest).toMatchObject({ version: 4, tick: 137, rng: 729349418 })
+    expect(social.options).toEqual({ information: true, aid: true, legacy: false, generations: true, ...enabled })
+    expect(economy).toEqual(createEconomy())
     expect(social.pending).toEqual([])
     expect(residents.some(p => p.plan?.route.length)).toBe(true)
     expect(residents.every(p => p.mind.seenTick === 137 && p.mind.firstWaterTick === null)).toBe(true)
-    const originalResidents = residents.map(({ mind, life, ...p }) => p)
+    const originalResidents = residents.map(({ mind, life, account, ...p }) => p)
     const original = { ...save, version: 1, world: { ...rest, version: 1, residents: originalResidents } }
     expect(isDeepStrictEqual(original, before)).toBe(true)
 
@@ -55,14 +60,16 @@ describe('M2 저장본 변환', () => {
     const input = legacySlot(2)
     const before = structuredClone(input)
     const save = decode(input)
-    const { founders, residents, social, ...rest } = save.world
-    const { generations, ...options } = social.options
+    const { founders, residents, social, economy, ...rest } = save.world
+    const { generations, stockpile, barter, skills, inheritance, ...options } = social.options
+    expect({ stockpile, barter, skills, inheritance }).toEqual(enabled)
+    expect(economy).toEqual(createEconomy())
     expect(generations).toBe(true)
     expect(founders).toBe(100)
     expect(residents.every(({life:l}) => l.generation === 1 && !l.parents.length &&
       !l.children.length && l.partner === null && l.born === null)).toBe(true)
     const original = { ...save, version: 2, world: { ...rest, version: 2, social: { ...social, options },
-      residents: residents.map(({ life, ...p }) => p) } }
+      residents: residents.map(({ life, account, ...p }) => p) } }
     expect(isDeepStrictEqual(original,before)).toBe(true)
     expect(social.pending).toHaveLength(3)
     expect(residents[97].mind.tip).toMatchObject({ from: 28, confidence: 91 })
@@ -102,6 +109,39 @@ describe('M2 저장본 변환', () => {
   })
 })
 
+describe('M3 저장본 변환', () => {
+  it('가족과 소지품을 보존하고 경제 기록은 빈 상태에서 시작한다', () => {
+    const input = legacySlot(3)
+    const before = structuredClone(input)
+    const save = decode(input)
+    const { residents, social, economy, ...rest } = save.world
+    const { stockpile, barter, skills, inheritance, ...options } = social.options
+    expect({ stockpile, barter, skills, inheritance }).toEqual(enabled)
+    expect(economy).toEqual(createEconomy())
+    expect(residents.every(p => isDeepStrictEqual(p.account,createAccount()))).toBe(true)
+    expect(new Set(residents.map(p=>p.account)).size).toBe(33)
+    expect(residents[30].life).toMatchObject({parents:[1,12],born:2593,generation:2,care:27})
+    const original = { ...save, version: 3, world: { ...rest, version: 3, social: { ...social, options },
+      residents: residents.map(({ account, ...p }) => p) } }
+    expect(isDeepStrictEqual(original,before)).toBe(true)
+    const again = decode(input)
+    step(save.world,TICKS_PER_DAY)
+    step(again.world)
+    const saved = decode(structuredClone(again))
+    step(saved.world,TICKS_PER_DAY-1)
+    expect(isDeepStrictEqual(saved,save)).toBe(true)
+    expect(isDeepStrictEqual(input,before)).toBe(true)
+  })
+
+  it('세대 규칙이 비활성인 옛 실험에 경제 활동을 추가하지 않는다', () => {
+    const options = { stockpile:false, barter:false, skills:false, inheritance:false }
+    const old = legacySlot(2) as {world:World}
+    old.world.social.options = { ...old.world.social.options, information:false, aid:false, legacy:true }
+    old.world.social.pending = []
+    expect(decode(old).world.social.options).toMatchObject({legacy:true,generations:false,...options})
+  })
+})
+
 describe('세대와 생애 기록', () => {
   let save: Save
   beforeAll(() => {
@@ -110,7 +150,7 @@ describe('세대와 생애 기록', () => {
     const child = world.residents[world.founders]
     expect(child).toBeDefined()
     expect(child.life.parents).toHaveLength(2)
-    save = { version: 3, world, selected: child.id, favorites: [...child.life.parents], savedAt: 1_800_000_000_000 }
+    save = { version: 4, world, selected: child.id, favorites: [...child.life.parents], savedAt: 1_800_000_000_000 }
   }, 15_000)
 
   it('실제 출생 후 저장한 혈통과 즐겨찾기를 불러와 첫돌을 지나도 같은 결과가 나온다', () => {
@@ -186,11 +226,11 @@ describe('세대와 생애 기록', () => {
   })
 })
 
-describe('저장 형식 v3', () => {
+describe('저장 형식 v4', () => {
   const world = createWorld('저장과 재개')
   step(world, 37)
   const save: Save = {
-    version: 3, world, selected: 7, favorites: [2, 7], savedAt: 1_800_000_000_000,
+    version: 4, world, selected: 7, favorites: [2, 7], savedAt: 1_800_000_000_000,
   }
 
   it('구조화 복제로 관찰 상태와 세계를 보존하고 같은 결과로 재개한다', () => {
@@ -208,7 +248,7 @@ describe('저장 형식 v3', () => {
   it('저장본과 세계의 버전을 각각 확인한다', () => {
     for (const invalid of [null, {}, { ...save, version: 0 }, { ...save, version: 1 },
       { ...save, version: 2 }, { ...save, world: { ...world, version: 1 } },
-      { ...save, version: 4, world: { ...world, version: 4 } }]) {
+      { ...save, version: 3 }, { ...save, version: 5, world: { ...world, version: 5 } }]) {
       expect(() => decode(invalid)).toThrow(/버전/)
     }
   })
@@ -276,6 +316,93 @@ describe('저장 형식 v3', () => {
     mind.mood = -14
     const restored = decode(structuredClone(copy))
     expect(restored.world.residents[0].mind).toMatchObject({ influence: 1, mood: -14, memories: [] })
+  })
+
+  it('경제 옵션을 조합해도 저장본을 읽을 때 기본값으로 덮어쓰지 않는다', () => {
+    for (const stockpile of [false,true]) for (const barter of [false,true]) {
+      const settings={ stockpile,barter,skills:false,inheritance:false }
+      const world=createWorld('선택',30,settings)
+      step(world,2 * TICKS_PER_DAY)
+      const loaded=decode(structuredClone({...save,world}))
+      expect(loaded.world.social.options).toMatchObject(settings)
+      expect(isDeepStrictEqual(loaded.world,world)).toBe(true)
+      step(world,TICKS_PER_DAY)
+      step(loaded.world,TICKS_PER_DAY)
+      expect(isDeepStrictEqual(loaded.world,world)).toBe(true)
+    }
+  })
+
+  it('비축분과 거래 상대를 복원하고 대기 중인 제안을 정확히 한 번만 정산한다', () => {
+    const world=createWorld('해솔섬',100)
+    for (let i=0; i<3*TICKS_PER_DAY; i++) {
+      const { pending, totals, visits }=world.economy
+      if (!pending.length || !visits.length || !world.residents.some(p=>p.account.pantry)) {
+        step(world)
+        continue
+      }
+      const loaded=decode(structuredClone({...save,world})).world
+      expect(isDeepStrictEqual(loaded,world)).toBe(true)
+      const offers=pending.length
+      const { trades,declined,expired }=totals
+      step(world)
+      if (totals.trades===trades) continue
+      expect(totals.trades-trades + totals.declined-declined + totals.expired-expired).toBe(offers)
+      step(loaded)
+      expect(isDeepStrictEqual(loaded,world)).toBe(true)
+      step(loaded,TICKS_PER_DAY)
+      step(world,TICKS_PER_DAY)
+      expect(isDeepStrictEqual(loaded,world)).toBe(true)
+      return
+    }
+    throw new Error('비축과 거래가 함께 일어나는 상태를 찾지 못했습니다.')
+  })
+
+  it('한 주민의 중복 제안, 중복 거래 쌍 및 손상된 제안을 거부한다', () => {
+    const w=createWorld('제안',3)
+    const offer={from:1,to:2,give:'food',want:'water',due:1} as const
+    const invalid = [
+      [{...offer, from:4}],
+      [{...offer, to:1}],
+      [{...offer, want:'food'}],
+      [{...offer, give:'grain'}],
+      [{...offer, due:0}],
+      [offer, {...offer,to:3}],
+      [offer, {...offer,from:2,to:1}],
+    ]
+    for (const list of invalid) {
+      const copy = structuredClone({ ...save, world:w,selected:1,favorites:[] })
+      Object.assign(copy.world.economy,{pending:list})
+      copy.world.economy.totals.offered=list.length
+      expect(()=>decode(copy)).toThrow(/경제/)
+    }
+  })
+
+  it('잘못된 비축량, 집과 무관한 목표, 손상된 정산과 시장 기록을 거부한다', () => {
+    const changes: ((w:World) => void)[] = [
+      w=>{ w.social.options.skills=1 as unknown as boolean },
+      w=>{ w.economy.totals.offered++ },
+      w=>{ w.economy.totals.inherited++ },
+      w=>{ w.economy.totals.trades++ },
+      w=>{ w.economy.visits.push({x:1,y:2,tick:w.tick,from:1,to:2,a:1,b:1}) },
+      w=>{ w.economy.visits.push({x:1,y:2,tick:w.tick+1,from:1,to:2,a:-1,b:-2}) },
+      w=>{ w.economy.ledger.push({x:1,y:2,tick:w.tick,from:1,to:2,event:null,kind:'trade',item:'food',
+          quantity:1,received:'food',reason:''}) },
+      w=>{ w.residents[0].account.pantry=PANTRY_CAP+1 },
+      w=>{ w.residents[0].account.pantry=.5 },
+      w=>{ w.residents[0].home=null;w.residents[0].account.pantry=1 },
+      w=>{ w.residents[0].account.harvested.stone=-1 },
+      w=>{ w.residents[0].account.trades++ },
+      w=>{ w.residents[0].account.withdrawn++ },
+      w=>{ w.residents[0].account.regulars.push({id:1,tick:w.tick,count:1}) },
+      w=>{ w.residents[0].account.last={x:1,y:2,tick:w.tick,from:2,to:3,event:null,kind:'trade',item:'water',
+          quantity:1,received:'food',reason:''} },
+      w=>{ w.residents[0].plan={goal:'withdraw',target:0,route:[]} },
+    ]
+    for (const mutate of changes) {
+      const copy=structuredClone(save)
+      mutate(copy.world)
+      expect(()=>decode(copy)).toThrow(/경제/)
+    }
   })
 
   it('잘못된 사회 상태, 관계, 수원 정보와 전달 대기열을 거부한다', () => {
