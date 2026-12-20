@@ -1,0 +1,321 @@
+import { Brush, cottage, hash } from './art.ts'
+import { Landscape, TILE, decor } from './land.ts'
+import { drawCursor, drawRest, person } from './people.ts'
+import { SIZE, type Point, type Resident, type World } from '../engine/types.ts'
+
+interface Motion extends Point { targetX:number;targetY:number;start:number;duration:number;left:boolean }
+interface Marker extends Point { id:number }
+interface Pointer extends Point { startX:number;startY:number }
+
+const limit=(value:number,low:number,high:number)=>Math.max(low,Math.min(high,value))
+const px=(tile:number)=>Math.round((tile+.5)*TILE)
+
+function location(m:Motion,now:number) {
+  const f=m.duration>0?limit((now-m.start)/m.duration,0,1):1
+  return {x:m.x+(m.targetX-m.x)*f,y:m.y+(m.targetY-m.y)*f}
+}
+
+export class WorldMap {
+  private readonly canvas:HTMLCanvasElement
+  private readonly p:Brush
+  private readonly onSelect:(id:number)=>void
+  private readonly onPan:()=>void
+  private centerX=SIZE/2
+  private centerY=SIZE/2
+  private defaultScale=2
+  private scale=2
+  private width=0
+  private height=0
+  private dpr=1
+  private zoomLevel=1
+  private world?:World
+  private land?:Landscape
+  private selected:number|null=null
+  private following=false
+  private tickMs=0
+  private markers:Marker[]=[]
+  private moves=new Map<number,Motion>()
+  private readonly pointers=new Map<number,Pointer>()
+  private dragged=false
+  private clock=0
+  private lastPaint=0
+  private dirty=true
+
+  constructor(canvas:HTMLCanvasElement,onSelect:(id:number)=>void,onPan:()=>void) {
+    this.canvas=canvas
+    this.onSelect=onSelect
+    this.onPan=onPan
+    this.p=new Brush(canvas.getContext('2d',{alpha:false})!)
+    this.resize()
+    this.reset()
+    new ResizeObserver(()=>this.resize()).observe(canvas)
+    canvas.style.touchAction='none'
+    canvas.addEventListener('pointerdown',this.down)
+    canvas.addEventListener('pointermove',this.move)
+    canvas.addEventListener('pointerup',this.up)
+    canvas.addEventListener('pointercancel',this.cancel)
+    canvas.addEventListener('lostpointercapture',this.cancel)
+    canvas.addEventListener('wheel',this.wheel,{passive:false})
+    requestAnimationFrame(this.render)
+  }
+
+  get view() {
+    return {x:this.centerX,y:this.centerY,width:this.width/(TILE*this.scale),
+      height:this.height/(TILE*this.scale),zoom:this.zoomLevel}
+  }
+
+  private get offset() {
+    return this.width>=900?120/(TILE*this.scale):0
+  }
+
+  private resize() {
+    const rect=this.canvas.getBoundingClientRect()
+    const x=this.centerX-this.offset
+    this.width=rect.width
+    this.height=rect.height
+    this.dpr=Math.min(2,window.devicePixelRatio||1)
+    this.canvas.width=Math.round(rect.width*this.dpr)
+    this.canvas.height=Math.round(rect.height*this.dpr)
+    this.defaultScale=rect.width<640
+      ?limit(rect.width/340,1.08,1.48)
+      :limit(Math.max(rect.width/750,rect.height/460),1.5,2.75)
+    this.scale=this.defaultScale*this.zoomLevel
+    this.centerX=x+this.offset
+    this.dirty=true
+  }
+
+  update(world:World,selected:number|null,follow:boolean,tickMs:number) {
+    const old=this.world
+    const now=performance.now()
+    const changed=!old||world.seed!==old.seed||world.tick<old.tick||
+      world.residents.length!==old.residents.length
+    if(changed||!this.land||world.houses.length<old.houses.length) this.land=new Landscape(world)
+    else if(world.houses.length>old.houses.length) this.land.extend(world)
+    if(changed) this.moves.clear()
+    if(changed||old.tick!==world.tick||tickMs!==this.tickMs){
+      for(const a of world.residents){
+        const prev=this.moves.get(a.id)
+        const start=prev?location(prev,now):a
+        const d=Math.hypot(start.x-a.x,start.y-a.y)
+        const duration=tickMs&&d>0&&d<=3?Math.min(650,tickMs):0
+        this.moves.set(a.id,{x:start.x,y:start.y,targetX:a.x,targetY:a.y,start:now,duration,
+          left:a.x===start.x?prev?.left??a.id%2===0:a.x<start.x})
+      }
+    }
+    this.world=world
+    this.selected=selected
+    this.following=follow
+    this.tickMs=tickMs
+    this.dirty=true
+  }
+
+  center(x:number,y:number) {
+    this.centerX=limit(x+this.offset,0,SIZE-1)
+    this.centerY=limit(y,0,SIZE-1)
+    this.dirty=true
+  }
+
+  reset(){
+    this.zoomLevel=1
+    this.scale=this.defaultScale
+    this.center(SIZE/2-(this.width<640?5:0),SIZE/2)
+  }
+
+  zoom(factor:number) {
+    this.scaleAt(factor,this.width/2-this.offset*this.scale*TILE,this.height/2)
+  }
+
+  private scaleAt(factor:number,x:number,y:number) {
+    const old=this.scale
+    this.zoomLevel=limit(this.zoomLevel*factor,Math.min(.1,Math.max(.045,Math.min(this.width,this.height)/(SIZE*TILE*this.defaultScale))),4)
+    this.scale=this.defaultScale*this.zoomLevel
+    const k=(1/old-1/this.scale)/TILE
+    this.centerX=limit(this.centerX+(x-this.width/2)*k,0,SIZE-1)
+    this.centerY=limit(this.centerY+(y-this.height/2)*k,0,SIZE-1)
+    this.dirty=true
+  }
+
+  private point(e:PointerEvent|WheelEvent) {
+    const r=this.canvas.getBoundingClientRect()
+    return {x:e.clientX-r.left,y:e.clientY-r.top}
+  }
+
+  private wheel=(e:WheelEvent)=>{
+    e.preventDefault()
+    const point=this.point(e)
+    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?this.height:1)
+    this.scaleAt(Math.exp(-limit(delta,-180,180)*.0016),point.x,point.y)
+  }
+
+  private down=(e:PointerEvent)=>{
+    if(e.button!==0) return
+    this.canvas.setPointerCapture(e.pointerId)
+    const {x,y}=this.point(e)
+    this.pointers.set(e.pointerId,{x,y,startX:x,startY:y})
+    this.dragged=this.pointers.size>1
+  }
+
+  private hit(x:number,y:number) {
+    let closest:number|undefined, distance=Infinity
+    const sx=Math.max(12,9*this.scale),sy=Math.max(15,12*this.scale)
+    for(const m of this.markers) {
+      const d=((x-m.x)/sx)**2+((y-m.y)/sy)**2
+      if(d<1.25&&d<distance) { distance=d; closest=m.id }
+    }
+    return closest
+  }
+
+  private move=(e:PointerEvent)=>{
+    const {x,y}=this.point(e)
+    const prev=this.pointers.get(e.pointerId)
+    if(!prev) {
+      this.canvas.style.cursor=this.hit(x,y)===undefined?'grab':'pointer'
+      return
+    }
+    if(!this.dragged&&Math.hypot(x-prev.startX,y-prev.startY)<4) return
+    if(!this.dragged||this.following) {
+      this.following=false
+      this.onPan()
+    }
+    this.dragged=true
+    this.canvas.style.cursor='grabbing'
+    if(this.pointers.size===2) {
+      const other=[...this.pointers.values()].find(pt=>pt!==prev)!
+      const dist=Math.max(1,Math.hypot(prev.x-other.x,prev.y-other.y))
+      this.scaleAt(Math.hypot(x-other.x,y-other.y)/dist,other.x,other.y)
+    } else {
+      this.centerX=limit(this.centerX+(prev.x-x)/this.scale/TILE,0,SIZE-1)
+      this.centerY=limit(this.centerY+(prev.y-y)/this.scale/TILE,0,SIZE-1)
+    }
+    prev.x=x
+    prev.y=y
+    this.dirty=true
+  }
+
+  private up=(e:PointerEvent)=>{
+    if(!this.dragged&&this.pointers.has(e.pointerId)) {
+      const {x,y}=this.point(e)
+      const id=this.hit(x,y)
+      if(id!==undefined) this.onSelect(id)
+    }
+    this.cancel(e)
+  }
+
+  private cancel=(e:PointerEvent)=>{
+    this.pointers.delete(e.pointerId)
+    this.canvas.style.cursor='grab'
+  }
+
+  private render=(now:number)=>{
+    requestAnimationFrame(this.render)
+    const world=this.world
+    if(!world||!this.land||this.width===0||this.height===0) return
+    const delta=Math.min(60,now-this.lastPaint)
+    if(!this.dirty&&(!this.tickMs||delta<1000/45)) return
+    this.dirty=false
+    this.lastPaint=now
+    if(this.tickMs) this.clock+=delta
+    if(this.following&&this.selected!==null) {
+      const move=this.moves.get(this.selected)
+      if(move) {
+        const pt=location(move,now)
+        const k=this.tickMs?1-Math.pow(.01,delta/240):1
+        this.centerX+=(pt.x+this.offset-this.centerX)*k
+        this.centerY+=(pt.y-this.centerY)*k
+      }
+    }
+    const p=this.p,g=p.ctx
+    const width=this.width/this.scale,height=this.height/this.scale
+    const ox=(this.centerX+.5)*TILE-width/2,oy=(this.centerY+.5)*TILE-height/2
+    const s=this.scale*this.dpr
+    g.setTransform(s,0,0,s,-Math.round(ox*s),-Math.round(oy*s))
+    g.imageSmoothingEnabled=false
+    const minX=Math.max(0,Math.floor(ox/TILE)-2),maxX=Math.min(SIZE,Math.ceil((ox+width)/TILE)+2)
+    const minY=Math.max(0,Math.floor(oy/TILE)-1),maxY=Math.min(SIZE,Math.ceil((oy+height)/TILE)+3)
+    const detail=width*height<2900000
+    p.box(ox-1,oy-1,width+3,height+3,'#266b9d')
+    this.land.draw(g,ox,oy,width,height,detail)
+    if(detail) {
+      for(let j=minY;j<maxY;j++) for(let i=minX;i<maxX;i++) decor(p,world,i,j,this.clock,this.land.cleared)
+    }
+    for(const house of world.houses) {
+      if(house.x<minX||house.x>maxX||house.y<minY||house.y>maxY) continue
+      const x=px(house.x), y=px(house.y)
+      g.drawImage(cottage(house.id%4),x-32,y-48)
+      if(detail) this.smoke(x+12,y-49,house.id)
+    }
+    this.markers=[]
+    const selected=world.residents.find(a=>a.id===this.selected)
+    for(const a of world.residents) if(a!==selected) this.resident(a,now,ox,oy,detail)
+    if(selected) this.resident(selected,now,ox,oy,detail)
+    if(detail) this.weather(world,ox,oy,width,height)
+  }
+
+  private resident(a:Resident,now:number,ox:number,oy:number,detail:boolean) {
+    const motion=this.moves.get(a.id)!
+    const pt=location(motion,now)
+    const p=this.p,g=p.ctx
+    const x=px(pt.x),y=px(pt.y)+5
+    const cx=(x-ox)*this.scale,cy=(y-oy-11)*this.scale
+    if(cx< -64||cy< -64||cx>this.width+64||cy>this.height+64) return
+    const selected=a.id===this.selected
+    this.markers.push({x:cx,y:cy,id:a.id})
+    if(!detail) {
+      g.beginPath()
+      g.arc(x,y,(selected?4.5:3)/this.scale,0,2*Math.PI)
+      g.fillStyle=selected?'#ffad1a':'#fffad3'
+      g.fill()
+      g.strokeStyle='#412c23'
+      g.lineWidth=1.25/this.scale
+      g.stroke()
+      return
+    }
+    if(selected) {
+      p.oval(x,y,10,4,'#70431a')
+      p.oval(x,y,9,3,'#fffbe0')
+      p.oval(x,y,8,2,'#e4ab21')
+    } else p.shadow(x,y,7,2)
+    if(a.action==='dead') {
+      p.box(x-4,y-8,9,9,'#504544')
+      p.box(x-3,y-9,7,9,'#afa9a0')
+      p.box(x,y-7,1,5,'#5b4d4c')
+      p.box(x-1,y-6,3,1,'#5b4d4c')
+    } else {
+      const moving=motion.start+motion.duration>now
+      const step=moving?[0,1,2,1][Math.floor(this.clock/120)%4]:1
+      const awake=a.action!=='rest'
+      const idle=!moving&&awake&&Math.sin(this.clock/370+a.id*8)>.78?1:0
+      g.save()
+      g.translate(x,y-idle)
+      if(motion.left) g.scale(-1,1)
+      g.drawImage(person(a.id,a.action,step),-12,-25)
+      g.restore()
+      if(!awake) drawRest(p,x+6,y-20-Math.round(Math.sin(this.clock/440)*2))
+    }
+    if(selected) drawCursor(p,x,y-34+Math.round(Math.sin(this.clock/220)))
+  }
+
+  private smoke(x:number,y:number,id:number){
+    for(let j=0;j<3;j++){
+      const t=((this.clock*.008+id*3+j*7)%21)/21
+      this.p.ctx.globalAlpha=.63*(1-t)
+      this.p.oval(Math.round(x+t*9),Math.round(y-t*20),Math.round(1+t*5),Math.round(1+t*3),'#fff9ed')
+    }
+    this.p.ctx.globalAlpha=1
+  }
+
+  private weather(world:World,x:number,y:number,w:number,h:number) {
+    if(world.weather==='비'||world.weather==='눈') {
+      const rain=world.weather==='비'
+      this.p.box(x-1,y-1,w+2,h+2,rain?'#2f5b9c24':'#cbe6f129')
+      for(let i=0;i<220;i++){
+        const py=(hash(i,0)%2000+this.clock*(rain?.24:.02))%h
+        const u=x+((hash(i,1)%2000-py*.32+w)%w), v=y+py
+        if(rain){
+          this.p.box(u,v,1,3,'#e4faff66')
+          this.p.box(u-1,v+3,1,3,'#ecfbff77')
+        } else this.p.box(u,v,2,2,'#ffffffb3')
+      }
+    }
+  }
+}
