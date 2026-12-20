@@ -1,0 +1,116 @@
+import { Resource, Terrain, SIZE, type Goal, type House, type Resident, type World } from './types.ts'
+import { BEDS, CAPACITY, VISION, distance, point, tile, walkable } from './rules.ts'
+import { random } from './random.ts'
+import { route, type SpatialIndex } from './spatial.ts'
+
+interface Option {
+  goal: Goal | 'eat' | 'drink'
+  target: number
+  utility: number
+  reason: string
+}
+
+export type Policy = (w: World, p: Resident, index: SpatialIndex) => Option & { route: number[] }
+
+export function buildable(w: World, i: number, nearby: House[]) {
+  if (w.terrain[i] !== Terrain.Plain || w.resource[i]) return false
+  if (nearby.some(h => distance(h, point(i)) < 6)) return false
+  for (let j = -2; j <= 1; j++) {
+    for (let k = -1; k <= 1; k++) {
+      const terrain = w.terrain[i + j * SIZE + k]
+      if (terrain !== Terrain.Plain && terrain !== Terrain.Forest) return false
+    }
+  }
+  return true
+}
+
+function findSite(w: World, p: Resident, index: SpatialIndex, houses: House[]) {
+  const spring = index.nearest(w, p, Resource.Water)
+  if (spring === -1) return -1
+  for (let i = 0; i < 18; i++) {
+    const id = tile(p) + Math.floor(random(w) * 13) - 6 + (Math.floor(random(w) * 13) - 6) * SIZE
+    if (!index.reservations[id] && distance(point(id), point(spring)) <= 12 && buildable(w, id, houses)) return id
+  }
+  return -1
+}
+
+function explore(w: World, p: Resident, index: SpatialIndex) {
+  const home = p.home === null ? null : w.houses[p.home - 1]
+  const lost = p.inventory.water === 0 && p.thirst > 52
+  const hungry = p.inventory.food === 0 && p.hunger > 50
+  const anchor = lost && p.spring !== null ? point(p.spring) : home
+    ?? index.nearby(p).sort((a, b) => distance(a, p) - distance(b, p))[0]
+  let score = -Infinity, best = tile(p)
+  for (let i = 0; i < 6; i++) {
+    const dx = Math.floor(random(w) * 15) - 7, dy = Math.floor(random(w) * 15) - 7
+    const candidate = tile(p) + dx + dy * SIZE
+    if (!walkable(w.terrain[candidate]) || index.count(candidate) || index.reservations[candidate]) continue
+    const pull = anchor && (!hungry || lost) ? Math.max(0, distance(anchor, point(candidate)) - (lost ? 1 : 8)) : 0
+    const rank = random(w) * 4 + Math.max(Math.abs(dx), Math.abs(dy)) * .35 - pull
+    if (rank > score) {
+      best = candidate
+      score = rank
+    }
+  }
+  return {
+    goal: 'explore' as const, target: best, utility: 18,
+    reason: lost ? '물통이 비어 마실 물을 찾습니다.' : hungry ? '먹을 것이 떨어져 새로운 채집지를 찾습니다.'
+      : !home ? '물과 건축 자재가 가까운 정착지를 찾습니다.' : '여유가 있어 집 근처의 숲과 들을 둘러봅니다.',
+  }
+}
+
+// Weigh current needs against the cost of travel and the value of future provisions.
+// Candidates are local observations except for the agent's own home and remembered water.
+export const decide: Policy = (w, p, index) => {
+  const here = tile(p), inv = p.inventory
+  const options: Option[] = []
+  const add = (goal: Option['goal'], target: number, score: number, reason: string) => {
+    if (target === -1) return
+    const d = distance(p, point(target))
+    const utility = score - d * .65
+    if (utility > 18 && d <= VISION) options.push({ goal, target, utility, reason })
+  }
+  if (inv.food && p.hunger >= 52) add('eat', here, 30 + p.hunger * 1.5, '허기가 져서 챙겨 둔 열매를 먹습니다.')
+  if (inv.water && p.thirst >= 50) add('drink', here, 30 + p.thirst * 1.5, '갈증을 달래려고 물통을 꺼냈습니다.')
+  if (p.fatigue >= 52) {
+    const home = p.home && w.houses[p.home - 1]
+    if (home && distance(p, home) <= VISION && p.fatigue < 82) {
+      add('rest', tile(home), 15 + p.fatigue, '피곤해져서 편히 쉴 수 있는 집으로 돌아갑니다.')
+    }
+    add('rest', here, p.fatigue, '기운이 떨어져 잠시 걸음을 멈추고 쉽니다.')
+  }
+  if (inv.water <= 1) {
+    const spring = index.nearest(w, p, Resource.Water)
+    if (spring !== -1) p.spring = spring
+    add('gather', spring, inv.water ? 24 : 42 + p.thirst * 1.25,
+      inv.water ? '다음 이동을 앞두고 물을 채웁니다.' : '마실 물이 떨어져 강가로 갑니다.')
+  }
+  if (inv.food <= 1) {
+    add('gather', index.nearest(w, p, Resource.Food), inv.food ? 24 : 42 + p.hunger * 1.25,
+      inv.food ? '끼니를 미리 마련하려고 열매를 땁니다.' : '먹을 것이 떨어져 열매를 찾았습니다.')
+  }
+  if (p.home === null) {
+    const nearby = index.nearby(p)
+    for (const h of nearby) {
+      if ((index.occupants.get(h.id) ?? 0) + index.reservations[tile(h)] < BEDS) {
+        add('settle', tile(h), 46, '쉴 자리가 남아 있는 오두막을 발견했습니다.')
+      }
+    }
+    if (inv.wood < CAPACITY.wood) {
+      add('gather', index.nearest(w, p, Resource.Wood), 35, '집의 기둥과 지붕을 만들 나무가 필요합니다.')
+    }
+    if (inv.stone < CAPACITY.stone) {
+      add('gather', index.nearest(w, p, Resource.Stone), 35, '집의 기초를 놓을 돌을 구합니다.')
+    }
+    if (inv.wood >= CAPACITY.wood && inv.stone >= CAPACITY.stone) {
+      add('build', findSite(w, p, index, nearby), 40, '자재가 모여 물이 가까운 평지에 집을 짓습니다.')
+    }
+  }
+  options.sort((a, b) => b.utility - a.utility)
+  for (const choice of options) {
+    const path = route(w, p, choice.target)
+    if (path) return { ...choice, route: path }
+  }
+  const fallback = explore(w, p, index)
+  return { ...fallback, route: route(w, p, fallback.target) ?? [] }
+}

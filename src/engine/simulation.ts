@@ -1,0 +1,202 @@
+import { Resource, DAYS_PER_SEASON, SIZE, Terrain, TICKS_PER_DAY,
+  type House, type Item, type Point, type Resident, type World, type WorldEvent } from './types.ts'
+import { CAPACITY, ITEMS, ITEM_LABELS, RESOURCE_MAX, BEDS, tile } from './rules.ts'
+import { decide, buildable } from './decide.ts'
+import { random } from './random.ts'
+import { indexFor, type SpatialIndex } from './spatial.ts'
+
+const dayOf = (tick: number) => Math.floor((tick + 32) / TICKS_PER_DAY)
+const season = (tick: number) => Math.floor(dayOf(tick) / DAYS_PER_SEASON) % 4
+
+export function createLog(w: World, kind: WorldEvent['kind'], where: Point, actors: number[],
+  text: string, cause: string, result: string, resource?: Item) {
+  const previous = w.events.findLast(e => actors.length ? e.actors.includes(actors[0]) : !e.actors.length)
+  const id = (w.events.at(-1)?.id ?? 0) + 1
+  w.events.push({ id, tick: w.tick, kind, x: where.x, y: where.y, actors, text, cause, result,
+    previous: previous?.id ?? null, resource })
+  if (w.events.length > 200) w.events.shift()
+}
+
+function midnight(w: World) {
+  const current = season(w.tick), day = dayOf(w.tick)
+  const centre = { x: SIZE / 2, y: SIZE / 2 }
+  if (day % (DAYS_PER_SEASON * 4) === 0) {
+    for (const p of w.residents) if (p.health > 0) p.age++
+  }
+  const old = w.weather, sky = random(w)
+  w.weather = sky < .55 ? '맑음' : sky < .8 ? '흐림' : current === 3 ? '눈' : '비'
+  w.temperature = [17, 27, 14, 1][current] + Math.floor(random(w) * 9) - 4 - (sky >= .8 ? 3 : 0)
+  if (day % DAYS_PER_SEASON === 0) {
+    createLog(w, 'season', centre, [], ['봄이', '여름이', '가을이', '겨울이'][current] + ' 찾아왔습니다.',
+      '열다섯 날이 지나 계절이 바뀌었습니다.', '기온과 열매가 자라는 속도가 바뀌었습니다.')
+  } else if (old !== w.weather && sky >= .8) {
+    createLog(w, 'weather', centre, [], current === 3 ? '섬에 눈이 내립니다.' : '섬에 비가 내립니다.',
+      '오늘의 기온은 ' + w.temperature + '°C입니다.', '강가의 물이 더 빨리 차오릅니다.')
+  }
+}
+
+// Only revisit partially consumed sources. A finite deposit is never put on the queue.
+function regrow(w: World) {
+  const wet = w.weather === '비' || w.weather === '눈'
+  const growth = [.3, .27, .38, .1][season(w.tick)] + (wet ? .08 : 0)
+  let remaining = 0
+  for (const i of w.depleted) {
+    const kind = w.resource[i]
+    const delta = kind === Resource.Water ? (wet ? 6 : 3) : Number(random(w) < (kind === Resource.Food ? growth : .06))
+    const restored = Math.min(delta, RESOURCE_MAX[kind] - w.amount[i])
+    w.amount[i] += restored
+    w.totals.regrown[ITEMS[kind - 1]] += restored
+    if (w.amount[i] < RESOURCE_MAX[kind]) w.depleted[remaining++] = i
+  }
+  w.depleted.length = remaining
+}
+
+function cancelPlan(p: Resident, index: SpatialIndex) {
+  if (p.plan) index.reservations[p.plan.target]--
+  p.plan = null
+}
+
+function survive(w: World, p: Resident, index: SpatialIndex) {
+  const resting = p.action === 'rest'
+  p.hunger = Math.min(100, p.hunger + (resting ? .55 : .85) + (w.temperature < 5 && !p.home ? .2 : 0))
+  p.thirst = Math.min(100, p.thirst + (resting ? .72 : 1.06) + (w.temperature >= 27 ? .2 : 0))
+  p.fatigue = Math.min(100, Math.max(0, p.fatigue + (resting ? -6 : .86)))
+  if (p.hunger >= 100 || p.thirst >= 100) {
+    p.health = Math.max(0, p.health - (p.thirst >= 100 ? 1.6 : 1))
+  } else if (p.hunger < 65 && p.thirst < 65) {
+    p.health = Math.min(100, p.health + (resting ? .45 : .08))
+  }
+  if (p.health > 0) return true
+  p.action = 'dead'
+  p.reason = p.thirst >= 100 ? '물을 구하지 못해 탈수로 숨졌습니다.' : '먹을 것을 구하지 못해 굶주림으로 숨졌습니다.'
+  cancelPlan(p, index)
+  index.remove(p)
+  if (p.home) {
+    index.occupants.set(p.home, index.occupants.get(p.home)! - 1)
+    const home = w.houses[p.home - 1]
+    if (home.owner === p.id) home.owner = null
+  }
+  createLog(w, 'death', p, [p.id], p.name + '의 삶이 끝났습니다.', p.reason, '섬의 주민이 한 명 줄었습니다.')
+  return false
+}
+
+function firstHarvest(w: World, item: Item) {
+  const day = dayOf(w.tick)
+  for (let j = w.events.length - 1; j >= 0; j--) {
+    const e = w.events[j]
+    if (dayOf(e.tick) !== day) break
+    if (e.resource === item) return false
+  }
+  return true
+}
+
+function gather(w: World, p: Resident) {
+  const i = tile(p), kind = w.resource[i], item = ITEMS[kind - 1]
+  const count = Math.min(w.amount[i], CAPACITY[item] - p.inventory[item], 2)
+  if (!count) {
+    p.reason = '다른 주민이 먼저 채집해 새 장소를 찾습니다.'
+    p.action = 'explore'
+    return
+  }
+  if (kind !== Resource.Stone && w.amount[i] === RESOURCE_MAX[kind]) w.depleted.push(i)
+  w.amount[i] -= count
+  p.inventory[item] += count
+  p.action = 'gather'
+  p.until += 4
+  if (kind === Resource.Water) p.spring = i
+  // Retain the first harvest of each material per day, not every pick.
+  const label = ITEM_LABELS[kind - 1]
+  if (firstHarvest(w, item)) {
+    createLog(w, 'gather', p, [p.id], p.name + '의 ' + label + ' 채집', p.reason,
+      label + ' ' + count + '단위를 챙겼습니다.', item)
+  }
+  w.totals.gathered[item] += count
+}
+
+function settle(p: Resident, h: House, index: SpatialIndex) {
+  p.home = h.id
+  h.owner ??= p.id
+  index.occupants.set(h.id, (index.occupants.get(h.id) ?? 0) + 1)
+}
+
+function arrive(w: World, p: Resident, index: SpatialIndex) {
+  const { goal, target } = p.plan!
+  cancelPlan(p, index)
+  p.action = 'explore'
+  if (goal === 'gather') gather(w, p)
+  if (goal === 'rest') {
+    p.action = 'rest'
+    p.until += Math.ceil(p.fatigue / 6)
+    if (p.home && tile(w.houses[p.home - 1]) === target) p.reason = '집에 돌아와 기운을 회복합니다.'
+  }
+  if (goal === 'settle') {
+    const h = index.nearby(p).find(h => tile(h) === target)
+    if (!h || (index.occupants.get(h.id) ?? 0) >= BEDS) return
+    settle(p, h, index)
+    p.reason = '빈자리를 찾아 이곳에 짐을 풀었습니다.'
+    if (h.owner === p.id) createLog(w, 'other', p, [p.id], p.name + '의 첫 보금자리',
+      '강가에서 비어 있는 오두막을 찾았습니다.', '이제 피곤할 때 집에 돌아와 쉴 수 있습니다.')
+  }
+  if (goal === 'build') {
+    if (!buildable(w, target, index.nearby(p))) return
+    for (const item of ['wood', 'stone'] as const) {
+      p.inventory[item] -= CAPACITY[item]
+      w.totals.consumed[item] += CAPACITY[item]
+    }
+    const h = { id: w.houses.length + 1, owner: p.id, x: p.x, y: p.y }
+    w.houses.push(h)
+    index.register(h)
+    settle(p, h, index)
+    p.action = 'build'
+    p.until += 7
+    createLog(w, 'build', p, [p.id], p.name + '의 새 오두막이 세워졌습니다.', p.reason,
+      '목재 4단위와 돌 2단위로 세 명이 쉴 공간을 마련했습니다.')
+  }
+}
+
+function act(w: World, p: Resident, index: SpatialIndex) {
+  if (p.action === 'dead' || !survive(w, p, index)) return
+  if (w.tick < p.until) return
+  if (p.plan && ((p.thirst > 80 && p.inventory.water) || (p.hunger > 80 && p.inventory.food)
+    || (p.plan.goal === 'gather' && !w.amount[p.plan.target]))) cancelPlan(p, index)
+  p.until = w.tick + 1
+  if (!p.plan) {
+    const choice = decide(w, p, index)
+    p.reason = choice.reason
+    if (choice.goal === 'eat' || choice.goal === 'drink') {
+      const item = choice.goal === 'eat' ? 'food' : 'water'
+      const need = choice.goal === 'eat' ? 'hunger' : 'thirst'
+      p[need] = Math.max(0, p[need] - 50)
+      p.inventory[item]--
+      w.totals.consumed[item]++
+      p.action = choice.goal
+      p.until += 3
+      return
+    }
+    p.plan = { goal: choice.goal, target: choice.target, route: choice.route }
+    index.reservations[choice.target]++
+  }
+  const next = p.plan.route.pop()
+  if (next === undefined) return arrive(w, p, index)
+  index.remove(p)
+  p.x = next % SIZE
+  p.y = Math.floor(next / SIZE)
+  index.add(p)
+  p.action = p.plan.goal === 'explore' ? 'explore' : 'move'
+  p.until += w.terrain[next] === Terrain.Mountain ? 2 : 1
+  w.totals.steps++
+}
+
+export function step(w: World, ticks = 1): void {
+  if (!Number.isSafeInteger(ticks) || ticks < 0) throw new RangeError('진행할 틱 수는 0 이상의 정수여야 합니다.')
+  const index = indexFor(w)
+  for (let t = 0; t < ticks; t++) {
+    w.tick++
+    if ((w.tick + 32) % TICKS_PER_DAY === 0) midnight(w)
+    if (w.tick % 24 === 0 && w.depleted.length) regrow(w)
+    // Rotate who acts first so contested resources do not always go to low IDs.
+    for (let j = 0; j < w.residents.length; j++) {
+      act(w, w.residents[(w.tick + j) % w.residents.length], index)
+    }
+  }
+}

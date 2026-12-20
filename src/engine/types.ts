@@ -39,6 +39,7 @@ export interface WorldEvent extends Point {
   cause: string
   result: string
   previous: number | null
+  resource?: Item
 }
 export interface World {
   version: 1
