@@ -1,33 +1,57 @@
-import { SIZE, Resource, Terrain, type Point, type Resident, type Stock, type World } from './engine/types.ts'
+import { MAX_ACTIVE, MAX_RESIDENTS, SIZE, TICKS_PER_YEAR, Resource, Terrain, type LifeKind, type Point, type Resident,
+  type SocialState, type Stock, type World } from './engine/types.ts'
 import { CAPACITY, ITEMS, RESOURCE_MAX } from './engine/rules.ts'
 import { createMind, createSocial, MAX_BONDS, MAX_MEMORIES } from './engine/mind.ts'
+import { closeKin, founderLife } from './engine/life.ts'
 
 export interface Save {
-  version: 2
+  version: 3
   world: World
   selected: number
   favorites: number[]
   savedAt: number
 }
 
-type WorldV1 = Omit<World, 'version' | 'residents' | 'social'> & {
+type OldWorld = Omit<World, 'version' | 'residents' | 'social' | 'founders'>
+type WorldV1 = OldWorld & {
   version: 1
-  residents: Omit<Resident, 'mind'>[]
+  residents: Omit<Resident, 'mind' | 'life'>[]
 }
-type SaveV1 = Omit<Save, 'version' | 'world'> & { version: 1; world: WorldV1 }
+type WorldV2 = OldWorld & {
+  version: 2
+  residents: Omit<Resident, 'life'>[]
+  social: Omit<SocialState, 'options'> & { options: Omit<SocialState['options'], 'generations'> }
+}
+type OldSave = Omit<Save, 'version' | 'world'> & { version: 1 | 2; world: WorldV1 | WorldV2 }
 
 // Upgrade a copy. Merely listing or opening an old slot must never replace it.
-function migrateV1(input: SaveV1): Save {
+function migrate(input: OldSave): Save {
   const { world: w, selected, favorites, savedAt } = structuredClone(input)
-  const residents = w.residents.map(p => {
+  if (w.version === 2 && !w.social?.options) throw new Error('저장된 사회 상태를 읽을 수 없습니다.')
+  const social = w.version === 1 ? createSocial(w.seed)
+    : { ...w.social, options: { ...w.social.options, generations: !w.social.options.legacy } }
+  const people = w.version === 2 ? w.residents : w.residents.map(p => {
     const mind = createMind(w.seed, p.id)
     // The last source is known, but v1 never recorded when it was first seen.
     if (p.spring !== null) mind.seenTick = w.tick
     return { ...p, mind }
   })
+  const deaths = new Map(w.events.filter(e => e.kind === 'death').map(e => [e.actors[0], e]))
+  const residents = people.map(p => {
+    const life = founderLife(w.seed, p, w.tick)
+    const death = deaths.get(p.id)
+    // A death may have fallen out of the last 200 events. Leave its date unknown in that case.
+    if (!p.health && death) {
+      life.died = death.tick
+      life.cause = p.thirst >= 100 ? 'thirst' : 'hunger'
+      life.records = [{ kind: 'death', tick: death.tick, x: death.x, y: death.y, event: death.id,
+        actors: [p.id], text: death.text, cause: death.cause }]
+    }
+    return { ...p, life }
+  })
   return {
-    version: 2, selected, favorites, savedAt,
-    world: { ...w, version: 2, residents, social: createSocial(w.seed, { information: true, aid: true }) },
+    version: 3, selected, favorites, savedAt,
+    world: { ...w, version: 3, founders: residents.length, residents, social },
   }
 }
 
@@ -42,12 +66,14 @@ const uint32 = (n: number) => integer(n, 0xffffffff)
 const score = (n: number) => integer(n, 100)
 const signed = (n: number, bound=100) => Number.isInteger(n) && Math.abs(n) <= bound
 const socialKinds = ['share', 'aid', 'repay', 'refuse', 'compete', 'meet', 'discover', 'verify']
-const eventKinds = ['start', 'build', 'death', 'gather', 'season', 'weather', 'other', ...socialKinds]
+const eventKinds = ['start', 'build', 'death', 'gather', 'season', 'weather', 'other', ...socialKinds,
+  'partner', 'birth', 'adult', 'care', 'learn']
 
-function validContents(w: World | WorldV1) {
+function validContents(w: World | WorldV1 | WorldV2) {
   const actor = (id: number) => integer(id, w.residents.length) && id > 0
   const water = (i: number) => tile(i) && w.resource[i] === Resource.Water
-  if (!w.residents.length || w.residents.length > 1000 || !integer(w.totals.steps)
+  if (!w.residents.length || w.residents.length > (w.version === 3 ? MAX_RESIDENTS : MAX_ACTIVE)
+      || !integer(w.totals.steps)
       || !stock(w.totals.consumed) || !stock(w.totals.regrown) || !stock(w.totals.gathered)
       || typeof w.seed !== 'string' || !Number.isFinite(w.temperature)
       || !['맑음','흐림','비','눈'].includes(w.weather)) return false
@@ -76,8 +102,8 @@ function validSocial(w: World) {
   const s = w.social
   if (!s?.options || !s.counters || !uint32(s.climate) || !Array.isArray(s.pending)) return false
   const { options: o, counters: c } = s
-  if (![o.information,o.aid,o.legacy].every(flag => typeof flag === 'boolean')
-    || (o.legacy && (o.information || o.aid))
+  if (![o.information,o.aid,o.legacy,o.generations].every(flag => typeof flag === 'boolean')
+    || (o.legacy && (o.information || o.aid || o.generations))
     || ![c.shared,c.verified,c.requested,c.water,c.food,c.repaid,c.refused,c.contested,c.met]
       .every(n => integer(n))) return false
 
@@ -117,9 +143,81 @@ function validSocial(w: World) {
   })
 }
 
+const lifeKinds: LifeKind[] = ['arrival','partner','birth','child','care','learn','adult','loss','death','home']
+
+function validFamily(w: World) {
+  const people = w.residents
+  const actor = (id: number) => integer(id, people.length) && id > 0
+  const lastEvent = w.events.at(-1)?.id ?? 0
+  if (!actor(w.founders) || w.founders > MAX_ACTIVE ||
+      (!w.social.options.generations && w.founders !== people.length)) return false
+  let alive = 0
+  for (const p of people) {
+    const life = p?.life
+    if (!life || !Array.isArray(life.parents) || !Array.isArray(life.children) ||
+        !integer(life.care) || !integer(life.lifespan) || life.lifespan < 1) return false
+    const { born, died, cause, parents, partner, pairedAt } = life
+    const founder = p.id <= w.founders
+    if (p.health) {
+      if (++alive > MAX_ACTIVE || p.action === 'dead' || died !== null || cause !== null) return false
+    } else {
+      if (p.action !== 'dead' || partner !== null) return false
+      if (cause === 'unknown') {
+        if (!founder || died !== null) return false
+      } else if (died === null || !integer(died,w.tick) ||
+          (cause !== 'thirst' && cause !== 'hunger' && cause !== 'age')) return false
+    }
+    if (founder) {
+      if (parents.length || born !== null || life.generation !== 1) return false
+    } else {
+      // IDs are assigned in birth order. Requiring earlier parents rules out all ancestry cycles.
+      if (parents.length !== 2 || parents[0] === parents[1] || born === null || !integer(born,died ?? w.tick)
+          || !parents.every(id => actor(id) && id < p.id)
+          || p.age !== Math.floor(((died ?? w.tick)-born)/TICKS_PER_YEAR)) return false
+      const a = people[parents[0]-1]?.life, b = people[parents[1]-1]?.life
+      if (!a || !b || life.generation !== Math.max(a.generation,b.generation)+1 ||
+          [a,b].some(l => (l.born ?? 0) >= born || (l.died ?? Infinity) < born || l.cause === 'unknown')) return false
+    }
+    if (partner === null) {
+      if (pairedAt !== null) return false
+    } else if (!actor(partner) || p.id === partner || p.age < 18 || pairedAt === null ||
+        !integer(pairedAt,w.tick) || (born !== null && pairedAt-born < 18*TICKS_PER_YEAR)) return false
+    let last = born ?? 0
+    if (!Array.isArray(life.records) || !life.records.length) return false
+    for (const r of life.records) {
+      if (!position(r) || !integer(r.tick,died ?? w.tick) || r.tick < last || !lifeKinds.includes(r.kind)
+          || (r.event !== null && (!integer(r.event,lastEvent) || !r.event))
+          || !Array.isArray(r.actors) || !r.actors.every(actor) || !r.actors.includes(p.id) || typeof r.text !== 'string'
+          || typeof r.cause !== 'string') return false
+      last = r.tick
+    }
+    const first = life.records[0], final = life.records.at(-1)!
+    if (born !== null && (first.kind !== 'birth' || first.tick !== born)) return false
+    if (died !== null && (final.kind !== 'death' || final.tick !== died)) return false
+  }
+
+  // Check reciprocal links only after every resident and ancestry path is safe to traverse.
+  let links = 0
+  for (const p of people) {
+    const { partner, pairedAt, children } = p.life
+    if (partner !== null) {
+      const q = people[partner-1]
+      if (q.life.partner !== p.id || q.life.pairedAt !== pairedAt ||
+          (partner > p.id && closeKin(w,p,q))) return false
+    }
+    let last = p.id
+    for (const id of children) {
+      if (!actor(id) || id <= last || !people[id-1].life.parents.some(parent => parent === p.id)) return false
+      last = id
+      links++
+    }
+  }
+  return links === 2 * (people.length - w.founders)
+}
+
 export function decode(value: unknown): Save {
-  const s = value as Save | SaveV1
-  if ((s?.version !== 1 && s?.version !== 2) || s.world?.version !== s.version) {
+  const s = value as Save | OldSave
+  if ((s?.version !== 1 && s?.version !== 2 && s?.version !== 3) || s.world?.version !== s.version) {
     throw new Error('지원하지 않는 저장 버전입니다.')
   }
   const w = s.world
@@ -130,8 +228,9 @@ export function decode(value: unknown): Save {
     || ![s.selected,...s.favorites].every(id=> integer(id,w.residents.length) && id>0)) {
     throw new Error('저장된 세계를 읽을 수 없습니다.')
   }
-  const save = s.version === 1 ? migrateV1(s) : s
+  const save = s.version === 3 ? s : migrate(s)
   if (!validSocial(save.world)) throw new Error('저장된 사회 상태를 읽을 수 없습니다.')
+  if (!validFamily(save.world)) throw new Error('저장된 가족과 생애 기록을 읽을 수 없습니다.')
   return save
 }
 
