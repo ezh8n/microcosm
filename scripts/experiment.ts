@@ -1,3 +1,4 @@
+import type { NatureOptions } from '../src/engine/ecology.ts'
 import { parseArgs } from 'node:util'
 import { M3_OPTIONS, PANTRY_CAP } from '../src/engine/wealth.ts'
 import { createWorld, step } from '../src/engine/index.ts'
@@ -116,7 +117,7 @@ export function socialMeasures(w: World) {
 }
 
 export function run(seed: string, population: number, ticks: number,
-  settings: Partial<Options> = {}, observe?: (world: World, alive: number) => void) {
+  settings: Partial<Options & NatureOptions> = {}, observe?: (world: World, alive: number) => void) {
   const started = performance.now()
   const world = createWorld(seed, population, settings)
   const setupMs = performance.now() - started

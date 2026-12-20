@@ -101,7 +101,7 @@ test('100명 예시에서 전해 들은 수원 위치의 출처와 신뢰 변화
   await page.locator('[data-tab="world"]').click()
   await expect(page.locator('#reports')).toHaveText(/^[1-9]/)
   await page.locator('#tip-link').click()
-  await page.locator('.memory').filter({hasText:'전해 들음'}).first().click()
+  await page.locator('.memory').filter({hasText:'수원 공유 · 전해 들음'}).first().click()
   await expect(page.locator('#dialog')).toContainText('수원 공유')
   await expect(page.locator('#dialog')).toContainText('확신')
   await expect(page.locator('#dialog')).toContainText('신뢰 변화')
@@ -128,7 +128,7 @@ test('같은 시드와 틱의 다른 저장본을 연 뒤 새 위치에서 주�
     second.residents.every(q => p===q || Math.hypot(p.x-q.x,p.y-q.y)>2) &&
     second.residents.some(q => p!==q && Math.hypot(p.x-q.x,p.y-q.y)<9))!
   const center = second.residents.find(q => q!==target && Math.hypot(target.x-q.x,target.y-q.y)<9)!
-  const slots = JSON.stringify(worlds, (_,v) => v instanceof Uint8Array ? Array.from(v) : v)
+  const slots = JSON.stringify(worlds, (_,v) => v instanceof Uint8Array || v instanceof Uint32Array ? Array.from(v) : v)
   await page.evaluate(({slots,selected}) => new Promise<void>((resolve,reject) => {
     const open = indexedDB.open('microcosm',1)
     open.onupgradeneeded = () => open.result.createObjectStore('saves')
@@ -137,7 +137,8 @@ test('같은 시드와 틱의 다른 저장본을 연 뒤 새 위치에서 주�
       const tx = open.result.transaction('saves','readwrite')
       tx.oncomplete = () => resolve()
       tx.onabort = () => reject(tx.error)
-      const worlds = JSON.parse(slots,(k,v)=>['amount','terrain','resource'].includes(k) && Array.isArray(v) ? Uint8Array.from(v) : v)
+      const worlds = JSON.parse(slots,(k,v)=>Array.isArray(v)&&k==='source'?Uint32Array.from(v):
+        ['amount','terrain','resource','danger','scar','blocked','pollution'].includes(k) && Array.isArray(v) ? Uint8Array.from(v) : v)
       worlds.forEach((world:unknown,i:number) => tx.objectStore('saves').put({
         version:7,world,selected,favorites:[],savedAt:Date.now(),
       },i+1))

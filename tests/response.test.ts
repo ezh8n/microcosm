@@ -7,8 +7,8 @@ import { ignite } from '../src/engine/disasters.ts'
 import { rememberRisk, respond, responseStep, unsafe } from '../src/engine/response.ts'
 import { bondTo } from '../src/engine/social.ts'
 
-function pair() {
-  const w=createWorld('피난길',2,{disasters:false,experiment:true})
+function pair(population=2) {
+  const w=createWorld('피난길',population,{disasters:false,experiment:true})
   const [a,b]=w.residents
   const h={id:1,x:130,y:130,owner:a.id,integrity:100}
   w.houses=[h]
@@ -95,6 +95,41 @@ it('집을 잃은 주민은 잔여 비축분을 중복 인출하지 않고 새 �
   w.tick++
   respond(w,a,index)
   expect(w.relief.counts.migrate).toBe(1)
+})
+
+it.each([0,60])('부모와 자녀가 대피한 뒤 원래 집의 침수 위험 %i에 따라 수리와 이주를 선택한다',danger=>{
+  const {w,a,b,h}=pair(3)
+  a.life.children=[b.id]
+  b.age=7
+  const other=w.residents[2]
+  other.life.children=[b.id]
+  b.life.parents=[a.id,other.id]
+  b.home=a.home=h.id
+  h.integrity=0
+  const next={id:2,owner:null,x:h.x+5,y:h.y,integrity:100}
+  w.houses.push(next)
+  w.env.danger[tile(h)]=danger
+  // Begin with the family already evacuated to a safe cottage. Neither
+  // resident owns it. The child cannot reserve a new bed independently.
+  for(const p of [a,b]){
+    p.x=next.x;p.y=next.y
+    rememberRisk(w,p,'flood',h,90)
+  }
+  w.tick+=16
+  const index=indexFor(w)
+  respond(w,a,index)
+  respond(w,b,index)
+  expect([a.home,b.home]).toEqual([null,null])
+  expect(w.relief.counts.migrate).toBe(0)
+  step(w,15)
+  if(!danger){
+    expect(a.reason).toContain('수리')
+    expect(w.relief.counts.migrate).toBe(0)
+    return
+  }
+  expect([a.home,b.home]).toEqual([next.id,next.id])
+  expect(w.relief.counts.migrate).toBe(2)
+  expect(w.relief.events.some(e=>e.kind==='shelter'&&e.actors[1]===b.id)).toBe(true)
 })
 
 it('이웃의 수리는 실제 목재가 있어야 진행되며 이웃에 대한 신뢰를 높인다',()=>{

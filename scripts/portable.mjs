@@ -1,6 +1,7 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { bindAnalysis } from '../src/ui/analysis.ts'
 import { bindEconomy } from '../src/ui/economy-study.ts'
+import { bindEcology } from '../src/ui/ecology-study.ts'
 import { join } from 'node:path'
 import { bindComparison, comparisonMarkup } from '../src/ui/comparison.ts'
 
@@ -63,3 +64,23 @@ ${read('src/ui/economy-report.css')}
 <div class="winter-study"></div></main>
 <script>(${bindEconomy.toString()})(document.querySelector('.winter-study'),JSON.parse(${inline('docs/M4_RESULTS.json')}))</script></html>`
 writeFileSync('dist/M4-economy.html',economy)
+
+const ecologyFile='docs/M4_5_RESULTS.json'
+if(existsSync(ecologyFile)){
+  const ecology=`<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Microcosm · 1,000명이 맞은 첫해</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eceddc;font:16px/1.5 "Malgun Gothic",sans-serif;color:#3d3327}
+main{max-width:674px;margin:4vh auto;padding:24px 32px;border:3px solid #443728;background:#fff8e5;border-radius:14px;box-shadow:0 5px #443728}
+header{font-size:13px;font-weight:700;color:#496b46;letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+header:before{content:"";width:10px;height:10px;background:#5f8145;box-shadow:inset -3px -3px #436338}
+h1{font-size:23px;margin:4px 0 18px;padding:0 0 15px;border-bottom:2px dashed #d2ba86}
+@media(max-width:674px){main{margin:8px;padding:15px 11px}h1{font-size:20px}}
+${read('src/ui/ecology-study.css')}
+</style>
+<main><header>Microcosm · M4.5</header><h1>1,000명이 맞은 첫해</h1><div class="ecology-study"></div></main>
+<script>(${bindEcology.toString()})(document.querySelector('.ecology-study'),JSON.parse(${inline(ecologyFile)}))</script></html>`
+  writeFileSync('dist/Microcosm-Ecology.html',ecology)
+}

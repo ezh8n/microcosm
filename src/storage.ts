@@ -406,7 +406,8 @@ function validNature(w:World) {
   const reactions=createRelief().counts
   if(!Object.keys(reactions).every(k=>integer(r.counts[k as keyof typeof reactions]))||
     r.events.some(q=>!position(q)||!event(q.event)||!integer(q.tick,w.tick)||!Object.hasOwn(reactions,q.kind)||
-      !Array.isArray(q.actors)||!q.actors.every(actor)||!danger(q.danger)||typeof q.reason!=='string')||
+      !Array.isArray(q.actors)||!q.actors.length||!q.actors.every(actor)||!danger(q.danger)||typeof q.reason!=='string'||
+      q.leader!==undefined&&!actor(q.leader))||
     r.pending.some(q=>!actor(q.from)||!actor(q.to)||q.due!==w.tick+1||!memory(q.memory)))return false
   return w.houses.every(h=>h.integrity===undefined||finite(h.integrity))&&w.residents.every(p=>{
     const s=p.safety

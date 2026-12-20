@@ -15,7 +15,10 @@
     "compare": "node scripts/compare.ts",
     "pressure": "node scripts/pressure.ts",
     "generations": "node scripts/generations.ts",
-    "economy": "node scripts/economy.ts"
+    "economy": "node scripts/economy.ts",
+    "field": "node scripts/field.ts",
+    "century": "node scripts/century.ts",
+    "field:report": "node scripts/field-report.mjs"
   },
   "dependencies": {
     "@fontsource/pixelify-sans": "5.3.1",

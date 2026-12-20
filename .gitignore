@@ -1,4 +1,6 @@
 node_modules/
+.field-runs/
+*.tsbuildinfo
 dist/
 coverage/
 playwright-report/

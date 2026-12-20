@@ -16,7 +16,7 @@ import { openEconomyReport } from './ui/economy-report.ts'
 import { openPressure } from './ui/pressure.ts'
 import { openComparison } from './ui/comparison.ts'
 import { hazardLabels, type Hazard } from './engine/ecology.ts'
-import { showNature, natureSettings, natureOptions, incidentDetails, responseDetail, updateAlert, type Layer, type NaturePage } from './ui/nature.ts'
+import { showNature, natureSettings, natureOptions, incidentDetails, responseDetail, updateAlert, openEcologyReport, type Layer, type NaturePage } from './ui/nature.ts'
 import type { Species } from './engine/fauna.ts'
 
 mount()
@@ -473,6 +473,7 @@ const controls: Record<string, () => void> = {
   'pick-incident':pickIncident,
   'cancel-pick':cancelPick,
   'economy-report':()=>openEconomyReport(modal,dialog),
+  'ecology-report':()=>openEcologyReport(modal,dialog),
   compare:()=>openComparison(modal,dialog),
   pressure:()=>openPressure(modal,dialog),
   create:newWorld, new:newWorld, save:()=>void slots('save'), load:()=>void slots('load'),

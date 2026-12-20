@@ -1,9 +1,20 @@
 import { calendar } from '../engine/clock.ts'
+import { communityHistory, cooperation } from '../engine/community.ts'
 import { hazardLabels, type Disaster, type Reaction } from '../engine/ecology.ts'
 import type { Point, Resident, World } from '../engine/types.ts'
 import { icon, byId, safe } from './shell.ts'
 import { portrait, sprite } from './art.ts'
 import { setupAnimals, showAnimals } from './animals.ts'
+import { bindEcology, type EcologyData } from './ecology-study.ts'
+import './ecology-study.css'
+
+const studies=import.meta.glob<EcologyData>('../../docs/M4_5_RESULT*.json',{eager:true,import:'default'})
+const study=studies['../../docs/M4_5_RESULTS.json']
+export function openEcologyReport(modal:(title:string,html:string)=>void,dialog:HTMLDialogElement){
+  if(!study) return
+  modal('1,000명이 맞은 첫해','<div class="ecology-study"></div>')
+  bindEcology(dialog.querySelector('.ecology-study')!,study)
+}
 
 const hazardIcon = {typhoon:'Wind',flood:'Waves',quake:'Mountain',drought:'Sun',fire:'Flame',cold:'Snowflake'} as const
 const dangers = {...hazardLabels,bear:'곰'}
@@ -108,6 +119,7 @@ function setup(w:World,page:NaturePage) {
       </div>
       <button class="primary" data-until="disaster" ${disasters?'':'disabled'}>${icon('FastForward',16)}
       ${disasters?'다음 재해 · 최대 1년':'자연 발생 꺼짐'}</button>
+      ${study?`<button id="ecology-report">${icon('ChartNoAxesCombined',16)}1,000명 실험 · 생태계 비교 ${icon('ChevronRight',15)}</button>`:''}
       ${experiments(w)}`
     byId('nature-content').innerHTML=`<h3>${icon('TriangleAlert',16)}재해 기록 <span id="incident-count"></span></h3>
       <div id="incidents"></div>
@@ -123,6 +135,7 @@ function setup(w:World,page:NaturePage) {
       <div class="trait-strip"><span>공포<b id="fear"></b></span><span>추위<b id="cold"></b></span><span>부상<b id="injury"></b></span></div>
       <p id="risk-reason"></p>`
     byId('nature-content').innerHTML=`<h3>${icon('BookOpen',16)}위험 기억</h3><div id="scars"></div>
+      <h3>${icon('Shield',16)}함께 대처한 기록</h3><div id="joint-actions"></div>
       <h3>${icon('Shield',16)}섬 전체의 대응</h3>
       <div class="response-counts">${Object.entries(responses).map(([k,l])=>`<span>${l}<b id="response-${k}"></b></span>`).join('')}</div>
       <div id="response-list"></div>`
@@ -159,6 +172,17 @@ export function showNature(w:World,p:Resident,page:NaturePage,layers:Set<Layer>,
       ${icon('MapPin',15)}<span>${dangers[m.kind]} · ${m.from?safe(w.residents[m.from-1].name)+'의 경고':'직접 경험'}
       <small>${stamp(m.tick)} · 위험 ${Math.round(m.severity)}</small></span></button>`).join('')||'<p class="quiet">위험한 장소를 기억하면 여기에 남습니다.</p>')
   for(const [key,value] of Object.entries(w.relief.counts)) text('response-'+key,String(value))
+  update('joint-actions',p.id+'-'+w.relief.events.at(-1)?.event,()=>{
+    const h=communityHistory(w,p.id)
+    const recent=h.linked.filter(e=>e.actors.length>1||e.leader).slice(-3).reverse()
+    return `<p class="quiet">최근 대응 ${w.relief.events.length}건 중 ${safe(p.name)}에게 도움이나 경고를 받은 주민 ${h.helped}명 · 대피할 때 뒤따른 주민 ${h.followers}명</p>`+
+      recent.map(e=>{
+        const other=e.leader===p.id?e.actors[0]:e.leader??e.actors.find(id=>id!==p.id)
+        return `<button class="risk-note" data-response="${e.event}">${icon('Shield',15)}
+          <span>${e.leader?'함께 대피':responses[e.kind]} · ${other?safe(w.residents[other-1].name):''}
+          <small>${stamp(e.tick)} · ${dangers[e.danger]}</small></span>${icon('ChevronRight',15)}</button>`
+      }).join('')
+  })
   const recent=w.relief.events.slice(-12).reverse()
   update('response-list',String(recent[0]?.event),()=>recent.map(e=>`<button class="risk-note" data-response="${e.event}">
     ${icon('Shield',15)}<span>${safe(w.residents[e.actors[0]-1].name)} · ${responses[e.kind]}
@@ -184,8 +208,16 @@ export function incidentDetails(w:World,d:Disaster) {
 export function responseDetail(w:World,id:number){
   const e=w.relief.events.find(r=>r.event===id)
   if(!e) return
+  const history=cooperation(w,e)
+  const persons=e.leader?[...new Set([...e.actors,e.leader])]:e.actors
+  const sign=(v:number)=>v>0?'+'+v:String(v)
+  const incident=history.incident && w.env.incidents.find(d=>d.id===history.incident)
   return {event:e,html:`<p class="when">${stamp(e.tick)} · (${coord(e)})</p>
     <h3>${dangers[e.danger]} · ${responses[e.kind]}</h3><p>${safe(e.reason)}</p>
-    <div class="event-actions">${e.actors.map(pid=>`<button data-person="${pid}">${icon('Eye')}${safe(w.residents[pid-1].name)} 관찰</button>`).join('')}
+    ${history.effect?`<p>${safe(history.effect)}</p>`:''}
+    ${history.recipient && history.trustChange!==null && history.moodChange!==null?
+      `<p class="when">${safe(w.residents[history.recipient-1].name)}의 신뢰 ${sign(history.trustChange)} · 기분 ${sign(history.moodChange)}</p>`:''}
+    <div class="event-actions">${persons.map(pid=>`<button data-person="${pid}">${icon('Eye')}${safe(w.residents[pid-1].name)} 관찰</button>`).join('')}
+    ${incident?`<button data-incident="${incident.id}">${dangers[incident.kind]} 피해 보기</button>`:''}
     <button class="primary" id="goto">${icon('MapPin')}현장으로 이동</button></div>`}
 }

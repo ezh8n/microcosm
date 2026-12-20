@@ -1,0 +1,995 @@
+{
+  "years": 42,
+  "archiveA": "M4_CENTURY.json",
+  "archiveG": "CENTURY.json",
+  "node": "v24.24.0",
+  "results": [
+    {
+      "seed": "해솔섬",
+      "A": [
+        {
+          "year": 0,
+          "alive": 30,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "year": 1,
+          "alive": 33,
+          "births": 3,
+          "deaths": 0
+        },
+        {
+          "year": 10,
+          "alive": 39,
+          "births": 10,
+          "deaths": 1
+        },
+        {
+          "year": 20,
+          "alive": 40,
+          "births": 15,
+          "deaths": 5
+        },
+        {
+          "year": 30,
+          "alive": 38,
+          "births": 19,
+          "deaths": 11
+        },
+        {
+          "year": 40,
+          "alive": 40,
+          "births": 30,
+          "deaths": 20
+        }
+      ],
+      "B": {
+        "arm": "B",
+        "settings": {
+          "generations": true,
+          "wildlife": false,
+          "disasters": true
+        },
+        "rows": [
+          {
+            "year": 0,
+            "alive": 30,
+            "births": 0,
+            "deaths": 0,
+            "thirst": 0,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 0,
+            "aid": 0,
+            "rescues": 0,
+            "disasters": 0
+          },
+          {
+            "year": 1,
+            "alive": 36,
+            "births": 6,
+            "deaths": 0,
+            "thirst": 0,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 0,
+            "aid": 92,
+            "rescues": 0,
+            "disasters": 3
+          },
+          {
+            "year": 10,
+            "alive": 27,
+            "births": 10,
+            "deaths": 13,
+            "thirst": 13,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 16,
+            "aid": 745,
+            "rescues": 77,
+            "disasters": 54
+          },
+          {
+            "year": 20,
+            "alive": 18,
+            "births": 11,
+            "deaths": 23,
+            "thirst": 20,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 23,
+            "aid": 1075,
+            "rescues": 131,
+            "disasters": 131
+          },
+          {
+            "year": 30,
+            "alive": 6,
+            "births": 14,
+            "deaths": 38,
+            "thirst": 26,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 26,
+            "aid": 1231,
+            "rescues": 174,
+            "disasters": 207
+          },
+          {
+            "year": 40,
+            "alive": 2,
+            "births": 14,
+            "deaths": 42,
+            "thirst": 29,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 28,
+            "aid": 1232,
+            "rescues": 176,
+            "disasters": 273
+          },
+          {
+            "year": 42,
+            "alive": 1,
+            "births": 14,
+            "deaths": 43,
+            "thirst": 29,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 28,
+            "aid": 1232,
+            "rescues": 176,
+            "disasters": 294
+          }
+        ],
+        "dailyAudits": 2520,
+        "timing": {
+          "setupMs": 253.17,
+          "stepMs": 43470.34,
+          "ticksPerSecond": 5565
+        },
+        "warnings": []
+      },
+      "E": {
+        "arm": "E",
+        "settings": {
+          "generations": true,
+          "wildlife": true,
+          "disasters": false
+        },
+        "rows": [
+          {
+            "year": 0,
+            "alive": 30,
+            "births": 0,
+            "deaths": 0,
+            "thirst": 0,
+            "dogs": 18,
+            "bears": 6,
+            "moves": 0,
+            "aid": 0,
+            "rescues": 0,
+            "disasters": 0
+          },
+          {
+            "year": 1,
+            "alive": 35,
+            "births": 5,
+            "deaths": 0,
+            "thirst": 0,
+            "dogs": 24,
+            "bears": 2,
+            "moves": 0,
+            "aid": 59,
+            "rescues": 8,
+            "disasters": 0
+          },
+          {
+            "year": 10,
+            "alive": 39,
+            "births": 10,
+            "deaths": 1,
+            "thirst": 1,
+            "dogs": 23,
+            "bears": 2,
+            "moves": 0,
+            "aid": 850,
+            "rescues": 27,
+            "disasters": 0
+          },
+          {
+            "year": 20,
+            "alive": 39,
+            "births": 14,
+            "deaths": 5,
+            "thirst": 1,
+            "dogs": 25,
+            "bears": 0,
+            "moves": 0,
+            "aid": 1862,
+            "rescues": 27,
+            "disasters": 0
+          },
+          {
+            "year": 30,
+            "alive": 37,
+            "births": 18,
+            "deaths": 11,
+            "thirst": 1,
+            "dogs": 21,
+            "bears": 0,
+            "moves": 0,
+            "aid": 3030,
+            "rescues": 27,
+            "disasters": 0
+          },
+          {
+            "year": 40,
+            "alive": 34,
+            "births": 24,
+            "deaths": 20,
+            "thirst": 1,
+            "dogs": 22,
+            "bears": 0,
+            "moves": 0,
+            "aid": 3853,
+            "rescues": 27,
+            "disasters": 0
+          },
+          {
+            "year": 42,
+            "alive": 34,
+            "births": 25,
+            "deaths": 21,
+            "thirst": 1,
+            "dogs": 24,
+            "bears": 0,
+            "moves": 0,
+            "aid": 3998,
+            "rescues": 27,
+            "disasters": 0
+          }
+        ],
+        "dailyAudits": 2520,
+        "timing": {
+          "setupMs": 78.89,
+          "stepMs": 151228.58,
+          "ticksPerSecond": 1600
+        },
+        "warnings": []
+      },
+      "G": [
+        {
+          "year": 0,
+          "alive": 30,
+          "births": 0,
+          "deaths": 0,
+          "dogs": 18,
+          "bears": 6,
+          "moves": 0,
+          "thirst": null
+        },
+        {
+          "year": 1,
+          "alive": 33,
+          "births": 4,
+          "deaths": 1,
+          "dogs": 23,
+          "bears": 1,
+          "moves": 2,
+          "thirst": null
+        },
+        {
+          "year": 10,
+          "alive": 25,
+          "births": 11,
+          "deaths": 16,
+          "dogs": 18,
+          "bears": 0,
+          "moves": 14,
+          "thirst": null
+        },
+        {
+          "year": 20,
+          "alive": 15,
+          "births": 14,
+          "deaths": 29,
+          "dogs": 12,
+          "bears": 0,
+          "moves": 19,
+          "thirst": null
+        },
+        {
+          "year": 30,
+          "alive": 4,
+          "births": 14,
+          "deaths": 40,
+          "dogs": 2,
+          "bears": 0,
+          "moves": 21,
+          "thirst": null
+        },
+        {
+          "year": 40,
+          "alive": 1,
+          "births": 15,
+          "deaths": 44,
+          "dogs": 0,
+          "bears": 0,
+          "moves": 24,
+          "thirst": null
+        },
+        {
+          "year": 42,
+          "alive": 0,
+          "births": 15,
+          "deaths": 45,
+          "dogs": 0,
+          "bears": 0,
+          "moves": 24,
+          "thirst": 33
+        }
+      ]
+    },
+    {
+      "seed": "바람골",
+      "A": [
+        {
+          "year": 0,
+          "alive": 30,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "year": 1,
+          "alive": 38,
+          "births": 8,
+          "deaths": 0
+        },
+        {
+          "year": 10,
+          "alive": 46,
+          "births": 18,
+          "deaths": 2
+        },
+        {
+          "year": 20,
+          "alive": 46,
+          "births": 23,
+          "deaths": 7
+        },
+        {
+          "year": 30,
+          "alive": 49,
+          "births": 31,
+          "deaths": 12
+        },
+        {
+          "year": 40,
+          "alive": 47,
+          "births": 41,
+          "deaths": 24
+        }
+      ],
+      "B": {
+        "arm": "B",
+        "settings": {
+          "generations": true,
+          "wildlife": false,
+          "disasters": true
+        },
+        "rows": [
+          {
+            "year": 0,
+            "alive": 30,
+            "births": 0,
+            "deaths": 0,
+            "thirst": 0,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 0,
+            "aid": 0,
+            "rescues": 0,
+            "disasters": 0
+          },
+          {
+            "year": 1,
+            "alive": 37,
+            "births": 7,
+            "deaths": 0,
+            "thirst": 0,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 2,
+            "aid": 76,
+            "rescues": 29,
+            "disasters": 4
+          },
+          {
+            "year": 10,
+            "alive": 14,
+            "births": 13,
+            "deaths": 29,
+            "thirst": 26,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 19,
+            "aid": 434,
+            "rescues": 249,
+            "disasters": 73
+          },
+          {
+            "year": 20,
+            "alive": 3,
+            "births": 14,
+            "deaths": 41,
+            "thirst": 38,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 23,
+            "aid": 469,
+            "rescues": 263,
+            "disasters": 161
+          },
+          {
+            "year": 30,
+            "alive": 3,
+            "births": 14,
+            "deaths": 41,
+            "thirst": 38,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 23,
+            "aid": 487,
+            "rescues": 268,
+            "disasters": 270
+          },
+          {
+            "year": 40,
+            "alive": 2,
+            "births": 14,
+            "deaths": 42,
+            "thirst": 38,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 23,
+            "aid": 500,
+            "rescues": 268,
+            "disasters": 341
+          },
+          {
+            "year": 42,
+            "alive": 2,
+            "births": 14,
+            "deaths": 42,
+            "thirst": 38,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 23,
+            "aid": 501,
+            "rescues": 268,
+            "disasters": 350
+          }
+        ],
+        "dailyAudits": 2520,
+        "timing": {
+          "setupMs": 64.85,
+          "stepMs": 19576.21,
+          "ticksPerSecond": 12358
+        },
+        "warnings": []
+      },
+      "E": {
+        "arm": "E",
+        "settings": {
+          "generations": true,
+          "wildlife": true,
+          "disasters": false
+        },
+        "rows": [
+          {
+            "year": 0,
+            "alive": 30,
+            "births": 0,
+            "deaths": 0,
+            "thirst": 0,
+            "dogs": 18,
+            "bears": 6,
+            "moves": 0,
+            "aid": 0,
+            "rescues": 0,
+            "disasters": 0
+          },
+          {
+            "year": 1,
+            "alive": 39,
+            "births": 9,
+            "deaths": 0,
+            "thirst": 0,
+            "dogs": 22,
+            "bears": 3,
+            "moves": 0,
+            "aid": 84,
+            "rescues": 2,
+            "disasters": 0
+          },
+          {
+            "year": 10,
+            "alive": 46,
+            "births": 19,
+            "deaths": 3,
+            "thirst": 3,
+            "dogs": 38,
+            "bears": 0,
+            "moves": 0,
+            "aid": 996,
+            "rescues": 2,
+            "disasters": 0
+          },
+          {
+            "year": 20,
+            "alive": 55,
+            "births": 28,
+            "deaths": 3,
+            "thirst": 3,
+            "dogs": 22,
+            "bears": 0,
+            "moves": 0,
+            "aid": 2335,
+            "rescues": 2,
+            "disasters": 0
+          },
+          {
+            "year": 30,
+            "alive": 58,
+            "births": 36,
+            "deaths": 8,
+            "thirst": 6,
+            "dogs": 15,
+            "bears": 0,
+            "moves": 0,
+            "aid": 3820,
+            "rescues": 2,
+            "disasters": 0
+          },
+          {
+            "year": 40,
+            "alive": 60,
+            "births": 51,
+            "deaths": 21,
+            "thirst": 9,
+            "dogs": 12,
+            "bears": 0,
+            "moves": 0,
+            "aid": 5366,
+            "rescues": 2,
+            "disasters": 0
+          },
+          {
+            "year": 42,
+            "alive": 58,
+            "births": 53,
+            "deaths": 25,
+            "thirst": 11,
+            "dogs": 11,
+            "bears": 0,
+            "moves": 0,
+            "aid": 5606,
+            "rescues": 2,
+            "disasters": 0
+          }
+        ],
+        "dailyAudits": 2520,
+        "timing": {
+          "setupMs": 78.92,
+          "stepMs": 176505.46,
+          "ticksPerSecond": 1371
+        },
+        "warnings": []
+      },
+      "G": [
+        {
+          "year": 0,
+          "alive": 30,
+          "births": 0,
+          "deaths": 0,
+          "dogs": 18,
+          "bears": 6,
+          "moves": 0,
+          "thirst": null
+        },
+        {
+          "year": 1,
+          "alive": 38,
+          "births": 8,
+          "deaths": 0,
+          "dogs": 20,
+          "bears": 3,
+          "moves": 0,
+          "thirst": null
+        },
+        {
+          "year": 10,
+          "alive": 12,
+          "births": 12,
+          "deaths": 30,
+          "dogs": 2,
+          "bears": 0,
+          "moves": 20,
+          "thirst": null
+        },
+        {
+          "year": 20,
+          "alive": 8,
+          "births": 13,
+          "deaths": 35,
+          "dogs": 0,
+          "bears": 0,
+          "moves": 24,
+          "thirst": null
+        },
+        {
+          "year": 30,
+          "alive": 1,
+          "births": 13,
+          "deaths": 42,
+          "dogs": 0,
+          "bears": 0,
+          "moves": 25,
+          "thirst": null
+        },
+        {
+          "year": 40,
+          "alive": 0,
+          "births": 13,
+          "deaths": 43,
+          "dogs": 0,
+          "bears": 0,
+          "moves": 25,
+          "thirst": 39
+        },
+        {
+          "year": 42,
+          "alive": 0,
+          "births": 13,
+          "deaths": 43,
+          "dogs": 0,
+          "bears": 0,
+          "moves": 25,
+          "thirst": 39
+        }
+      ]
+    },
+    {
+      "seed": "여울",
+      "A": [
+        {
+          "year": 0,
+          "alive": 30,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "year": 1,
+          "alive": 36,
+          "births": 6,
+          "deaths": 0
+        },
+        {
+          "year": 10,
+          "alive": 41,
+          "births": 15,
+          "deaths": 4
+        },
+        {
+          "year": 20,
+          "alive": 44,
+          "births": 23,
+          "deaths": 9
+        },
+        {
+          "year": 30,
+          "alive": 46,
+          "births": 28,
+          "deaths": 12
+        },
+        {
+          "year": 40,
+          "alive": 41,
+          "births": 37,
+          "deaths": 26
+        }
+      ],
+      "B": {
+        "arm": "B",
+        "settings": {
+          "generations": true,
+          "wildlife": false,
+          "disasters": true
+        },
+        "rows": [
+          {
+            "year": 0,
+            "alive": 30,
+            "births": 0,
+            "deaths": 0,
+            "thirst": 0,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 0,
+            "aid": 0,
+            "rescues": 0,
+            "disasters": 0
+          },
+          {
+            "year": 1,
+            "alive": 25,
+            "births": 3,
+            "deaths": 8,
+            "thirst": 2,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 3,
+            "aid": 69,
+            "rescues": 30,
+            "disasters": 8
+          },
+          {
+            "year": 10,
+            "alive": 10,
+            "births": 7,
+            "deaths": 27,
+            "thirst": 13,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 10,
+            "aid": 227,
+            "rescues": 159,
+            "disasters": 77
+          },
+          {
+            "year": 20,
+            "alive": 7,
+            "births": 8,
+            "deaths": 31,
+            "thirst": 16,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 14,
+            "aid": 270,
+            "rescues": 168,
+            "disasters": 148
+          },
+          {
+            "year": 30,
+            "alive": 5,
+            "births": 8,
+            "deaths": 33,
+            "thirst": 18,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 15,
+            "aid": 282,
+            "rescues": 168,
+            "disasters": 223
+          },
+          {
+            "year": 40,
+            "alive": 5,
+            "births": 10,
+            "deaths": 35,
+            "thirst": 19,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 18,
+            "aid": 301,
+            "rescues": 187,
+            "disasters": 296
+          },
+          {
+            "year": 42,
+            "alive": 5,
+            "births": 10,
+            "deaths": 35,
+            "thirst": 19,
+            "dogs": 0,
+            "bears": 0,
+            "moves": 18,
+            "aid": 305,
+            "rescues": 189,
+            "disasters": 312
+          }
+        ],
+        "dailyAudits": 2520,
+        "timing": {
+          "setupMs": 46.7,
+          "stepMs": 11365.52,
+          "ticksPerSecond": 21285
+        },
+        "warnings": []
+      },
+      "E": {
+        "arm": "E",
+        "settings": {
+          "generations": true,
+          "wildlife": true,
+          "disasters": false
+        },
+        "rows": [
+          {
+            "year": 0,
+            "alive": 30,
+            "births": 0,
+            "deaths": 0,
+            "thirst": 0,
+            "dogs": 18,
+            "bears": 6,
+            "moves": 0,
+            "aid": 0,
+            "rescues": 0,
+            "disasters": 0
+          },
+          {
+            "year": 1,
+            "alive": 35,
+            "births": 5,
+            "deaths": 0,
+            "thirst": 0,
+            "dogs": 22,
+            "bears": 4,
+            "moves": 0,
+            "aid": 106,
+            "rescues": 5,
+            "disasters": 0
+          },
+          {
+            "year": 10,
+            "alive": 40,
+            "births": 13,
+            "deaths": 3,
+            "thirst": 3,
+            "dogs": 22,
+            "bears": 2,
+            "moves": 0,
+            "aid": 1187,
+            "rescues": 48,
+            "disasters": 0
+          },
+          {
+            "year": 20,
+            "alive": 42,
+            "births": 19,
+            "deaths": 7,
+            "thirst": 5,
+            "dogs": 18,
+            "bears": 1,
+            "moves": 0,
+            "aid": 2171,
+            "rescues": 50,
+            "disasters": 0
+          },
+          {
+            "year": 30,
+            "alive": 42,
+            "births": 22,
+            "deaths": 10,
+            "thirst": 6,
+            "dogs": 15,
+            "bears": 0,
+            "moves": 0,
+            "aid": 3163,
+            "rescues": 50,
+            "disasters": 0
+          },
+          {
+            "year": 40,
+            "alive": 37,
+            "births": 27,
+            "deaths": 20,
+            "thirst": 6,
+            "dogs": 13,
+            "bears": 0,
+            "moves": 0,
+            "aid": 4074,
+            "rescues": 50,
+            "disasters": 0
+          },
+          {
+            "year": 42,
+            "alive": 34,
+            "births": 29,
+            "deaths": 25,
+            "thirst": 7,
+            "dogs": 14,
+            "bears": 0,
+            "moves": 0,
+            "aid": 4239,
+            "rescues": 50,
+            "disasters": 0
+          }
+        ],
+        "dailyAudits": 2520,
+        "timing": {
+          "setupMs": 49.45,
+          "stepMs": 68737.59,
+          "ticksPerSecond": 3519
+        },
+        "warnings": []
+      },
+      "G": [
+        {
+          "year": 0,
+          "alive": 30,
+          "births": 0,
+          "deaths": 0,
+          "dogs": 18,
+          "bears": 6,
+          "moves": 0,
+          "thirst": null
+        },
+        {
+          "year": 1,
+          "alive": 23,
+          "births": 4,
+          "deaths": 11,
+          "dogs": 21,
+          "bears": 3,
+          "moves": 4,
+          "thirst": null
+        },
+        {
+          "year": 10,
+          "alive": 5,
+          "births": 7,
+          "deaths": 32,
+          "dogs": 11,
+          "bears": 0,
+          "moves": 8,
+          "thirst": null
+        },
+        {
+          "year": 20,
+          "alive": 4,
+          "births": 8,
+          "deaths": 34,
+          "dogs": 1,
+          "bears": 0,
+          "moves": 11,
+          "thirst": null
+        },
+        {
+          "year": 30,
+          "alive": 1,
+          "births": 8,
+          "deaths": 37,
+          "dogs": 0,
+          "bears": 0,
+          "moves": 11,
+          "thirst": null
+        },
+        {
+          "year": 40,
+          "alive": 0,
+          "births": 8,
+          "deaths": 38,
+          "dogs": 0,
+          "bears": 0,
+          "moves": 12,
+          "thirst": 24
+        },
+        {
+          "year": 42,
+          "alive": 0,
+          "births": 8,
+          "deaths": 38,
+          "dogs": 0,
+          "bears": 0,
+          "moves": 12,
+          "thirst": 24
+        }
+      ]
+    }
+  ]
+}

@@ -151,7 +151,7 @@ export function showWorld(w: World) {
   const counts = (a:number,b:number) => a+'회 · '+b+'회'
   byId('reports').textContent = options.information ? counts(counters.shared,counters.verified) : '공유 꺼짐'
   byId('tip-note').hidden = !options.information || counters.shared > 0
-  const witness = w.residents.find(p=>p.mind.memories.some(m=>m.source==='heard'))
+  const witness = w.residents.find(p=>p.mind.memories.some(m=>m.kind==='share'&&m.source==='heard'))
   const link = byId('tip-link')
   link.hidden = !witness
   if (witness) {

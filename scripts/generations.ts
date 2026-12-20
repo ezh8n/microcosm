@@ -1,5 +1,6 @@
 import { deepEqual, equal } from 'node:assert/strict'
 import { parseArgs } from 'node:util'
+import { M4_OPTIONS } from '../src/engine/ecology.ts'
 import { M3_OPTIONS } from '../src/engine/wealth.ts'
 import { run, YEAR } from './experiment.ts'
 import { closeKin } from '../src/engine/life.ts'
@@ -40,7 +41,7 @@ export function genealogy(w:World) {
 
 export function century(seed:string,years=100,m3=false) {
   const history: ReturnType<typeof genealogy>[]=[]
-  const r=run(seed,30,years*YEAR,m3 ? M3_OPTIONS : {},w=>{
+  const r=run(seed,30,years*YEAR,m3 ? M3_OPTIONS : M4_OPTIONS,w=>{
     if (w.tick%YEAR===0) {
       const row=genealogy(w)
       if (row.year%10===0 || row.year===1 || row.year===years) history.push(row)
@@ -51,7 +52,7 @@ export function century(seed:string,years=100,m3=false) {
 
 export function crowded(seed:string,m3=false) {
   const arms=labels.map(arm=>{
-    const r=run(seed,1000,YEAR,{...(m3?M3_OPTIONS:{}),information:arm==='both'||arm==='information', aid:arm==='both'||arm==='aid'},w=>{
+    const r=run(seed,1000,YEAR,{...(m3?M3_OPTIONS:M4_OPTIONS),information:arm==='both'||arm==='information', aid:arm==='both'||arm==='aid'},w=>{
       if (w.tick===YEAR) genealogy(w)
     })
     const m2=baseline.runs.find(x=>x.seed===seed)?.results[arm].alive

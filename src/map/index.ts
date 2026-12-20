@@ -442,7 +442,7 @@ export class WorldMap {
         (flow.kind==='trade'||flow.kind==='deposit'||flow.kind==='withdraw'||flow.kind==='redistribute')) {
         this.signal(x+10,y-29,flow.kind==='trade'?'trade':flow.kind==='redistribute'?'aid':'store')
       } else if(memory && tick-memory.tick<8 && this.scale>=1) {
-        this.signal(x+10,y-29, memory.received ? 'aid' : memory.source==='heard' ? 'tip' : 'conflict')
+        this.signal(x+10,y-29, memory.received ? 'aid' : memory.kind==='share' ? 'tip' : 'conflict')
       }
     }
     if(selected) drawCursor(p,x,y-34+Math.round(Math.sin(this.clock/220)))

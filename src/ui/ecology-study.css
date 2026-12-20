@@ -1,0 +1,61 @@
+dialog:has(.ecology-study){width:630px}
+#ecology-report{display:flex;width:100%;gap:8px;justify-content:start;font-size:14px;padding:0 7px;margin:8px 0 1px;border:1px solid #bbc788;background:#edf0cd;color:#335c3c}
+#ecology-report:hover{background:#e0e9b4}
+#ecology-report svg:last-child{margin-left:auto}
+.ecology-study{font-size:14px;line-height:1.55;color:#413325;word-break:keep-all;font-variant-numeric:tabular-nums}
+.ecology-study *{box-sizing:border-box}
+.ecology-study [hidden]{display:none}
+.ecology-study button,.ecology-study select{cursor:pointer;font:inherit;color:inherit}
+.ecology-study button:focus-visible,.ecology-study select:focus-visible{outline:3px solid #ad5e1f;outline-offset:2px}
+.eco-head,.eco-tabs,.eco-periods,.eco-cards,.eco-bar span{display:flex;align-items:center}
+.eco-head{justify-content:space-between;gap:10px}
+.eco-head strong{font-size:18px;color:#275839}
+.eco-head select{padding:6px 9px;background:#fffdf6;border:1px solid #b79862;border-radius:5px;max-width:48%}
+.eco-caption,.ecology-study p,.modal-body .ecology-study p,.eco-footer{font-size:13px;color:#715a40;margin:7px 0 14px}
+.eco-tabs{gap:4px;border-bottom:2px solid #ceb582}
+.eco-tabs button{display:block;flex:1;border-radius:6px 6px 0 0;border:1px solid #c8ae76;border-bottom:0;height:37px;font-weight:bold;background:#fffbed;padding:4px 2px}
+.eco-tabs button:hover,.eco-periods button:hover{background:#f3e5c1}
+.eco-tabs button[aria-pressed=true]{background:#355f49;border-color:#355f49;color:#fffee8}
+.eco-periods{width:max-content;margin:17px auto 13px;background:#eee3c6;border:1px solid #dbc494;border-radius:7px;padding:3px;gap:2px}
+.eco-periods button{display:block;background:transparent;border:0;height:28px;border-radius:5px;font-size:13px;min-width:78px}
+.eco-periods button[aria-pressed=true]{background:#fffcef;box-shadow:0 1px 2px #6242304d;font-weight:700}
+.eco-bar{display:grid;align-items:center;grid-template-columns:144px 1fr 64px;gap:12px;padding:4px 0;font-size:13px}
+.eco-bar span{gap:7px}
+.eco-tag{--tone:#846d52;display:inline-block;background:var(--tone);color:#fffcef;border-radius:4px;line-height:21px;width:21px;text-align:center;font-family:Arial,sans-serif;margin-right:5px}
+.eco-bar .eco-tag{margin:0}
+.eco-bar[data-series=B],.eco-bar[data-series=F],.eco-tag[data-arm=B],.eco-tag[data-arm=F]{--tone:#a65d2a}
+.eco-bar[data-series=C],.eco-bar[data-series=D],.eco-bar[data-series=E],.eco-tag[data-arm=C],.eco-tag[data-arm=D],.eco-tag[data-arm=E]{--tone:#336883}
+.eco-bar[data-series=G],.eco-tag[data-arm=G]{--tone:#376e49;font-weight:bold}
+.eco-bar>b{text-align:right}
+.eco-bar>div{height:13px;background:#ebe1c5;border-radius:3px;box-shadow:inset 0 1px #e0ceaa;overflow:hidden}
+.eco-bar>div>div{height:100%;background:var(--tone,#846d52);box-shadow:inset 0 -2px #46372322}
+.eco-cards{border:1px solid #bac598;border-radius:7px;background:#edf1d8;padding:10px 0;margin-top:14px}
+.eco-cards div{flex:1;text-align:center;color:#586044;font-size:13px}
+.eco-cards div+div{border-left:1px solid #c1ca9f}
+.eco-cards strong{display:block;font-size:18px;color:#2b583a}
+.ecology-study h3,.modal-body .ecology-study h3{display:block;font-size:15px;color:#49351d;font-weight:700;line-height:1.5;margin:19px 0 7px}
+.ecology-study table{border-collapse:collapse;width:100%;font-size:13px;text-align:right;margin-top:10px}
+.ecology-study th,.ecology-study td{padding:6px 4px;border-bottom:1px solid #e4d2a3}
+.ecology-study th:first-child{text-align:left}
+.ecology-study thead th{background:#f1e4c3;color:#6c502d;font-weight:500}
+.ecology-study tbody tr:has([data-arm=G]){background:#edf2d9;color:#345133;font-weight:700}
+.ecology-study p.eco-note,.modal-body .ecology-study p.eco-note{border-left:3px solid #a36537;padding:10px 12px;background:#f8edcf;color:#63472c}
+.eco-footer{padding-top:12px;border-top:1px dashed #c6ad78;margin:16px 0 0;overflow-wrap:anywhere;font-size:12px}
+@media(max-width:530px){
+  dialog:has(.ecology-study) .modal-body{padding:14px 10px 18px}
+  .eco-head strong{font-size:15px}
+  .eco-head select{font-size:12px;padding:4px}
+  .eco-caption,.ecology-study p,.modal-body .ecology-study p,.eco-tabs button,.eco-bar,.eco-cards div,.ecology-study table{font-size:12px}
+  .eco-tabs{gap:2px}
+  .eco-tabs button{white-space:normal}
+  .eco-bar{grid-template-columns:119px 1fr 53px;gap:6px}
+  .eco-bar span{gap:4px}
+  .eco-tag{width:18px;line-height:19px}
+  .eco-cards strong{font-size:15px}
+  .ecology-study th,.ecology-study td{padding:5px 2px}
+  .ecology-study td{white-space:nowrap}
+}
+@media(max-width:365px){
+  .eco-tabs button,.ecology-study table,.eco-cards div{font-size:11px}
+  .eco-periods button{min-width:66px}
+}

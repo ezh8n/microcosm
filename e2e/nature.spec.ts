@@ -34,6 +34,22 @@ test('관찰 모드는 자율 재해까지만 진행하고 피해 기록과 지�
   }
 })
 
+test('경고와 도움의 상대를 확인하고 사건에 참여한 사람으로 이동한다',async({page})=>{
+  await page.locator('[data-tab="nature"]').click()
+  await page.locator('[data-until="disaster"]').click()
+  await expect(page.locator('#app')).toHaveClass(/paused/)
+  await page.locator('[data-nature="memory"]').click()
+  await expect(page.locator('#joint-actions')).toContainText('뒤따른 주민')
+  const response=page.locator('#response-list [data-response]').filter({hasText:'경고'}).first()
+  await response.click()
+  const dialog=page.locator('#dialog')
+  await expect(dialog.locator('[data-person]')).toHaveCount(2)
+  await expect(dialog).toContainText('신뢰')
+  await dialog.locator('[data-person]').last().click()
+  await expect(dialog).toBeHidden()
+  await expect(page.locator('#name')).toBeVisible()
+})
+
 test('실험에서는 자연 발생을 끄고 지진 위치를 고르거나 취소할 수 있다',async({page})=>{
   await page.locator('#create').click()
   await page.locator('#new-seed').fill('수동 지진')
