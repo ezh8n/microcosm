@@ -1,4 +1,5 @@
 import { parseArgs } from 'node:util'
+import { M3_OPTIONS, PANTRY_CAP } from '../src/engine/wealth.ts'
 import { createWorld, step } from '../src/engine/index.ts'
 import { CAPACITY, ITEMS, RESOURCE_MAX, emptyStock } from '../src/engine/rules.ts'
 import { SpatialIndex } from '../src/engine/spatial.ts'
@@ -28,6 +29,7 @@ export function options(args: string[]) {
       json: { type: 'boolean' },
       legacy: { type: 'boolean' },
       m2: { type: 'boolean' },
+      m3: { type: 'boolean' },
     },
   })
   if (values.years !== undefined && values.ticks !== undefined) {
@@ -38,7 +40,7 @@ export function options(args: string[]) {
   const population = positive(values.population)
   if (population > 1000) throw Error('주민 수 범위는 1~1000명입니다.')
   const ticks = positive(values.ticks ?? positive(values.years ?? 10) * YEAR)
-  return { seeds, population, ticks, json: values.json, legacy: !!values.legacy, m2: !!values.m2 }
+  return { seeds, population, ticks, json: values.json, legacy: !!values.legacy, m2: !!values.m2, m3: !!values.m3 }
 }
 
 // Inspect the physical stocks independently of the counters maintained by the engine.
@@ -64,6 +66,9 @@ export function sample(world: World, initial?: { map: Stock; inventory: Stock })
     for (const v of [r.hunger, r.thirst, r.fatigue, r.health]) {
       if (!(v >= 0 && v <= 100)) fail(`주민 #${r.id} 생존 지표 오류`)
     }
+    const pantry=r.account.pantry
+    if (!Number.isSafeInteger(pantry) || pantry<0 || pantry>PANTRY_CAP || (pantry && !r.home)) fail('비축 상한 또는 소유권 오류')
+    inventory.food += pantry
     let load = 0
     for (const item of ITEMS) {
       const n = r.inventory[item]
@@ -73,6 +78,8 @@ export function sample(world: World, initial?: { map: Stock; inventory: Stock })
     }
     richest = Math.max(richest, load)
   }
+  const entries=world.economy.totals
+  if (entries.trades+entries.declined+entries.expired+world.economy.pending.length!==entries.offered) fail('교환 제안 수지 불일치')
   const { gathered, regrown, consumed } = world.totals
   const c = world.social.counters
   if (!Object.values(c).every(v => Number.isSafeInteger(v) && v >= 0)) fail('사회 활동 누계 오류')
@@ -178,7 +185,7 @@ export function run(seed: string, population: number, ticks: number,
 
 if (import.meta.filename === process.argv[1]) {
   const config = options(process.argv.slice(2))
-  const results = config.seeds.map(seed => run(seed, config.population, config.ticks, { legacy: config.legacy, generations: !config.m2 }))
+  const results = config.seeds.map(seed => run(seed, config.population, config.ticks, { legacy: config.legacy, generations: !config.m2, ...(config.m3 ? M3_OPTIONS : {}) }))
   if (config.json) console.log(JSON.stringify(results, null, 2))
   else console.table(results.map(r => ({
     시드: r.seed, 틱: r.ticks, 시작: r.population, 생존: r.last.alive, 출생:r.populationHistory.births, 사망:r.populationHistory.deaths, 세대:r.populationHistory.generation, 주택: r.houses,

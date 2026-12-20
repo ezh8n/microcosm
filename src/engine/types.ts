@@ -6,14 +6,16 @@ export const Resource = { None: 0, Food: 1, Wood: 2, Stone: 3, Water: 4 } as con
 export type Action = 'explore' | 'move' | 'gather' | 'drink' | 'eat' | 'rest' | 'build' | 'dead'
 export type Item = 'food' | 'water' | 'wood' | 'stone'
 export type Stock = Record<Item, number>
-export type Goal = 'explore' | 'gather' | 'settle' | 'build' | 'rest'
+export type Goal = 'explore' | 'gather' | 'settle' | 'build' | 'rest' | 'store' | 'withdraw'
 export interface Plan {
   goal: Goal
   target: number
   route: number[]
 }
 export interface Point { x: number; y: number }
-export interface Options { information: boolean; aid: boolean; legacy: boolean; generations: boolean }
+export interface Options { information: boolean; aid: boolean; legacy: boolean; generations: boolean
+  stockpile: boolean; barter: boolean; inheritance: boolean; skills: boolean
+}
 export type SocialKind = 'share' | 'aid' | 'repay' | 'refuse' | 'compete' | 'meet' | 'discover' | 'verify'
 export interface Memory extends Point {
   event: number
@@ -93,7 +95,39 @@ export interface Life {
   care: number
   records: LifeEntry[]
 }
+export type FlowKind = 'deposit'|'withdraw'|'redistribute'|'trade'|'decline'|'inherit'
+export interface Flow extends Point {
+  tick:number
+  event:number | null
+  kind:FlowKind
+  from:number
+  to:number
+  item:Item
+  quantity:number
+  received:Item|null
+  reason:string
+}
+export interface Offer { from:number; to:number; give:Item; want:Item; due:number }
+export interface Account {
+  pantry:number
+  harvested: Stock
+  deposited:number
+  withdrawn:number
+  inherited:number
+  trades:number
+  regulars:{id:number;count:number;tick:number}[]
+  last: Flow | null
+}
+export interface MarketVisit extends Point { tick:number; from:number; to:number; a:number; b:number }
+export interface Economy {
+  pending:Offer[]
+  ledger:Flow[]
+  visits:MarketVisit[]
+  totals: { trades:number; offered:number; declined:number; expired:number; repeated:number;
+    deposited:number; withdrawn:number; redistributed:number; inherited:number }
+}
 export interface Resident extends Point {
+  account: Account
   life: Life
   id: number
   name: string
@@ -115,7 +149,7 @@ export interface House extends Point { id: number; owner: number | null }
 export interface WorldEvent extends Point {
   id: number
   tick: number
-  kind: 'start' | 'build' | 'death' | 'gather' | 'season' | 'weather' | 'other' | SocialKind | 'partner' | 'birth' | 'adult' | 'care' | 'learn'
+  kind: 'start' | 'build' | 'death' | 'gather' | 'season' | 'weather' | 'other' | SocialKind | 'partner' | 'birth' | 'adult' | 'care' | 'learn' | FlowKind
   actors: number[]
   text: string
   cause: string
@@ -124,7 +158,8 @@ export interface WorldEvent extends Point {
   resource?: Item
 }
 export interface World {
-  version: 3
+  version: 4
+  economy: Economy
   founders: number
   social: SocialState
   seed: string

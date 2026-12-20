@@ -2,6 +2,9 @@ import { Resource, Terrain, SIZE, type Goal, type House, type Resident, type Wor
 import { BEDS, CAPACITY, VISION, distance, point, tile, walkable } from './rules.ts'
 import { random } from './random.ts'
 import { route, type SpatialIndex } from './spatial.ts'
+import { winter } from './economy.ts'
+import { PANTRY_CAP, specialty } from './wealth.ts'
+import { probes } from './probes.ts'
 import { bondTo, observe } from './social.ts'
 
 interface Option {
@@ -108,6 +111,31 @@ export const decide: Policy = (w, p, index) => {
   if (inv.food <= 1) {
     add('gather', index.nearest(w, p, Resource.Food), inv.food ? 24 : 42 + p.hunger * 1.25,
       inv.food ? '끼니를 미리 마련하려고 열매를 땁니다.' : '먹을 것이 떨어져 열매를 찾았습니다.')
+  }
+  const policy=w.social.options
+  const job=policy.skills ? specialty(p) : null
+  if (p.home && p.age>=12) {
+    const house=tile(w.houses[p.home-1]), cold=winter(w.tick)
+    if (policy.stockpile && p.account.pantry && !probes.get(w)?.lockPantry && inv.food<=1 &&
+        (cold || (!inv.food && p.hunger>=65))) {
+      add('withdraw',house,inv.food ? 32 : 63+1.25*p.hunger,'집에 보관한 열매를 꺼내러 갑니다.')
+    }
+    if (policy.stockpile && !cold && p.account.pantry<PANTRY_CAP && p.hunger<60) {
+      // Set aside surplus while local food is available. A free meal is not created at home.
+      if (inv.food>=3) add('store',house,37,'겨울을 앞두고 여분의 열매를 집에 보관합니다.')
+      if (inv.food===2 && p.thirst<65 && inv.water) {
+        const harvest=index.nearest(w,p,Resource.Food)
+        if (harvest>=0 && w.amount[harvest]>=2) {
+          add('gather',harvest,26+p.mind.traits.caution*.04,'비축할 몫을 마련하려고 열매가 넉넉한 곳을 찾았습니다.')
+        }
+      }
+    }
+    if (policy.barter && job && (job==='food' || job==='water') && inv[job]===2 &&
+        p.hunger<55 && p.thirst<55 && inv.food && inv.water) {
+      const source=index.nearest(w,p,job==='food'?Resource.Food:Resource.Water)
+      if (source>=0 && w.amount[source]>=3 && distance(p,point(source))<=5)
+        add('gather',source,23,'익숙한 채집지에서 이웃과 바꿀 여분을 마련합니다.')
+    }
   }
   if (p.home === null && p.age>=12) {
     const nearby = index.nearby(p)

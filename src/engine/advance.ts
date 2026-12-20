@@ -1,13 +1,16 @@
-import { TICKS_PER_YEAR, type World } from './types.ts'
+import { TICKS_PER_YEAR, DAYS_PER_SEASON, TICKS_PER_DAY, type World } from './types.ts'
 import { step } from './simulation.ts'
 
 // The worker advances the same fixed ticks used for normal playback, with a strict
 // upper bound even on uninhabited islands. No family event is created by seeking.
-export function advanceUntil(w:World,until:'year'|'birth'|'family') {
+export function advanceUntil(w:World,until:'year'|'birth'|'family'|'winter'|'trade') {
   const from=w.tick
   if (until==='year') step(w,TICKS_PER_YEAR)
-  else {
-    const kinds = until==='birth' ? ['birth'] : ['partner','birth','adult','death']
+  else if (until==='winter') {
+    const winter=3*DAYS_PER_SEASON*TICKS_PER_DAY - TICKS_PER_DAY/3
+    step(w,(winter-w.tick%TICKS_PER_YEAR+TICKS_PER_YEAR)%TICKS_PER_YEAR || TICKS_PER_YEAR)
+  } else {
+    const kinds = until==='trade' ? ['trade'] : until==='birth' ? ['birth'] : ['partner','birth','adult','death']
     for (let i=0;i<TICKS_PER_YEAR;i++) {
       step(w)
       const last=w.events.at(-1)

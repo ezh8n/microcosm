@@ -1,5 +1,6 @@
 import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { TICKS_PER_DAY, type Options, type World } from '../src/engine/types.ts'
+import { M3_OPTIONS } from '../src/engine/wealth.ts'
 import { run, YEAR } from './experiment.ts'
 
 const arms = {
@@ -53,7 +54,7 @@ export function compare(seed: string, population = 1000, ticks = YEAR) {
         if (legacy || information !== settings.information || aid !== settings.aid) {
           throw Error(seed + ' · 실험 조건 적용 실패')
         }
-        copy.social.options = { ...arms.none, legacy: false, generations: false }
+        copy.social.options = { ...arms.none, ...M3_OPTIONS, legacy: false, generations: false }
         initial ??= copy
         if (!isDeepStrictEqual(copy, initial)) throw Error(seed + ' · 초기 조건 불일치')
       }

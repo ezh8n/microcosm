@@ -1,5 +1,6 @@
 import { deepEqual, equal } from 'node:assert/strict'
 import { parseArgs } from 'node:util'
+import { M3_OPTIONS } from '../src/engine/wealth.ts'
 import { run, YEAR } from './experiment.ts'
 import { closeKin } from '../src/engine/life.ts'
 import type { World } from '../src/engine/types.ts'
@@ -37,9 +38,9 @@ export function genealogy(w:World) {
     orphaned:living.filter(r=>r.age<18 && r.life.parents.length && r.life.parents.every(id=>!list[id-1].health)).length}
 }
 
-export function century(seed:string,years=100) {
+export function century(seed:string,years=100,m3=false) {
   const history: ReturnType<typeof genealogy>[]=[]
-  const r=run(seed,30,years*YEAR,{},w=>{
+  const r=run(seed,30,years*YEAR,m3 ? M3_OPTIONS : {},w=>{
     if (w.tick%YEAR===0) {
       const row=genealogy(w)
       if (row.year%10===0 || row.year===1 || row.year===years) history.push(row)
@@ -48,9 +49,9 @@ export function century(seed:string,years=100) {
   return {seed, history, ...r.populationHistory, warnings:r.warnings,ticksPerSecond:r.timing.ticksPerSecond}
 }
 
-export function crowded(seed:string) {
+export function crowded(seed:string,m3=false) {
   const arms=labels.map(arm=>{
-    const r=run(seed,1000,YEAR,{information:arm==='both'||arm==='information', aid:arm==='both'||arm==='aid'},w=>{
+    const r=run(seed,1000,YEAR,{...(m3?M3_OPTIONS:{}),information:arm==='both'||arm==='information', aid:arm==='both'||arm==='aid'},w=>{
       if (w.tick===YEAR) genealogy(w)
     })
     const m2=baseline.runs.find(x=>x.seed===seed)?.results[arm].alive
@@ -64,7 +65,7 @@ export function crowded(seed:string) {
 }
 
 if (import.meta.filename===process.argv[1]) {
-  const { values } = parseArgs({options:{seeds:{type:'string'},crowded:{type:'boolean'}}})
+  const { values } = parseArgs({options:{seeds:{type:'string'},m3:{type:'boolean'},crowded:{type:'boolean'}}})
   const seeds=values.seeds?.split(',') ?? baseline.runs.slice(0,values.crowded?5:3).map(row=>row.seed)
-  console.log(JSON.stringify(seeds.map(s=>values.crowded?crowded(s):century(s)),null,2))
+  console.log(JSON.stringify(seeds.map(s=>values.crowded?crowded(s,values.m3):century(s,100,values.m3)),null,2))
 }

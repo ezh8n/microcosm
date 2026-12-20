@@ -7,6 +7,8 @@ import { createLog } from './history.ts'
 import { compete, observe, socialStep } from './social.ts'
 import { indexFor, type SpatialIndex } from './spatial.ts'
 import { birthday, endLife, familyStep, record, teach, tend } from './life.ts'
+import { economyStep, harvestDelay, inherit, visitPantry } from './economy.ts'
+import { skill } from './wealth.ts'
 import { probes } from './probes.ts'
 
 const dayOf = (tick: number) => Math.floor((tick + 32) / TICKS_PER_DAY)
@@ -83,6 +85,7 @@ function survive(w: World, p: Resident, index: SpatialIndex) {
     if (home.owner === p.id) home.owner = null
   }
   const event=createLog(w, 'death', p, [p.id], p.name + '의 삶이 끝났습니다.', p.reason, '섬의 주민이 한 명 줄었습니다.')
+  inherit(w,p)
   endLife(w,p,event,old ? 'age' : p.thirst>=100 ? 'thirst':'hunger')
   return false
 }
@@ -110,7 +113,10 @@ function gather(w: World, p: Resident) {
   w.amount[i] -= count
   p.inventory[item] += count
   p.action = 'gather'
-  p.until += 4
+  if (w.social.options.skills) {
+    p.account.harvested[item]+=count
+    p.until+=harvestDelay(p,item,skill(p,item))
+  } else p.until+=4
   if (kind === Resource.Water) {
     p.spring = i
     p.mind.firstDrinkableTick ??= w.tick
@@ -136,11 +142,19 @@ function arrive(w: World, p: Resident, index: SpatialIndex) {
   const { goal, target } = p.plan!
   cancelPlan(p, index)
   p.action = 'explore'
+  if (goal === 'store' || goal==='withdraw') {
+    const ok=visitPantry(w,p,index)
+    p.reason=ok ? p.account.last!.reason : '이동 중 비축 조건이 달라져 다음 행동을 고릅니다.'
+    p.until++
+  }
   if (goal === 'gather') gather(w, p)
   if (goal === 'rest') {
     p.action = 'rest'
     p.until += Math.ceil(p.fatigue / 6)
-    if (p.home && tile(w.houses[p.home - 1]) === target) p.reason = '집에 돌아와 기운을 회복합니다.'
+    if (p.home && tile(w.houses[p.home - 1]) === target) {
+      p.reason = '집에 돌아와 기운을 회복합니다.'
+      visitPantry(w,p,index)
+    }
   }
   if (goal === 'settle') {
     const h = index.nearby(p).find(h => tile(h) === target)
@@ -156,7 +170,9 @@ function arrive(w: World, p: Resident, index: SpatialIndex) {
     record(w,p,'home',event,[p.id],h.id+'번 오두막에 정착했습니다.',reason)
   }
   if (goal === 'build') {
-    if (!buildable(w, target, index.nearby(p))) return
+    // A pending barter or a changed stock can invalidate an old construction plan.
+    if (p.inventory.wood<CAPACITY.wood || p.inventory.stone<CAPACITY.stone ||
+        !buildable(w, target, index.nearby(p))) return
     for (const item of ['wood', 'stone'] as const) {
       p.inventory[item] -= CAPACITY[item]
       w.totals.consumed[item] += CAPACITY[item]
@@ -238,6 +254,7 @@ export function step(w: World, ticks = 1): void {
     for (let j = 0; j < w.residents.length; j++) {
       act(w, w.residents[(w.tick + j) % w.residents.length], index)
     }
+    if (w.social.options.barter || w.economy.pending.length || w.economy.visits.length) economyStep(w,index)
     if (!w.social.options.legacy) socialStep(w,index)
     if (w.social.options.generations) familyStep(w,index)
   }

@@ -18,8 +18,12 @@ export function createMind(seed: string, id: number): Mind {
 
 export function createSocial(seed: string, options: Partial<Options> = {}): SocialState {
   const legacy = options.legacy ?? false
+  const generations = !legacy && (options.generations ?? true)
   return {
-    options: { legacy, generations: !legacy && (options.generations ?? true), information: !legacy && (options.information ?? true), aid: !legacy && (options.aid ?? true) },
+    options: { legacy, generations, information: !legacy && (options.information ?? true), aid: !legacy && (options.aid ?? true),
+      stockpile:generations && (options.stockpile ?? true),barter:generations && (options.barter ?? true),
+      inheritance:generations && (options.inheritance ?? true),skills:generations && (options.skills ?? true),
+    },
     climate: seedOf(seed + '/climate'), pending: [],
     counters: { shared: 0, verified: 0, requested: 0, water: 0, food: 0, repaid: 0, refused: 0, contested: 0, met: 0 },
   }
