@@ -3,10 +3,10 @@ import { createWorld, step } from '../src/engine/index.ts'
 import { CAPACITY, ITEMS, RESOURCE_MAX, emptyStock } from '../src/engine/rules.ts'
 import { SpatialIndex } from '../src/engine/spatial.ts'
 import {
-  DAYS_PER_SEASON, Resource, SIZE, TICKS_PER_DAY, type Stock, type World,
+  DAYS_PER_SEASON, Resource, SIZE, TICKS_PER_DAY, type Options, type Stock, type World,
 } from '../src/engine/types.ts'
 
-const YEAR = TICKS_PER_DAY * DAYS_PER_SEASON * 4
+export const YEAR = TICKS_PER_DAY * DAYS_PER_SEASON * 4
 const resources = {
   food: Resource.Food, water: Resource.Water, wood: Resource.Wood, stone: Resource.Stone,
 }
@@ -26,6 +26,7 @@ export function options(args: string[]) {
       years: { type: 'string' },
       ticks: { type: 'string' },
       json: { type: 'boolean' },
+      legacy: { type: 'boolean' },
     },
   })
   if (values.years !== undefined && values.ticks !== undefined) {
@@ -36,7 +37,7 @@ export function options(args: string[]) {
   const population = positive(values.population)
   if (population > 1000) throw Error('주민 수 범위는 1~1000명입니다.')
   const ticks = positive(values.ticks ?? positive(values.years ?? 10) * YEAR)
-  return { seeds, population, ticks, json: values.json }
+  return { seeds, population, ticks, json: values.json, legacy: !!values.legacy }
 }
 
 // Inspect the physical stocks independently of the counters maintained by the engine.
@@ -72,6 +73,10 @@ export function sample(world: World, initial?: { map: Stock; inventory: Stock })
     richest = Math.max(richest, load)
   }
   const { gathered, regrown, consumed } = world.totals
+  const c = world.social.counters
+  if (!Object.values(c).every(v => Number.isSafeInteger(v) && v >= 0)) fail('사회 활동 누계 오류')
+  if (c.verified > c.shared || c.repaid > c.food + c.water ||
+      c.food + c.water + c.refused > c.requested) fail('사회 활동 수지 불일치')
   for (const item of ITEMS) {
     map[item] = byType[resources[item]]
     if (!initial) continue
@@ -81,11 +86,34 @@ export function sample(world: World, initial?: { map: Stock; inventory: Stock })
   return { map, inventory, alive, richest, dehydratedAtDeath }
 }
 
-export function run(seed: string, population: number, ticks: number) {
+export function socialMeasures(w: World) {
+  function first(field: 'firstWaterTick' | 'firstDrinkableTick') {
+    const times = w.residents.map(p => p.mind[field]).filter(t => t !== null).sort((a, b) => a-b)
+    const n = times.length
+    return {
+      count: n,
+      byDayOne: times.filter(t => t <= TICKS_PER_DAY).length,
+      medianTick: n ? (times[Math.floor((n-1)/2)] + times[Math.floor(n/2)]) / 2 : null,
+    }
+  }
+  return {
+    firstSight: first('firstWaterTick'),
+    firstCollection: first('firstDrinkableTick'),
+    tipRecipients: w.residents.filter(p => p.mind.firstTipTick !== null).length,
+    tipBeforeSight: w.residents.filter(({ mind: m }) => m.firstTipTick !== null &&
+      (m.firstWaterTick === null || m.firstTipTick < m.firstWaterTick)).length,
+    noContact: w.residents.filter(p => p.mind.firstContactTick === null).length,
+    ...w.social.counters,
+  }
+}
+
+export function run(seed: string, population: number, ticks: number,
+  settings: Partial<Options> = {}, observe?: (world: World, alive: number) => void) {
   const started = performance.now()
-  const world = createWorld(seed, population)
+  const world = createWorld(seed, population, settings)
   const setupMs = performance.now() - started
   const initial = sample(world)
+  observe?.(world, initial.alive)
   // Measure access at spawn without populating the engine's cache before the timed step.
   const atStart = new SpatialIndex(world)
   const sawWater = world.residents.filter(r => atStart.nearest(world, r, Resource.Water) >= 0)
@@ -104,8 +132,9 @@ export function run(seed: string, population: number, ticks: number) {
     if (world.tick !== t + delta) throw Error(`${seed} / ${t}틱 · 시계 오류`)
     const current = sample(world, initial)
     if (world.residents.length !== population || current.alive > last.alive) {
-      throw Error(`${seed} / ${world.tick}틱 · M1에서 예상하지 않은 인구 변화`)
+      throw Error(`${seed} / ${world.tick}틱 · 출산이 없는 세계에서 예상하지 않은 인구 변화`)
     }
+    observe?.(world, current.alive)
     if (current.alive < population) firstLossSample ??= world.tick
     if (current.alive === 0) {
       extinctionSample ??= world.tick
@@ -119,6 +148,7 @@ export function run(seed: string, population: number, ticks: number) {
   return {
     seed, population, ticks, initial, last, peakInventory, houses: world.houses.length,
     waterInSightAtStart: { count: sawWater.length, survived: sawWater.filter(r => r.health > 0).length },
+    social: world.social.options.legacy ? null : socialMeasures(world),
     totals: world.totals, firstLossSample, extinctionSample, warnings: [...warnings],
     timing: {
       setupMs: +setupMs.toFixed(2), stepMs: +elapsed.toFixed(2),
@@ -129,11 +159,12 @@ export function run(seed: string, population: number, ticks: number) {
 
 if (import.meta.filename === process.argv[1]) {
   const config = options(process.argv.slice(2))
-  const results = config.seeds.map(seed => run(seed, config.population, config.ticks))
+  const results = config.seeds.map(seed => run(seed, config.population, config.ticks, { legacy: config.legacy }))
   if (config.json) console.log(JSON.stringify(results, null, 2))
   else console.table(results.map(r => ({
     시드: r.seed, 틱: r.ticks, 시작: r.population, 생존: r.last.alive, 주택: r.houses,
     이동: r.totals.steps, '식량 채집': r.totals.gathered.food, '식량 소비': r.totals.consumed.food,
+    '수원 정보': r.social?.shared, '물 지원': r.social?.water, '식량 지원': r.social?.food,
     '최대 소지량': r.peakInventory, '틱/초': r.timing.ticksPerSecond, 경고: r.warnings.join(', ') || '없음',
   })))
 }

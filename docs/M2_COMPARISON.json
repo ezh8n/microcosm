@@ -1,0 +1,928 @@
+{
+  "population": 1000,
+  "ticks": 5760,
+  "runs": [
+    {
+      "seed": "해솔섬",
+      "results": {
+        "none": {
+          "alive": 187,
+          "checkpoints": {
+            "1": 1000,
+            "2": 729,
+            "7": 450,
+            "15": 408,
+            "30": 370,
+            "60": 187
+          },
+          "dehydratedAtDeath": 774,
+          "visibleWater": {
+            "count": 357,
+            "survived": 110
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 636,
+            "byDayOne": 502,
+            "medianTick": 5
+          },
+          "firstCollection": {
+            "count": 581,
+            "byDayOne": 375,
+            "medianTick": 76
+          },
+          "tipRecipients": 0,
+          "tipBeforeSight": 0,
+          "noContact": 3,
+          "shared": 0,
+          "verified": 0,
+          "requested": 0,
+          "water": 0,
+          "food": 0,
+          "repaid": 0,
+          "refused": 0,
+          "contested": 10264,
+          "met": 11374
+        },
+        "information": {
+          "alive": 171,
+          "checkpoints": {
+            "1": 1000,
+            "2": 886,
+            "7": 465,
+            "15": 420,
+            "30": 389,
+            "60": 171
+          },
+          "dehydratedAtDeath": 760,
+          "visibleWater": {
+            "count": 357,
+            "survived": 85
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 880,
+            "byDayOne": 774,
+            "medianTick": 26.5
+          },
+          "firstCollection": {
+            "count": 832,
+            "byDayOne": 483,
+            "medianTick": 87
+          },
+          "tipRecipients": 543,
+          "tipBeforeSight": 512,
+          "noContact": 1,
+          "shared": 570,
+          "verified": 488,
+          "requested": 0,
+          "water": 0,
+          "food": 0,
+          "repaid": 0,
+          "refused": 0,
+          "contested": 12151,
+          "met": 11388
+        },
+        "aid": {
+          "alive": 169,
+          "checkpoints": {
+            "1": 1000,
+            "2": 728,
+            "7": 435,
+            "15": 401,
+            "30": 387,
+            "60": 169
+          },
+          "dehydratedAtDeath": 790,
+          "visibleWater": {
+            "count": 357,
+            "survived": 94
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 645,
+            "byDayOne": 505,
+            "medianTick": 5
+          },
+          "firstCollection": {
+            "count": 608,
+            "byDayOne": 385,
+            "medianTick": 74
+          },
+          "tipRecipients": 0,
+          "tipBeforeSight": 0,
+          "noContact": 1,
+          "shared": 0,
+          "verified": 0,
+          "requested": 26251,
+          "water": 5201,
+          "food": 2387,
+          "repaid": 659,
+          "refused": 14254,
+          "contested": 11519,
+          "met": 6275
+        },
+        "both": {
+          "alive": 149,
+          "checkpoints": {
+            "1": 1000,
+            "2": 874,
+            "7": 428,
+            "15": 410,
+            "30": 400,
+            "60": 149
+          },
+          "dehydratedAtDeath": 791,
+          "visibleWater": {
+            "count": 357,
+            "survived": 71
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 846,
+            "byDayOne": 728,
+            "medianTick": 24
+          },
+          "firstCollection": {
+            "count": 806,
+            "byDayOne": 454,
+            "medianTick": 87
+          },
+          "tipRecipients": 494,
+          "tipBeforeSight": 475,
+          "noContact": 0,
+          "shared": 516,
+          "verified": 438,
+          "requested": 31406,
+          "water": 5486,
+          "food": 2770,
+          "repaid": 635,
+          "refused": 17858,
+          "contested": 12617,
+          "met": 6136
+        }
+      },
+      "changePP": {
+        "informationVsNone": -1.6,
+        "aidVsNone": -1.8,
+        "bothVsNone": -3.8,
+        "addAidToInformation": -2.2,
+        "addInformationToAid": -2,
+        "interaction": -0.4
+      }
+    },
+    {
+      "seed": "바람골",
+      "results": {
+        "none": {
+          "alive": 190,
+          "checkpoints": {
+            "1": 1000,
+            "2": 746,
+            "7": 515,
+            "15": 473,
+            "30": 463,
+            "60": 190
+          },
+          "dehydratedAtDeath": 746,
+          "visibleWater": {
+            "count": 409,
+            "survived": 135
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 621,
+            "byDayOne": 538,
+            "medianTick": 3
+          },
+          "firstCollection": {
+            "count": 581,
+            "byDayOne": 404,
+            "medianTick": 70
+          },
+          "tipRecipients": 0,
+          "tipBeforeSight": 0,
+          "noContact": 0,
+          "shared": 0,
+          "verified": 0,
+          "requested": 0,
+          "water": 0,
+          "food": 0,
+          "repaid": 0,
+          "refused": 0,
+          "contested": 12301,
+          "met": 13717
+        },
+        "information": {
+          "alive": 183,
+          "checkpoints": {
+            "1": 1000,
+            "2": 888,
+            "7": 544,
+            "15": 511,
+            "30": 483,
+            "60": 183
+          },
+          "dehydratedAtDeath": 711,
+          "visibleWater": {
+            "count": 409,
+            "survived": 99
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 912,
+            "byDayOne": 790,
+            "medianTick": 19
+          },
+          "firstCollection": {
+            "count": 843,
+            "byDayOne": 489,
+            "medianTick": 86
+          },
+          "tipRecipients": 545,
+          "tipBeforeSight": 511,
+          "noContact": 2,
+          "shared": 610,
+          "verified": 464,
+          "requested": 0,
+          "water": 0,
+          "food": 0,
+          "repaid": 0,
+          "refused": 0,
+          "contested": 14953,
+          "met": 13780
+        },
+        "aid": {
+          "alive": 170,
+          "checkpoints": {
+            "1": 1000,
+            "2": 744,
+            "7": 547,
+            "15": 511,
+            "30": 504,
+            "60": 170
+          },
+          "dehydratedAtDeath": 750,
+          "visibleWater": {
+            "count": 409,
+            "survived": 112
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 629,
+            "byDayOne": 548,
+            "medianTick": 3
+          },
+          "firstCollection": {
+            "count": 596,
+            "byDayOne": 435,
+            "medianTick": 67.5
+          },
+          "tipRecipients": 0,
+          "tipBeforeSight": 0,
+          "noContact": 2,
+          "shared": 0,
+          "verified": 0,
+          "requested": 26964,
+          "water": 5677,
+          "food": 2641,
+          "repaid": 535,
+          "refused": 14045,
+          "contested": 15686,
+          "met": 8105
+        },
+        "both": {
+          "alive": 179,
+          "checkpoints": {
+            "1": 1000,
+            "2": 892,
+            "7": 603,
+            "15": 540,
+            "30": 520,
+            "60": 179
+          },
+          "dehydratedAtDeath": 731,
+          "visibleWater": {
+            "count": 409,
+            "survived": 88
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 904,
+            "byDayOne": 767,
+            "medianTick": 18.5
+          },
+          "firstCollection": {
+            "count": 846,
+            "byDayOne": 492,
+            "medianTick": 84
+          },
+          "tipRecipients": 536,
+          "tipBeforeSight": 491,
+          "noContact": 1,
+          "shared": 575,
+          "verified": 424,
+          "requested": 37731,
+          "water": 7214,
+          "food": 3359,
+          "repaid": 673,
+          "refused": 20787,
+          "contested": 18714,
+          "met": 7137
+        }
+      },
+      "changePP": {
+        "informationVsNone": -0.7,
+        "aidVsNone": -2,
+        "bothVsNone": -1.1,
+        "addAidToInformation": -0.4,
+        "addInformationToAid": 0.9,
+        "interaction": 1.6
+      }
+    },
+    {
+      "seed": "여울",
+      "results": {
+        "none": {
+          "alive": 228,
+          "checkpoints": {
+            "1": 1000,
+            "2": 762,
+            "7": 500,
+            "15": 445,
+            "30": 435,
+            "60": 228
+          },
+          "dehydratedAtDeath": 725,
+          "visibleWater": {
+            "count": 361,
+            "survived": 131
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 678,
+            "byDayOne": 570,
+            "medianTick": 6
+          },
+          "firstCollection": {
+            "count": 631,
+            "byDayOne": 371,
+            "medianTick": 81
+          },
+          "tipRecipients": 0,
+          "tipBeforeSight": 0,
+          "noContact": 2,
+          "shared": 0,
+          "verified": 0,
+          "requested": 0,
+          "water": 0,
+          "food": 0,
+          "repaid": 0,
+          "refused": 0,
+          "contested": 12059,
+          "met": 12986
+        },
+        "information": {
+          "alive": 223,
+          "checkpoints": {
+            "1": 1000,
+            "2": 867,
+            "7": 498,
+            "15": 468,
+            "30": 456,
+            "60": 223
+          },
+          "dehydratedAtDeath": 701,
+          "visibleWater": {
+            "count": 361,
+            "survived": 111
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 842,
+            "byDayOne": 768,
+            "medianTick": 21
+          },
+          "firstCollection": {
+            "count": 790,
+            "byDayOne": 437,
+            "medianTick": 89
+          },
+          "tipRecipients": 482,
+          "tipBeforeSight": 459,
+          "noContact": 1,
+          "shared": 505,
+          "verified": 446,
+          "requested": 0,
+          "water": 0,
+          "food": 0,
+          "repaid": 0,
+          "refused": 0,
+          "contested": 13752,
+          "met": 12871
+        },
+        "aid": {
+          "alive": 195,
+          "checkpoints": {
+            "1": 1000,
+            "2": 776,
+            "7": 530,
+            "15": 469,
+            "30": 460,
+            "60": 195
+          },
+          "dehydratedAtDeath": 763,
+          "visibleWater": {
+            "count": 361,
+            "survived": 115
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 685,
+            "byDayOne": 575,
+            "medianTick": 6
+          },
+          "firstCollection": {
+            "count": 659,
+            "byDayOne": 397,
+            "medianTick": 79
+          },
+          "tipRecipients": 0,
+          "tipBeforeSight": 0,
+          "noContact": 0,
+          "shared": 0,
+          "verified": 0,
+          "requested": 29451,
+          "water": 5960,
+          "food": 2783,
+          "repaid": 661,
+          "refused": 15676,
+          "contested": 14584,
+          "met": 7275
+        },
+        "both": {
+          "alive": 201,
+          "checkpoints": {
+            "1": 1000,
+            "2": 861,
+            "7": 505,
+            "15": 473,
+            "30": 471,
+            "60": 201
+          },
+          "dehydratedAtDeath": 740,
+          "visibleWater": {
+            "count": 361,
+            "survived": 96
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 829,
+            "byDayOne": 730,
+            "medianTick": 19
+          },
+          "firstCollection": {
+            "count": 782,
+            "byDayOne": 434,
+            "medianTick": 88
+          },
+          "tipRecipients": 452,
+          "tipBeforeSight": 436,
+          "noContact": 1,
+          "shared": 477,
+          "verified": 404,
+          "requested": 34166,
+          "water": 6303,
+          "food": 3081,
+          "repaid": 680,
+          "refused": 18844,
+          "contested": 15940,
+          "met": 7129
+        }
+      },
+      "changePP": {
+        "informationVsNone": -0.5,
+        "aidVsNone": -3.3,
+        "bothVsNone": -2.7,
+        "addAidToInformation": -2.2,
+        "addInformationToAid": 0.6,
+        "interaction": 1.1
+      }
+    },
+    {
+      "seed": "달빛섬",
+      "results": {
+        "none": {
+          "alive": 270,
+          "checkpoints": {
+            "1": 1000,
+            "2": 749,
+            "7": 510,
+            "15": 474,
+            "30": 455,
+            "60": 270
+          },
+          "dehydratedAtDeath": 694,
+          "visibleWater": {
+            "count": 404,
+            "survived": 195
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 634,
+            "byDayOne": 524,
+            "medianTick": 4
+          },
+          "firstCollection": {
+            "count": 590,
+            "byDayOne": 368,
+            "medianTick": 75.5
+          },
+          "tipRecipients": 0,
+          "tipBeforeSight": 0,
+          "noContact": 2,
+          "shared": 0,
+          "verified": 0,
+          "requested": 0,
+          "water": 0,
+          "food": 0,
+          "repaid": 0,
+          "refused": 0,
+          "contested": 12755,
+          "met": 13684
+        },
+        "information": {
+          "alive": 223,
+          "checkpoints": {
+            "1": 1000,
+            "2": 879,
+            "7": 586,
+            "15": 550,
+            "30": 510,
+            "60": 223
+          },
+          "dehydratedAtDeath": 682,
+          "visibleWater": {
+            "count": 404,
+            "survived": 107
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 895,
+            "byDayOne": 749,
+            "medianTick": 18
+          },
+          "firstCollection": {
+            "count": 826,
+            "byDayOne": 454,
+            "medianTick": 89
+          },
+          "tipRecipients": 517,
+          "tipBeforeSight": 492,
+          "noContact": 1,
+          "shared": 571,
+          "verified": 430,
+          "requested": 0,
+          "water": 0,
+          "food": 0,
+          "repaid": 0,
+          "refused": 0,
+          "contested": 16576,
+          "met": 14398
+        },
+        "aid": {
+          "alive": 199,
+          "checkpoints": {
+            "1": 1000,
+            "2": 736,
+            "7": 557,
+            "15": 532,
+            "30": 509,
+            "60": 199
+          },
+          "dehydratedAtDeath": 739,
+          "visibleWater": {
+            "count": 404,
+            "survived": 130
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 632,
+            "byDayOne": 525,
+            "medianTick": 3.5
+          },
+          "firstCollection": {
+            "count": 611,
+            "byDayOne": 389,
+            "medianTick": 74
+          },
+          "tipRecipients": 0,
+          "tipBeforeSight": 0,
+          "noContact": 0,
+          "shared": 0,
+          "verified": 0,
+          "requested": 32509,
+          "water": 6610,
+          "food": 3093,
+          "repaid": 700,
+          "refused": 17045,
+          "contested": 16909,
+          "met": 7763
+        },
+        "both": {
+          "alive": 205,
+          "checkpoints": {
+            "1": 1000,
+            "2": 873,
+            "7": 563,
+            "15": 533,
+            "30": 524,
+            "60": 205
+          },
+          "dehydratedAtDeath": 715,
+          "visibleWater": {
+            "count": 404,
+            "survived": 97
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 871,
+            "byDayOne": 721,
+            "medianTick": 16
+          },
+          "firstCollection": {
+            "count": 820,
+            "byDayOne": 463,
+            "medianTick": 85
+          },
+          "tipRecipients": 502,
+          "tipBeforeSight": 475,
+          "noContact": 0,
+          "shared": 536,
+          "verified": 420,
+          "requested": 37754,
+          "water": 7205,
+          "food": 3240,
+          "repaid": 661,
+          "refused": 20744,
+          "contested": 17890,
+          "met": 7815
+        }
+      },
+      "changePP": {
+        "informationVsNone": -4.7,
+        "aidVsNone": -7.1,
+        "bothVsNone": -6.5,
+        "addAidToInformation": -1.8,
+        "addInformationToAid": 0.6,
+        "interaction": 5.3
+      }
+    },
+    {
+      "seed": "솔바람",
+      "results": {
+        "none": {
+          "alive": 161,
+          "checkpoints": {
+            "1": 1000,
+            "2": 708,
+            "7": 488,
+            "15": 429,
+            "30": 368,
+            "60": 161
+          },
+          "dehydratedAtDeath": 792,
+          "visibleWater": {
+            "count": 294,
+            "survived": 86
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 594,
+            "byDayOne": 508,
+            "medianTick": 8
+          },
+          "firstCollection": {
+            "count": 560,
+            "byDayOne": 340,
+            "medianTick": 84
+          },
+          "tipRecipients": 0,
+          "tipBeforeSight": 0,
+          "noContact": 6,
+          "shared": 0,
+          "verified": 0,
+          "requested": 0,
+          "water": 0,
+          "food": 0,
+          "repaid": 0,
+          "refused": 0,
+          "contested": 11526,
+          "met": 11162
+        },
+        "information": {
+          "alive": 166,
+          "checkpoints": {
+            "1": 1000,
+            "2": 835,
+            "7": 456,
+            "15": 411,
+            "30": 370,
+            "60": 166
+          },
+          "dehydratedAtDeath": 744,
+          "visibleWater": {
+            "count": 294,
+            "survived": 63
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 855,
+            "byDayOne": 687,
+            "medianTick": 34
+          },
+          "firstCollection": {
+            "count": 799,
+            "byDayOne": 445,
+            "medianTick": 89
+          },
+          "tipRecipients": 611,
+          "tipBeforeSight": 587,
+          "noContact": 3,
+          "shared": 660,
+          "verified": 552,
+          "requested": 0,
+          "water": 0,
+          "food": 0,
+          "repaid": 0,
+          "refused": 0,
+          "contested": 11428,
+          "met": 11077
+        },
+        "aid": {
+          "alive": 138,
+          "checkpoints": {
+            "1": 1000,
+            "2": 717,
+            "7": 493,
+            "15": 430,
+            "30": 398,
+            "60": 138
+          },
+          "dehydratedAtDeath": 809,
+          "visibleWater": {
+            "count": 294,
+            "survived": 70
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 609,
+            "byDayOne": 518,
+            "medianTick": 8
+          },
+          "firstCollection": {
+            "count": 595,
+            "byDayOne": 350,
+            "medianTick": 84
+          },
+          "tipRecipients": 0,
+          "tipBeforeSight": 0,
+          "noContact": 4,
+          "shared": 0,
+          "verified": 0,
+          "requested": 29476,
+          "water": 5726,
+          "food": 2692,
+          "repaid": 633,
+          "refused": 15957,
+          "contested": 13252,
+          "met": 5612
+        },
+        "both": {
+          "alive": 131,
+          "checkpoints": {
+            "1": 1000,
+            "2": 840,
+            "7": 468,
+            "15": 438,
+            "30": 409,
+            "60": 131
+          },
+          "dehydratedAtDeath": 802,
+          "visibleWater": {
+            "count": 294,
+            "survived": 54
+          },
+          "firstLossSample": 192,
+          "warnings": [
+            "첫해 인구 절반 이상 감소"
+          ],
+          "firstSight": {
+            "count": 842,
+            "byDayOne": 677,
+            "medianTick": 34
+          },
+          "firstCollection": {
+            "count": 799,
+            "byDayOne": 444,
+            "medianTick": 90
+          },
+          "tipRecipients": 580,
+          "tipBeforeSight": 566,
+          "noContact": 0,
+          "shared": 612,
+          "verified": 517,
+          "requested": 35678,
+          "water": 6659,
+          "food": 3274,
+          "repaid": 751,
+          "refused": 19683,
+          "contested": 15068,
+          "met": 4863
+        }
+      },
+      "changePP": {
+        "informationVsNone": 0.5,
+        "aidVsNone": -2.3,
+        "bothVsNone": -3,
+        "addAidToInformation": -3.5,
+        "addInformationToAid": -0.7,
+        "interaction": -1.2
+      }
+    }
+  ],
+  "summary": {
+    "perArm": 5000,
+    "survivors": {
+      "none": 1036,
+      "information": 966,
+      "aid": 871,
+      "both": 865
+    },
+    "changePP": {
+      "informationVsNone": -1.4,
+      "aidVsNone": -3.3,
+      "bothVsNone": -3.42,
+      "addAidToInformation": -2.02,
+      "addInformationToAid": -0.12,
+      "interaction": 1.28
+    }
+  }
+}
