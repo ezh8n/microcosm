@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs'
+import { bindAnalysis } from '../src/ui/analysis.ts'
 import { join } from 'node:path'
 import { bindComparison, comparisonMarkup } from '../src/ui/comparison.ts'
 
@@ -8,6 +9,7 @@ const notices = ['galmuri/dist/LICENSE.txt', '@fontsource/pixelify-sans/LICENSE'
   .map(path => path + '\n\n' + read(join('node_modules',path))).join('\n\n')
 const file = (dir, url) => join('dist',dir,url)
 const html = read('dist/index.html')
+  .replace('</body>', () => `<script type="text/csv" id="pressure-sources">${read('docs/PRESSURE_SOURCES.csv').replaceAll('<','&lt;')}</script></body>`)
   .replace(/<link rel="stylesheet"[^>]*href="([^"]+)">/, (_, css) => {
     const style = read(file('.',css)).replace(/url\(["']?([./\w-]+\.woff2)["']?\)/g, (_, path) =>
       'url(data:font/woff2;base64,' + readFileSync(file('assets',path)).toString('base64') + ')')
@@ -37,3 +39,15 @@ ${read('src/ui/comparison.css')}
 ${comparisonMarkup()}</main>
 <script>(${bindComparison.toString()})(document.querySelector('.comparison'))</script></html>`
 writeFileSync('dist/M2-comparison.html',report)
+
+// The data is static. Inline it so comparing sources and decision pairs works on file://.
+const inline = path => JSON.stringify(read(path)).replaceAll('<','\\u003c')
+const study = report.slice(0,report.indexOf('<style>'))
+  .replace('1,000명 실험 결과','수원과 협력 실험') + report.slice(report.indexOf('<style>'),report.indexOf('</style>')) + `
+${read('src/ui/pressure.css')}
+</style>
+<main><aside>Microcosm &nbsp; / &nbsp; M2 재실험 · M3 세대 교체</aside>
+<h1>협력과 첫겨울 생존율</h1>
+<div class="analysis"></div></main>
+<script>(${bindAnalysis.toString()})(document.querySelector('.analysis'),JSON.parse(${inline('docs/PRESSURE.json')}),${inline('docs/PRESSURE_SOURCES.csv')},JSON.parse(${inline('docs/M3_CENTURY.json')}),JSON.parse(${inline('docs/M3_CROWDED.json')}))</script></html>`
+writeFileSync('dist/M3-analysis.html',study)

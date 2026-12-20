@@ -1,3 +1,4 @@
+import { advanceUntil } from './engine/advance.ts'
 import { createWorld, step } from './engine/index.ts'
 import type { World } from './engine/types.ts'
 import { tickDuration, type Command, type Snapshot, type Speed } from './protocol.ts'
@@ -8,8 +9,8 @@ let last = 0
 let remainder = 0
 let timer: ReturnType<typeof setInterval> | undefined
 
-function send(reset = false) {
-  self.postMessage({ world, speed, reset } satisfies Snapshot)
+function send(reset = false,advanced?:Snapshot['advanced']) {
+  self.postMessage({ world, speed, reset, advanced } satisfies Snapshot)
 }
 
 function advance() {
@@ -40,6 +41,10 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
     case 'play':
       speed = data.speed
       break
+    case 'advance':
+      speed = 0
+      send(false,advanceUntil(world,data.until))
+      return
     case 'step':
       speed = 0
       step(world, 1)

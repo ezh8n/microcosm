@@ -19,7 +19,7 @@ export const dateLabel = (tick: number) => {
   return `${year}년 ${season} ${day}일`
 }
 
-export type Tab = 'person' | 'social' | 'world' | 'events'
+export type Tab = 'person' | 'social' | 'family' | 'world' | 'events'
 export function setupPerson() {
   byId('body').innerHTML = `<section class="person">
     <div class="profile">
@@ -45,6 +45,7 @@ export function setupPerson() {
       <button data-social="trust">${icon('Users',16)}관계 <b id="bond-count"></b></button><i></i>
       <button data-social="memories">${icon('BookOpen',16)}기억 <b id="memory-count"></b></button>
     </div>
+    <button id="pedigree-link" data-family="tree">${icon('Network',16)}가계도 · 생애 <span id="kin-summary"></span>${icon('ChevronRight',15)}</button>
     <div class="row actions">
       <button id="follow" class="primary">${icon('LocateFixed',18)}<span id="tracking"></span></button>
       ${button('list','다른 주민 보기','List','목록')}
@@ -76,12 +77,15 @@ export function showPerson(p: Resident, follow: boolean, favorite: boolean) {
     byId(key).textContent = String(value)
   }
   for (const key of items) byId(key).textContent = String(p.inventory[key])
+  byId('kin-summary').textContent = `${p.life.generation}세대 · 자녀 ${p.life.children.length}명`
+  byId<HTMLButtonElement>('follow').disabled = !p.health
   byId('tracking').textContent = follow ? '추적 중' : '주민 추적'
   byId('follow').setAttribute('aria-pressed',String(follow))
 }
 
 export function directory(w: World, favorites: Set<number>) {
-  return `<div class="directory">${[...w.residents]
+  return `${favorites.size ? `<button class="starred" data-line="0">${icon('Star',17)}즐겨찾기와 후손 ${icon('ChevronRight',16)}</button>` : ''}
+  <div class="directory">${[...w.residents]
     .sort((a,b) => +favorites.has(b.id) - +favorites.has(a.id))
     .map(p => `<button data-person="${p.id}">
       ${portrait(p.id)}<b>${safe(p.name)} ${favorites.has(p.id) ? '★':''}</b>
@@ -101,6 +105,11 @@ export function showWorld(w: World) {
     <div class="stat"><span>정착한 주민</span><b id="settled"></b></div>
     <div class="stat"><span>오두막</span><b id="cottages"></b></div>
     <div class="stat"><span>날씨</span><b id="weather"></b></div>
+    <div class="demography">
+      <span>출생<b id="births"></b></span><span>사망<b id="deaths"></b></span><span>미성년<b id="minors"></b></span>
+    </div>
+    <button id="recent-born" hidden></button>
+    <button data-until="family" title="다음 출생, 동반자, 성인 또는 사망까지 최대 1년 진행">${icon('FastForward',16)}다음 가족 사건 · 최대 1년</button>
     <h3>${icon('Users')}주민 간 교류</h3>
     <div class="stat"><span>수원 공유 · 확인</span><b id="reports"></b></div>
     <small id="tip-note">최근 수원 정보가 없는 주민이 근처 이웃에게 위치를 묻습니다.</small>
@@ -109,6 +118,7 @@ export function showWorld(w: World) {
     <div class="stat"><span>나눈 물 · 열매</span><b id="gifts"></b></div>
     <div class="stat"><span>보답 · 경쟁</span><b id="reciprocity"></b></div>
     <button id="compare">1,000명 실험 결과</button>
+    <button id="pressure">수원 혼잡과 나눔 분석</button>
     <h3>${icon('Sprout')}자원 변화</h3>
     <table><thead><tr><th>자원</th><th>채집</th><th>소비</th><th>재생</th></tr></thead>
     <tbody>${items.map(key=>`<tr><td>${sprite(key,16)}${labels[key]}</td>
@@ -118,6 +128,16 @@ export function showWorld(w: World) {
     <button id="new" class="primary">${icon('Plus')}새 세계 만들기</button>
   </section>`
   byId('alive').textContent = alive.length+' / '+w.residents.length+'명'
+  byId('births').textContent = w.residents.length - w.founders + '명'
+  byId('deaths').textContent = w.residents.length - alive.length + '명'
+  byId('minors').textContent = alive.filter(q=>q.age<18).length+'명'
+  const latest = w.residents.at(-1)!
+  const jump = byId('recent-born')
+  jump.hidden = latest.life.born === null
+  if (!jump.hidden) {
+    jump.dataset.kin = String(latest.id)
+    jump.textContent = `최근 출생 · ${latest.name}의 가계도`
+  }
   byId('settled').textContent = settled.length+'명'
   byId('cottages').textContent = w.houses.length+'채'
   byId('weather').textContent = w.weather+' · '+w.temperature+'°C'
@@ -147,6 +167,7 @@ const filters = {
   water: { label:'수원', kinds:['discover','share','verify'] },
   aid: { label:'나눔', kinds:['aid','refuse','repay'] },
   compete: { label:'경쟁', kinds:['compete'] },
+  family: { label:'가족', kinds:['partner','birth','adult','care','learn','death'] },
 }
 export type HistoryFilter = keyof typeof filters
 

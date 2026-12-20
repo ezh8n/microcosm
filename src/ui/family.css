@@ -1,0 +1,81 @@
+/* The family view keeps its focus while the island runs. */
+.family{padding:14px 15px}
+.family .profile{margin:0 0 8px;gap:9px}
+.family-avatar{width:47px;height:47px;padding:0;flex:none;background:#ffe8ac;border:2px solid #815c37}
+.kin-name{display:grid;gap:2px;min-width:0}
+.kin-name strong{font-size:18px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.kin-name small{font-size:12px;white-space:nowrap}
+.family #locate{margin-left:auto;height:35px;padding:0 6px}
+.family #star{margin:0;width:26px}
+.family .segments{margin:6px 0 12px}
+.kin-row,#pedigree-link,.starred,#recent-born,.stats [data-until],.leap [data-until="year"]{
+  display:flex;width:100%;background:#f5e8c3;border:1px solid #ceb47c;color:var(--ink);font-size:13px
+}
+.kin-row:hover,#pedigree-link:hover,.starred:hover,#recent-born:hover,.stats [data-until]:hover,.leap [data-until="year"]:hover{background:#f8df95}
+.kin-row,#pedigree-link,.starred{justify-content:flex-start}
+.kin-row{margin-top:8px;height:39px}
+.kin-row img{width:29px;margin-left:auto}
+.kin-row[data-line] b,#pedigree-link span,.starred svg:last-child{margin-left:auto}
+.kin-row b{color:var(--leaf)}
+#pedigree-link{margin-bottom:12px}
+#kin-summary{font-size:12px;font-weight:400;color:#745634}
+.starred{margin-bottom:15px;height:41px}
+.starred svg:first-child{fill:#ffce39;stroke:#94550e}
+.pedigree{background:#f4e8c9;border-radius:7px;padding:11px 6px}
+.branches,.subject,.first-gen{display:flex;justify-content:center;position:relative}
+.first-gen{align-items:center;gap:6px;font-size:12px;margin:0 0 9px}
+.relative{padding:0;height:auto;gap:0;width:25%;flex-direction:column;position:relative}
+.relative img{width:42px;border-radius:50%;border:2px solid #674728;background:#fffbed}
+.relative b{font-size:13px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:3px 0 2px}
+.relative small{font-size:11px;font-weight:400}
+.relative.chosen{width:40%;padding:5px;background:#fff1b6;box-shadow:0 0 0 2px #946422;border-radius:8px}
+.relative.chosen img{width:49px;background:#ffd675}
+.relative:hover img{box-shadow:0 0 0 3px #d3aa55}
+.departed img{filter:grayscale(1)}
+.parents{padding-bottom:24px}
+.children{padding-top:24px}
+.branches .relative{width:33%}
+.branches:has(.relative:nth-child(4)) .relative{width:25%}
+.branches::before,.branches .relative::before,.branches .relative::after{
+  content:'';position:absolute;background:#997640;height:12px;width:2px;left:calc(50% - 1px);pointer-events:none
+}
+.parents::before{bottom:2px}
+.parents .relative::before{bottom:-13px}
+.parents .relative::after{bottom:-13px}
+.children::before{top:2px}
+.children .relative::before{top:-13px}
+.children .relative::after{top:-13px}
+.branches .relative::after{left:0;height:2px;width:100%}
+.branches .relative:first-child::after{left:50%;width:50%}
+.branches .relative:last-child::after{width:50%}
+.branches .relative:only-child::after{display:none}
+.inherited{margin-top:9px;border-collapse:collapse;width:100%;font-size:12px;text-align:right}
+.inherited th,.inherited td{padding:5px 2px}
+.inherited th:last-child,.inherited td:last-child{font-weight:700;color:var(--leaf)}
+.leap{display:flex;gap:8px;margin:15px 0 10px}
+.leap [data-until]{height:38px;flex:1;font-size:13px}
+.leap [data-until="year"]{box-shadow:inset 0 -2px #d9c595,0 1px #927043;border:2px solid #917045}
+.leap-note{font-size:12px;display:block;line-height:1.55;word-break:keep-all}
+.life-summary{display:grid;font-size:13px;gap:5px;padding:11px;background:#f4e8c9;border-radius:7px}
+.biography{padding-left:6px;margin-top:6px}
+.biography button{width:100%;height:auto;justify-content:start;position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 8px;white-space:normal;text-align:left;padding:11px 16px 11px 15px}
+.biography button::before,.biography button::after{content:'';position:absolute;background:#cfbb8e;top:0;left:-1px;width:2px;height:100%}
+.biography button:last-child::before{height:20px}
+.biography button::after{width:7px;height:7px;background:#739253;border:2px solid #445e32;border-radius:50%;top:14px;left:-5px}
+.biography button small{font-size:12px}
+.biography button b{color:var(--leaf);font-size:13px}
+.biography button span{grid-column:1/-1;line-height:1.6;font-size:13px;font-weight:400;word-break:keep-all}
+.biography button svg{position:absolute;right:1px;top:calc(50% - 8px)}
+.demography{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--sep);border-radius:6px;background:#f7edce;padding:8px 0}
+.demography span{display:grid;gap:2px;text-align:center;font-size:12px;color:#6d5635;border-right:1px solid var(--sep)}
+.demography span:last-child{border:0}
+.demography b{font-size:14px;color:var(--ink)}
+#recent-born,.stats [data-until],#pressure{margin-top:8px}
+#pressure{border:2px solid #cdb786;background:#efdfb8}
+#compare:hover,#pressure:hover{filter:brightness(1.03)}
+@media(max-width:375px){
+  .family{padding:12px}
+  .directory button{gap:5px;font-size:12px;padding:0 2px}
+  .directory img{width:30px}
+  .directory small{font-size:11px}
+}

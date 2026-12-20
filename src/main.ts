@@ -10,6 +10,8 @@ import { sprite } from './ui/art.ts'
 import { mount, byId, icon, button, safe } from './ui/shell.ts'
 import { dateLabel, detail, directory, showHistory, showPerson, showWorld, type HistoryFilter, type Tab } from './ui/inspector.ts'
 import { bondDetail, memoryDetail, showSocial, type SocialPage } from './ui/social.ts'
+import { showFamily, lifeDetail, lineage, type FamilyPage } from './ui/family.ts'
+import { openPressure } from './ui/pressure.ts'
 import { openComparison } from './ui/comparison.ts'
 
 mount()
@@ -26,6 +28,9 @@ let favorites = new Set<number>()
 let following = false
 let tab: Tab = 'person'
 let socialPage: SocialPage = 'trust'
+let familyPage: FamilyPage = 'tree'
+type Advance = Extract<Command,{type:'advance'}>['until']
+let advancing: Advance | undefined
 let historyFilter: HistoryFilter = 'all'
 let speed: Speed | 0 = 1
 let preferred: Speed = 1
@@ -49,12 +54,14 @@ function showPanel(open: boolean) {
 
 function redraw(reset = false) {
   if (!world) return
+  if (!world.residents[selected-1].health) following = false
   map.update(world, selected, following, tickDuration(speed))
   mini.draw(world, selected, reset)
   const current = world.residents.find(p => p.id === selected)!
   byId('follow-label').textContent = following ? current.name+' 추적 중' : ''
   if (tab === 'person') showPerson(current, following, favorites.has(selected))
   if (tab === 'social') showSocial(world, current, socialPage)
+  if (tab === 'family') showFamily(world, current, familyPage, favorites.has(selected))
   if (tab === 'world') showWorld(world)
   if (tab === 'events') showHistory(world,historyFilter)
 }
@@ -71,8 +78,9 @@ function switchTab(next: Tab) {
 
 function select(id: number, center: boolean, next:Tab = 'person') {
   if (dialog.open) dialog.close()
-  if (tab==='social' && next==='social') byId('body').replaceChildren()
+  if (tab===next && (tab==='social'||tab==='family')) byId('body').replaceChildren()
   selected = id
+  familyPage = 'tree'
   socialPage = 'trust'
   following = false
   const p = world.residents.find(r => r.id === id)!
@@ -106,6 +114,7 @@ worker.onmessage = ({ data }: MessageEvent<Snapshot>) => {
   if (data.reset) {
     following = false
     socialPage = 'trust'
+    familyPage = 'tree'
     historyFilter = 'all'
     favorites = new Set(pending?.favorites)
     const nearest = world.residents.reduce((best,p) => {
@@ -140,9 +149,25 @@ worker.onmessage = ({ data }: MessageEvent<Snapshot>) => {
   byId('sky').title = world.weather
   byId('population').textContent = world.residents.filter(r => r.health).length+'명'
   byId('houses').textContent = world.houses.length+'채'
+  if (data.advanced) {
+    const {event,child} = data.advanced
+    const target = advancing
+    const entry = world.events.find(e=>e.id===event)
+    advancing = undefined
+    byId('app').inert = false
+    const id = child ?? entry?.actors[0]
+    if (id && target !== 'year') select(id,true,'family')
+    const none = target === 'birth' ? '1년 동안 출생이 없었습니다.' : '1년 동안 가족 사건이 없었습니다.'
+    const message = target === 'year' ? '1년이 지났습니다.' : entry?.text ?? none
+    notify(message + ' · 일시정지')
+  }
   redraw(data.reset)
 }
-worker.onerror = () => notify('시뮬레이션을 실행할 수 없습니다. 페이지를 새로고침해 주세요.',true)
+worker.onerror = () => {
+  advancing = undefined
+  byId('app').inert = false
+  notify('시뮬레이션을 실행할 수 없습니다. 페이지를 새로고침해 주세요.',true)
+}
 command({ type:'create', seed:'해솔섬', population:30 })
 
 function modal(title: string, html: string) {
@@ -243,7 +268,7 @@ async function slots(mode: 'save'|'load') {
 async function store(slot: number) {
   try {
     const tick = world.tick
-    await writeSave(slot, { version:2, world, selected, favorites:[...favorites], savedAt:Date.now() })
+    await writeSave(slot, { version:3, world, selected, favorites:[...favorites], savedAt:Date.now() })
     dialog.close()
     notify(`${slot}번 칸에 저장했습니다 · ${tick}틱`)
   } catch {
@@ -283,13 +308,17 @@ function inspectBond(id:number) {
 
 const controls: Record<string, () => void> = {
   compare:()=>openComparison(modal,dialog),
+  pressure:()=>openPressure(modal,dialog),
   create:newWorld, new:newWorld, save:()=>void slots('save'), load:()=>void slots('load'),
   help:()=>modal('관찰 안내',`
     <h3>주민을 따라가 보세요</h3>
     <p>지도에서 주민을 고르면 선택 이유와 소지품을 볼 수 있습니다. 별을 누르면 주민 목록 맨 위에 표시됩니다. 추적 중 지도를 끌면 추적을 멈춥니다.</p>
+    <h3>가족과 생애</h3>
+    <p>가족 탭의 다음 출생을 누르면 섬 전체에서 다음 아이가 태어날 때까지 최대 1년을 진행하고 멈춥니다. 가계도에서 부모나 자녀를 누르면 그 주민의 가계도가 열립니다. 생애에서는 주요 사건과 당시 위치를 볼 수 있습니다.</p>
+    <p>별을 누른 주민은 사망 후에도 주민 목록의 즐겨찾기와 후손에서 다시 찾을 수 있습니다.</p>
     <h3>관계와 기억</h3>
     <p>관계 탭에서 두 사람이 서로를 얼마나 신뢰하는지 비교해 보세요. 기억을 누르면 당시 상황과 감정 변화를 확인할 수 있습니다.</p>
-    <p>주민 머리 위에 물방울이 뜨면 수원 위치를 들었다는 뜻입니다. 하트는 물이나 열매를 받은 순간, 느낌표는 경쟁에서 밀리거나 요청을 거절당한 순간에 나타납니다.</p>
+    <p>주민 머리 위에 물방울이 뜨면 수원 위치를 들었다는 뜻입니다. 하트는 물자 지원이나 첫 돌봄, 동반자 약속, 출생을 알립니다. 느낌표는 경쟁에서 밀리거나 요청을 거절당한 순간에 나타납니다.</p>
     <p>섬 이름을 눌러 해솔섬 100명 예시로 시작하면 첫날부터 수원 공유를 볼 수 있습니다. 세계 탭에서 최근 제보와 1,000명 실험 결과를 확인해 보세요.</p>
     <h3>지도와 시간</h3>
     <p>끌어서 이동하고 휠이나 두 손가락으로 확대합니다. 왼쪽 아래 전체 지도를 누르면 해당 위치로 이동합니다.</p>
@@ -322,7 +351,30 @@ document.addEventListener('click', event => {
   const el = (event.target as Element).closest('button')
   if (!el || !world) return
   const data = el.dataset
-  if (data.tab) switchTab(data.tab as Tab)
+  if (data.until) {
+    advancing = data.until as Advance
+    byId('app').inert = true
+    notify('시간을 진행하고 있습니다…',true)
+    command({type:'advance',until:advancing})
+  }
+  else if (data.kin) select(Number(data.kin),true,'family')
+  else if (data.family) {
+    familyPage = data.family as FamilyPage
+    switchTab('family')
+  }
+  else if (data.life !== undefined) {
+    const p = world.residents[selected-1]
+    const record = p.life.records[Number(data.life)]
+    if (!record) return
+    modal(p.name+'의 생애',lifeDetail(world,p,record))
+    linkPlace(record)
+  }
+  else if (data.line) {
+    const id = Number(data.line)
+    const roots = id ? new Set([id]) : favorites
+    modal(id ? world.residents[id-1].name+'의 후손' : '즐겨찾기와 후손',lineage(world,roots,favorites))
+  }
+  else if (data.tab) switchTab(data.tab as Tab)
   else if (data.filter) {
     historyFilter = data.filter as HistoryFilter
     showHistory(world,historyFilter)
@@ -349,7 +401,7 @@ document.addEventListener('click', event => {
 
 const keys: Record<string,string> = { ' ':'pause','.':'step','+':'plus','=':'plus','-':'minus','h':'reset' }
 document.addEventListener('keydown', event => {
-  if (!world || dialog.open || event.ctrlKey || event.altKey || event.metaKey) return
+  if (!world || advancing || dialog.open || event.ctrlKey || event.altKey || event.metaKey) return
   const key = keys[event.key.toLowerCase()]
   if (!key) return
   event.preventDefault()

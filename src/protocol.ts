@@ -7,10 +7,12 @@ export type Command =
   | { type: 'restore'; world: World }
   | { type: 'play'; speed: Speed | 0 }
   | { type: 'step' }
+  | { type: 'advance'; until: 'birth' | 'family' | 'year' }
 
 export interface Snapshot {
   world: World
   speed: Speed | 0
   reset: boolean
+  advanced?: { ticks: number; event: number | null; child: number | null }
 }
 export const tickDuration = (speed: number) => speed ? 250 / speed : 0

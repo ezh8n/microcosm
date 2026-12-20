@@ -1,0 +1,287 @@
+[
+  {
+    "seed": "해솔섬",
+    "arms": [
+      {
+        "arm": "none",
+        "foundersAlive": 175,
+        "descendantsAlive": 1,
+        "births": 23,
+        "deaths": 847,
+        "aged": 0,
+        "m2": 187,
+        "alive": 176,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      },
+      {
+        "arm": "information",
+        "foundersAlive": 180,
+        "descendantsAlive": 1,
+        "births": 19,
+        "deaths": 838,
+        "aged": 0,
+        "m2": 171,
+        "alive": 181,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      },
+      {
+        "arm": "aid",
+        "foundersAlive": 140,
+        "descendantsAlive": 1,
+        "births": 9,
+        "deaths": 868,
+        "aged": 0,
+        "m2": 169,
+        "alive": 141,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      },
+      {
+        "arm": "both",
+        "foundersAlive": 132,
+        "descendantsAlive": 3,
+        "births": 16,
+        "deaths": 881,
+        "aged": 0,
+        "m2": 149,
+        "alive": 135,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      }
+    ]
+  },
+  {
+    "seed": "바람골",
+    "arms": [
+      {
+        "arm": "none",
+        "foundersAlive": 182,
+        "descendantsAlive": 0,
+        "births": 21,
+        "deaths": 839,
+        "aged": 0,
+        "m2": 190,
+        "alive": 182,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      },
+      {
+        "arm": "information",
+        "foundersAlive": 192,
+        "descendantsAlive": 2,
+        "births": 23,
+        "deaths": 829,
+        "aged": 0,
+        "m2": 183,
+        "alive": 194,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      },
+      {
+        "arm": "aid",
+        "foundersAlive": 175,
+        "descendantsAlive": 2,
+        "births": 12,
+        "deaths": 835,
+        "aged": 0,
+        "m2": 170,
+        "alive": 177,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      },
+      {
+        "arm": "both",
+        "foundersAlive": 163,
+        "descendantsAlive": 3,
+        "births": 8,
+        "deaths": 842,
+        "aged": 0,
+        "m2": 179,
+        "alive": 166,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      }
+    ]
+  },
+  {
+    "seed": "여울",
+    "arms": [
+      {
+        "arm": "none",
+        "foundersAlive": 220,
+        "descendantsAlive": 2,
+        "births": 34,
+        "deaths": 812,
+        "aged": 0,
+        "m2": 228,
+        "alive": 222,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      },
+      {
+        "arm": "information",
+        "foundersAlive": 221,
+        "descendantsAlive": 4,
+        "births": 27,
+        "deaths": 802,
+        "aged": 0,
+        "m2": 223,
+        "alive": 225,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      },
+      {
+        "arm": "aid",
+        "foundersAlive": 193,
+        "descendantsAlive": 4,
+        "births": 14,
+        "deaths": 817,
+        "aged": 0,
+        "m2": 195,
+        "alive": 197,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      },
+      {
+        "arm": "both",
+        "foundersAlive": 199,
+        "descendantsAlive": 5,
+        "births": 16,
+        "deaths": 812,
+        "aged": 0,
+        "m2": 201,
+        "alive": 204,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      }
+    ]
+  },
+  {
+    "seed": "달빛섬",
+    "arms": [
+      {
+        "arm": "none",
+        "foundersAlive": 259,
+        "descendantsAlive": 4,
+        "births": 26,
+        "deaths": 763,
+        "aged": 0,
+        "m2": 270,
+        "alive": 263,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      },
+      {
+        "arm": "information",
+        "foundersAlive": 234,
+        "descendantsAlive": 1,
+        "births": 20,
+        "deaths": 785,
+        "aged": 0,
+        "m2": 223,
+        "alive": 235,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      },
+      {
+        "arm": "aid",
+        "foundersAlive": 213,
+        "descendantsAlive": 5,
+        "births": 13,
+        "deaths": 795,
+        "aged": 0,
+        "m2": 199,
+        "alive": 218,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      },
+      {
+        "arm": "both",
+        "foundersAlive": 200,
+        "descendantsAlive": 1,
+        "births": 19,
+        "deaths": 818,
+        "aged": 0,
+        "m2": 205,
+        "alive": 201,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      }
+    ]
+  },
+  {
+    "seed": "솔바람",
+    "arms": [
+      {
+        "arm": "none",
+        "foundersAlive": 161,
+        "descendantsAlive": 2,
+        "births": 11,
+        "deaths": 848,
+        "aged": 0,
+        "m2": 161,
+        "alive": 163,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      },
+      {
+        "arm": "information",
+        "foundersAlive": 164,
+        "descendantsAlive": 2,
+        "births": 17,
+        "deaths": 851,
+        "aged": 0,
+        "m2": 166,
+        "alive": 166,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      },
+      {
+        "arm": "aid",
+        "foundersAlive": 122,
+        "descendantsAlive": 1,
+        "births": 5,
+        "deaths": 882,
+        "aged": 0,
+        "m2": 138,
+        "alive": 123,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      },
+      {
+        "arm": "both",
+        "foundersAlive": 143,
+        "descendantsAlive": 1,
+        "births": 3,
+        "deaths": 859,
+        "aged": 0,
+        "m2": 131,
+        "alive": 144,
+        "warnings": [
+          "첫해 인구 절반 이상 감소"
+        ]
+      }
+    ]
+  }
+]

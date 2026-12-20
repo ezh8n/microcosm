@@ -1,6 +1,6 @@
 {
   "name": "microcosm",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",
@@ -12,7 +12,9 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "experiment": "node scripts/experiment.ts",
-    "compare": "node scripts/compare.ts"
+    "compare": "node scripts/compare.ts",
+    "pressure": "node scripts/pressure.ts",
+    "generations": "node scripts/generations.ts"
   },
   "dependencies": {
     "@fontsource/pixelify-sans": "5.3.1",

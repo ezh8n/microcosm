@@ -1,7 +1,7 @@
 import { Brush, cottage, hash } from './art.ts'
 import { Landscape, TILE, decor } from './land.ts'
 import { drawCursor, drawRest, person } from './people.ts'
-import { SIZE, TICKS_PER_DAY, type Point, type Resident, type World } from '../engine/types.ts'
+import { SIZE, TICKS_PER_DAY, Terrain, type Point, type Resident, type World } from '../engine/types.ts'
 
 interface Motion extends Point { targetX:number;targetY:number;start:number;duration:number;left:boolean }
 interface Marker extends Point { id:number }
@@ -88,7 +88,7 @@ export class WorldMap {
     const old=this.world
     const now=performance.now()
     const changed=!old||world.seed!==old.seed||world.tick<old.tick||
-      world.residents.length!==old.residents.length
+      world.residents.length<old.residents.length
     if(changed||!this.land||world.houses.length<old.houses.length) this.land=new Landscape(world)
     else if(world.houses.length>old.houses.length) this.land.extend(world)
     if(changed) this.moves.clear()
@@ -283,11 +283,15 @@ export class WorldMap {
     const motion=this.moves.get(a.id)!
     const pt=location(motion,now)
     const p=this.p,g=p.ctx
-    const x=px(pt.x),y=px(pt.y)+5
+    // Babies travel with a guardian. Offset their smaller portrait so either can be selected.
+    const infant=a.age<2 && a.health>0
+    const side=infant && this.world?.terrain[a.y*SIZE+a.x+1]===Terrain.River ? -1:1
+    const x=px(pt.x)+(infant?side*10:0),y=px(pt.y)+5
     const cx=(x-ox)*this.scale,cy=(y-oy-11)*this.scale
     if(cx< -64||cy< -64||cx>this.width+64||cy>this.height+64) return
     const selected=a.id===this.selected
-    this.markers.push({x:cx,y:cy,id:a.id})
+    if (a.action==='dead' && !selected && tick-(a.life.died??0)>TICKS_PER_DAY*4) return
+    this.markers.push({x:cx,y:cy+(infant?5:0)*this.scale,id:a.id})
     if(!detail) {
       g.beginPath()
       g.arc(x,y,(selected?4.5:3)/this.scale,0,2*Math.PI)
@@ -316,12 +320,16 @@ export class WorldMap {
       g.save()
       g.translate(x,y-idle)
       if(motion.left) g.scale(-1,1)
+      if(a.age<18) { const size = infant ? .58 : a.age<12 ? .74 : .88; g.scale(size,size) }
       g.drawImage(person(a.id,a.action,step),-12,-25)
       g.restore()
-      if(!awake) drawRest(p,x+6,y-20-Math.round(Math.sin(this.clock/440)*2))
+      if(!awake && !infant) drawRest(p,x+6,y-20-Math.round(Math.sin(this.clock/440)*2))
       const memory=a.mind.memories.findLast(m=>m.received || m.source==='heard' ||
         ((m.kind==='compete' || m.kind==='refuse') && m.trustDelta < -1))
-      if(memory && tick-memory.tick<8 && this.scale>=1) {
+      const milestone=a.life.records.at(-1)
+      if (milestone && ['birth','child','partner','care'].includes(milestone.kind) && tick-milestone.tick<20 && this.scale>=1) {
+        this.signal(x+3,y-(infant?23:34),'aid')
+      } else if(memory && tick-memory.tick<8 && this.scale>=1) {
         this.signal(x+10,y-29, memory.received ? 'aid' : memory.source==='heard' ? 'tip' : 'conflict')
       }
     }

@@ -1,4 +1,5 @@
 @import './ui/comparison.css';
+@import './ui/family.css';
 @font-face{font-family:Galmuri;src:url('galmuri/dist/Galmuri11.woff2') format('woff2');font-display:swap}
 @font-face{font-family:Galmuri;src:url('galmuri/dist/Galmuri11-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:Pixelify;src:url('@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
@@ -53,9 +54,10 @@ header .calendar{position:absolute;left:50%;transform:translateX(-50%);padding:0
 #follow-label{position:absolute;left:50%;top:calc(50% + 25px);transform:translateX(-50%);padding:5px 10px;background:#38291dda;color:var(--paper);height:30px;font-size:13px}
 #follow-label:empty,#reopen[hidden]+#follow-label{display:none}
 aside{right:var(--gap);top:calc(var(--gap) + 76px);width:306px;display:flex;flex-direction:column;max-height:calc(100% - var(--gap)*2 - 82px);overflow:hidden}
-#tabs{padding:7px 7px 6px;gap:3px;background:#efdfb8;border-bottom:2px solid #cab280;flex-shrink:0}
-#tabs button{font-size:14px;padding:0 4px;flex:1;gap:5px;height:34px}
-#tabs #close{flex:0;padding:0 4px;color:var(--ink2)}
+#tabs{padding:7px 6px 6px;gap:1px;background:#efdfb8;border-bottom:2px solid #cab280;flex-shrink:0}
+#tabs button{font-size:13px;padding:0 2px;flex:1;gap:3px;height:34px}
+#tabs [data-tab] svg{width:15px}
+#tabs #close{flex:0;padding:0 2px;color:var(--ink2)}
 #tabs button[aria-pressed=true]{background:var(--ink);color:#fff8df;box-shadow:inset 0 -2px #231c13}
 #body,.modal-body{overflow:auto;scrollbar-width:thin;scrollbar-color:#b99f70 transparent;overscroll-behavior:contain}
 #body{padding-bottom:3px}
@@ -155,14 +157,14 @@ form p{font-size:13px}
 input{height:40px;padding:5px 12px;background:#fffdf6;border:2px solid #ad945c;border-radius:6px;width:100%;min-width:0;user-select:text}
 .modal-body .primary{width:100%;margin-top:6px}
 
-/* Keep the live inspector in the same narrow column on all four tabs. */
+/* Keep the live inspector in the same narrow column on all tabs. */
 .name .mood{font-size:12px;font-weight:700;border-radius:5px;padding:3px 5px;background:#ede2c4;line-height:1.3}
 .positive,.name .positive{color:#326539}
 .negative,.name .negative{color:#9b432b}
 .neutral,.name .neutral{color:#745e44}
 .name .positive{background:#dcebc8}
 .name .negative{background:#f8dccc}
-.person-links{display:flex;align-items:center;margin:0 0 11px;gap:5px}
+.person-links{display:flex;align-items:center;margin:0 0 7px;gap:5px}
 .person-links button{font-size:14px;flex:1;height:32px}
 .person-links i{height:15px}
 .person-links b,.segments b{font-size:13px;color:#786344}
@@ -181,7 +183,7 @@ input{height:40px;padding:5px 12px;background:#fffdf6;border:2px solid #ad945c;b
 .segments button{width:50%;font-size:14px;border-bottom:3px solid transparent;border-radius:5px 5px 0 0;margin-bottom:-2px;color:var(--ink2)}
 .segments button[aria-pressed=true]{color:#355d39;border-bottom-color:var(--leaf)}
 .history .segments{margin-bottom:2px}
-.history .segments button{width:25%}
+.history .segments button{width:20%;padding:0 3px}
 .bond-graph{position:relative;height:130px;margin:0 auto;background:#f4e8c9;border-radius:7px}
 .bond-graph svg{width:100%;height:100%}
 .bond-graph button{position:absolute;transform:translateX(-50%);flex-direction:column;padding:0;gap:3px;font-size:12px}
@@ -287,7 +289,7 @@ input{height:40px;padding:5px 12px;background:#fffdf6;border:2px solid #ad945c;b
   #seed{max-width:43px}
   .tools button{width:30px}
   .controls button{width:34px}
-  #tabs button{gap:3px;padding:0 3px;font-size:13px}
+  #tabs button{gap:2px;padding:0 1px;font-size:13px}
   .name{gap:5px}
   .name strong{font-size:18px}
   .social{padding:12px}

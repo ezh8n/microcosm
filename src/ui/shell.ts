@@ -1,14 +1,14 @@
 import {
   createElement, type IconNode, CircleHelp, ChevronDown, Users, Earth, BookOpen, Save, FolderOpen, Crosshair,
   Plus, Minus, Scan, Pause, Play, StepForward, Star, X, MapPin, PanelRightOpen, Footprints, Backpack, List, Clock3,
-  Eye, Dices, ChevronRight, LocateFixed, House, Sprout, History, ArrowLeft, Check,
+  Eye, Dices, ChevronRight, LocateFixed, House, Sprout, History, ArrowLeft, Check, Network, FastForward, Baby, ScrollText,
 } from 'lucide'
 import { speeds } from '../protocol.ts'
 import { sprite } from './art.ts'
 
 const icons = { CircleHelp, ChevronDown, Users, Earth, BookOpen, Save, FolderOpen, Crosshair,
   Plus, Minus, Scan, Pause, Play, StepForward, Star, X, MapPin, PanelRightOpen, Footprints, Backpack, List, Clock3,
-  Eye, Dices, ChevronRight, LocateFixed, House, Sprout, History, ArrowLeft, Check }
+  Eye, Dices, ChevronRight, LocateFixed, House, Sprout, History, ArrowLeft, Check, Network, FastForward, Baby, ScrollText }
 type Icon = keyof typeof icons
 
 export function icon(name: Icon, width = 19) {
@@ -51,6 +51,7 @@ export function mount() {
       <nav id="tabs" aria-label="관찰 대상">
         <button data-tab="person">${icon('Eye',17)}주민</button>
         <button data-tab="social">${icon('Users',17)}관계</button>
+        <button data-tab="family">${icon('Network',16)}가족</button>
         <button data-tab="world">${icon('Earth',17)}세계</button>
         <button data-tab="events">${icon('BookOpen',17)}기록</button>
         ${button('close','관찰 패널 닫기','X')}
