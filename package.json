@@ -1,0 +1,28 @@
+{
+  "name": "microcosm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": { "node": ">=24.0.0" },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "experiment": "node scripts/experiment.ts"
+  },
+  "dependencies": {
+    "@fontsource/pixelify-sans": "5.3.1",
+    "galmuri": "2.40.3",
+    "lucide": "0.577.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "@types/node": "24.10.9",
+    "typescript": "5.9.3",
+    "vite": "7.3.1",
+    "vitest": "4.0.18"
+  }
+}
