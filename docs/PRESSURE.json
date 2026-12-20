@@ -1,0 +1,2035 @@
+{
+  "population": 1000,
+  "day": 96,
+  "year": 5760,
+  "winter": 4288,
+  "summary": {
+    "none": {
+      "at30": 2091,
+      "preWinter": 2082,
+      "at60": 1036,
+      "boost": {
+        "water": 1040,
+        "food": 1955,
+        "both": 1978
+      },
+      "whole": {
+        "waterSeekerTicks": 1516117,
+        "crowdedTicks": 209976,
+        "emptyTicks": 1923,
+        "peak": 10,
+        "foodStock": 39303367,
+        "foodCap": 328427350,
+        "waterConflicts": 841,
+        "users": 46745,
+        "gathered": 244293,
+        "personTicks": 12495463,
+        "foodConflicts": 56483,
+        "otherConflicts": 1581,
+        "hungerDeaths": 233,
+        "thirstDeaths": 3731,
+        "activeSources": 898,
+        "foodSeekerTicks": 2086685,
+        "emptyFoodTicks": 96413
+      },
+      "early": {
+        "waterSeekerTicks": 895941,
+        "crowdedTicks": 174346,
+        "emptyTicks": 1868,
+        "peak": 10,
+        "foodStock": 22928142,
+        "foodCap": 195858280,
+        "waterConflicts": 819,
+        "users": 35110,
+        "gathered": 139587,
+        "personTicks": 7109078,
+        "foodConflicts": 37010,
+        "otherConflicts": 1581,
+        "hungerDeaths": 28,
+        "thirstDeaths": 2881,
+        "activeSources": 888,
+        "foodSeekerTicks": 1227623,
+        "emptyFoodTicks": 61334
+      },
+      "late": {
+        "waterSeekerTicks": 620176,
+        "crowdedTicks": 35630,
+        "emptyTicks": 55,
+        "peak": 5,
+        "foodStock": 16375225,
+        "foodCap": 132569070,
+        "waterConflicts": 22,
+        "users": 22151,
+        "gathered": 104706,
+        "personTicks": 5386385,
+        "foodConflicts": 19473,
+        "otherConflicts": 0,
+        "hungerDeaths": 205,
+        "thirstDeaths": 850,
+        "activeSources": 896,
+        "foodSeekerTicks": 859062,
+        "emptyFoodTicks": 35079
+      },
+      "winter": {
+        "waterSeekerTicks": 274709,
+        "crowdedTicks": 18412,
+        "emptyTicks": 39,
+        "peak": 5,
+        "foodStock": 2264325,
+        "foodCap": 58947055,
+        "waterConflicts": 16,
+        "users": 12307,
+        "gathered": 44215,
+        "personTicks": 2418255,
+        "foodConflicts": 14862,
+        "otherConflicts": 0,
+        "hungerDeaths": 201,
+        "thirstDeaths": 822,
+        "activeSources": 882,
+        "foodSeekerTicks": 546620,
+        "emptyFoodTicks": 28895
+      }
+    },
+    "both": {
+      "at30": 2324,
+      "preWinter": 2317,
+      "at60": 865,
+      "boost": {
+        "water": 853,
+        "food": 2143,
+        "both": 2164
+      },
+      "whole": {
+        "waterSeekerTicks": 1867579,
+        "crowdedTicks": 428007,
+        "emptyTicks": 8611,
+        "peak": 46,
+        "foodStock": 39927222,
+        "foodCap": 405562385,
+        "waterConflicts": 3886,
+        "users": 56287,
+        "gathered": 264957,
+        "personTicks": 13489099,
+        "foodConflicts": 75348,
+        "otherConflicts": 995,
+        "hungerDeaths": 356,
+        "thirstDeaths": 3779,
+        "activeSources": 900,
+        "foodSeekerTicks": 2599896,
+        "emptyFoodTicks": 136283
+      },
+      "early": {
+        "waterSeekerTicks": 1167920,
+        "crowdedTicks": 369414,
+        "emptyTicks": 8510,
+        "peak": 46,
+        "foodStock": 27154893,
+        "foodCap": 255405185,
+        "waterConflicts": 3837,
+        "users": 42289,
+        "gathered": 155322,
+        "personTicks": 7824418,
+        "foodConflicts": 50599,
+        "otherConflicts": 995,
+        "hungerDeaths": 83,
+        "thirstDeaths": 2593,
+        "activeSources": 900,
+        "foodSeekerTicks": 1592290,
+        "emptyFoodTicks": 90809
+      },
+      "late": {
+        "waterSeekerTicks": 699659,
+        "crowdedTicks": 58593,
+        "emptyTicks": 101,
+        "peak": 5,
+        "foodStock": 12772329,
+        "foodCap": 150157200,
+        "waterConflicts": 49,
+        "users": 25944,
+        "gathered": 109635,
+        "personTicks": 5664681,
+        "foodConflicts": 24749,
+        "otherConflicts": 0,
+        "hungerDeaths": 273,
+        "thirstDeaths": 1186,
+        "activeSources": 896,
+        "foodSeekerTicks": 1007606,
+        "emptyFoodTicks": 45474
+      },
+      "winter": {
+        "waterSeekerTicks": 288676,
+        "crowdedTicks": 26009,
+        "emptyTicks": 35,
+        "peak": 5,
+        "foodStock": 1674622,
+        "foodCap": 62226695,
+        "waterConflicts": 15,
+        "users": 13087,
+        "gathered": 42109,
+        "personTicks": 2373895,
+        "foodConflicts": 16303,
+        "otherConflicts": 0,
+        "hungerDeaths": 273,
+        "thirstDeaths": 1178,
+        "activeSources": 881,
+        "foodSeekerTicks": 595050,
+        "emptyFoodTicks": 33845
+      }
+    },
+    "keepLast": {
+      "at30": 2293,
+      "at60": 869,
+      "water": 31166,
+      "food": 14908
+    },
+    "donors": {
+      "all": {
+        "n": 4124,
+        "after1": {
+          "n": 4124,
+          "alive": 4026
+        },
+        "after7": {
+          "n": 4124,
+          "alive": 2464
+        },
+        "at60": 863
+      },
+      "last": {
+        "n": 110,
+        "after1": {
+          "n": 110,
+          "alive": 109
+        },
+        "after7": {
+          "n": 110,
+          "alive": 51
+        },
+        "at60": 16
+      },
+      "spare": {
+        "n": 4014,
+        "after1": {
+          "n": 4014,
+          "alive": 3917
+        },
+        "after7": {
+          "n": 4014,
+          "alive": 2413
+        },
+        "at60": 847
+      },
+      "water": {
+        "n": 2979,
+        "after1": {
+          "n": 2979,
+          "alive": 2971
+        },
+        "after7": {
+          "n": 2979,
+          "alive": 1800
+        },
+        "at60": 644
+      },
+      "food": {
+        "n": 1145,
+        "after1": {
+          "n": 1145,
+          "alive": 1055
+        },
+        "after7": {
+          "n": 1145,
+          "alive": 664
+        },
+        "at60": 219
+      },
+      "pairs": {
+        "all": {
+          "n": 160,
+          "given": {
+            "after1": {
+              "donor": 156,
+              "recipient": 159
+            },
+            "after7": {
+              "donor": 85,
+              "recipient": 90
+            }
+          },
+          "refused": {
+            "after1": {
+              "donor": 156,
+              "recipient": 150
+            },
+            "after7": {
+              "donor": 95,
+              "recipient": 82
+            }
+          },
+          "donor7": {
+            "onlyGiven": 15,
+            "onlyRefused": 25
+          },
+          "recipient7": {
+            "onlyGiven": 29,
+            "onlyRefused": 21
+          }
+        },
+        "last": {
+          "n": 80,
+          "given": {
+            "after1": {
+              "donor": 79,
+              "recipient": 79
+            },
+            "after7": {
+              "donor": 37,
+              "recipient": 39
+            }
+          },
+          "refused": {
+            "after1": {
+              "donor": 79,
+              "recipient": 70
+            },
+            "after7": {
+              "donor": 41,
+              "recipient": 38
+            }
+          },
+          "donor7": {
+            "onlyGiven": 8,
+            "onlyRefused": 12
+          },
+          "recipient7": {
+            "onlyGiven": 11,
+            "onlyRefused": 10
+          }
+        },
+        "spare": {
+          "n": 80,
+          "given": {
+            "after1": {
+              "donor": 77,
+              "recipient": 80
+            },
+            "after7": {
+              "donor": 48,
+              "recipient": 51
+            }
+          },
+          "refused": {
+            "after1": {
+              "donor": 77,
+              "recipient": 80
+            },
+            "after7": {
+              "donor": 54,
+              "recipient": 44
+            }
+          },
+          "donor7": {
+            "onlyGiven": 7,
+            "onlyRefused": 13
+          },
+          "recipient7": {
+            "onlyGiven": 18,
+            "onlyRefused": 11
+          }
+        }
+      }
+    }
+  },
+  "bySeed": [
+    {
+      "seed": "해솔섬",
+      "none": {
+        "at30": 370,
+        "preWinter": 369,
+        "at60": 187,
+        "boost": {
+          "water": 187,
+          "food": 353,
+          "both": 353
+        },
+        "whole": {
+          "waterSeekerTicks": 281686,
+          "crowdedTicks": 38388,
+          "emptyTicks": 321,
+          "peak": 9,
+          "foodStock": 6693477,
+          "foodCap": 56064250,
+          "waterConflicts": 142,
+          "users": 8190,
+          "gathered": 44472,
+          "personTicks": 2274001,
+          "foodConflicts": 9755,
+          "otherConflicts": 367,
+          "hungerDeaths": 39,
+          "thirstDeaths": 774,
+          "activeSources": 173,
+          "foodSeekerTicks": 385910,
+          "emptyFoodTicks": 16836
+        },
+        "early": {
+          "waterSeekerTicks": 169849,
+          "crowdedTicks": 32488,
+          "emptyTicks": 321,
+          "peak": 9,
+          "foodStock": 4058903,
+          "foodCap": 34242150,
+          "waterConflicts": 142,
+          "users": 6376,
+          "gathered": 25842,
+          "personTicks": 1314970,
+          "foodConflicts": 6776,
+          "otherConflicts": 367,
+          "hungerDeaths": 7,
+          "thirstDeaths": 623,
+          "activeSources": 171,
+          "foodSeekerTicks": 234955,
+          "emptyFoodTicks": 11476
+        },
+        "late": {
+          "waterSeekerTicks": 111837,
+          "crowdedTicks": 5900,
+          "emptyTicks": 0,
+          "peak": 3,
+          "foodStock": 2634574,
+          "foodCap": 21822100,
+          "waterConflicts": 0,
+          "users": 3747,
+          "gathered": 18630,
+          "personTicks": 959031,
+          "foodConflicts": 2979,
+          "otherConflicts": 0,
+          "hungerDeaths": 32,
+          "thirstDeaths": 151,
+          "activeSources": 172,
+          "foodSeekerTicks": 150955,
+          "emptyFoodTicks": 5360
+        },
+        "winter": {
+          "waterSeekerTicks": 49889,
+          "crowdedTicks": 3054,
+          "emptyTicks": 0,
+          "peak": 3,
+          "foodStock": 415331,
+          "foodCap": 9750905,
+          "waterConflicts": 0,
+          "users": 2133,
+          "gathered": 8006,
+          "personTicks": 433448,
+          "foodConflicts": 2203,
+          "otherConflicts": 0,
+          "hungerDeaths": 32,
+          "thirstDeaths": 149,
+          "activeSources": 168,
+          "foodSeekerTicks": 92853,
+          "emptyFoodTicks": 4346
+        }
+      },
+      "both": {
+        "at30": 400,
+        "preWinter": 400,
+        "at60": 149,
+        "boost": {
+          "water": 149,
+          "food": 370,
+          "both": 376
+        },
+        "whole": {
+          "waterSeekerTicks": 329159,
+          "crowdedTicks": 77245,
+          "emptyTicks": 1658,
+          "peak": 32,
+          "foodStock": 6868026,
+          "foodCap": 65241750,
+          "waterConflicts": 715,
+          "users": 9356,
+          "gathered": 46564,
+          "personTicks": 2374520,
+          "foodConflicts": 11640,
+          "otherConflicts": 262,
+          "hungerDeaths": 60,
+          "thirstDeaths": 791,
+          "activeSources": 174,
+          "foodSeekerTicks": 455320,
+          "emptyFoodTicks": 21720
+        },
+        "early": {
+          "waterSeekerTicks": 209150,
+          "crowdedTicks": 67794,
+          "emptyTicks": 1656,
+          "peak": 32,
+          "foodStock": 4811970,
+          "foodCap": 41819995,
+          "waterConflicts": 715,
+          "users": 7192,
+          "gathered": 27616,
+          "personTicks": 1390092,
+          "foodConflicts": 7866,
+          "otherConflicts": 262,
+          "hungerDeaths": 20,
+          "thirstDeaths": 580,
+          "activeSources": 174,
+          "foodSeekerTicks": 280222,
+          "emptyFoodTicks": 14685
+        },
+        "late": {
+          "waterSeekerTicks": 120009,
+          "crowdedTicks": 9451,
+          "emptyTicks": 2,
+          "peak": 4,
+          "foodStock": 2056056,
+          "foodCap": 23421755,
+          "waterConflicts": 0,
+          "users": 4221,
+          "gathered": 18948,
+          "personTicks": 984428,
+          "foodConflicts": 3774,
+          "otherConflicts": 0,
+          "hungerDeaths": 40,
+          "thirstDeaths": 211,
+          "activeSources": 170,
+          "foodSeekerTicks": 175098,
+          "emptyFoodTicks": 7035
+        },
+        "winter": {
+          "waterSeekerTicks": 50974,
+          "crowdedTicks": 4843,
+          "emptyTicks": 0,
+          "peak": 4,
+          "foodStock": 321994,
+          "foodCap": 9949010,
+          "waterConflicts": 0,
+          "users": 2226,
+          "gathered": 7392,
+          "personTicks": 416711,
+          "foodConflicts": 2441,
+          "otherConflicts": 0,
+          "hungerDeaths": 40,
+          "thirstDeaths": 211,
+          "activeSources": 166,
+          "foodSeekerTicks": 101951,
+          "emptyFoodTicks": 5141
+        }
+      },
+      "keepLast": {
+        "at30": 398,
+        "at60": 148,
+        "water": 5152,
+        "food": 2638
+      },
+      "donors": {
+        "all": {
+          "n": 818,
+          "after1": {
+            "n": 818,
+            "alive": 800
+          },
+          "after7": {
+            "n": 818,
+            "alive": 412
+          },
+          "at60": 149
+        },
+        "last": {
+          "n": 22,
+          "after1": {
+            "n": 22,
+            "alive": 22
+          },
+          "after7": {
+            "n": 22,
+            "alive": 8
+          },
+          "at60": 4
+        },
+        "spare": {
+          "n": 796,
+          "after1": {
+            "n": 796,
+            "alive": 778
+          },
+          "after7": {
+            "n": 796,
+            "alive": 404
+          },
+          "at60": 145
+        },
+        "water": {
+          "n": 608,
+          "after1": {
+            "n": 608,
+            "alive": 607
+          },
+          "after7": {
+            "n": 608,
+            "alive": 312
+          },
+          "at60": 115
+        },
+        "food": {
+          "n": 210,
+          "after1": {
+            "n": 210,
+            "alive": 193
+          },
+          "after7": {
+            "n": 210,
+            "alive": 100
+          },
+          "at60": 34
+        },
+        "pairs": {
+          "all": {
+            "n": 32,
+            "given": {
+              "after1": {
+                "donor": 32,
+                "recipient": 32
+              },
+              "after7": {
+                "donor": 18,
+                "recipient": 19
+              }
+            },
+            "refused": {
+              "after1": {
+                "donor": 32,
+                "recipient": 31
+              },
+              "after7": {
+                "donor": 19,
+                "recipient": 15
+              }
+            },
+            "donor7": {
+              "onlyGiven": 3,
+              "onlyRefused": 4
+            },
+            "recipient7": {
+              "onlyGiven": 6,
+              "onlyRefused": 2
+            }
+          },
+          "last": {
+            "n": 16,
+            "given": {
+              "after1": {
+                "donor": 16,
+                "recipient": 16
+              },
+              "after7": {
+                "donor": 6,
+                "recipient": 9
+              }
+            },
+            "refused": {
+              "after1": {
+                "donor": 16,
+                "recipient": 15
+              },
+              "after7": {
+                "donor": 8,
+                "recipient": 8
+              }
+            },
+            "donor7": {
+              "onlyGiven": 1,
+              "onlyRefused": 3
+            },
+            "recipient7": {
+              "onlyGiven": 1,
+              "onlyRefused": 0
+            }
+          },
+          "spare": {
+            "n": 16,
+            "given": {
+              "after1": {
+                "donor": 16,
+                "recipient": 16
+              },
+              "after7": {
+                "donor": 12,
+                "recipient": 10
+              }
+            },
+            "refused": {
+              "after1": {
+                "donor": 16,
+                "recipient": 16
+              },
+              "after7": {
+                "donor": 11,
+                "recipient": 7
+              }
+            },
+            "donor7": {
+              "onlyGiven": 2,
+              "onlyRefused": 1
+            },
+            "recipient7": {
+              "onlyGiven": 5,
+              "onlyRefused": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": "바람골",
+      "none": {
+        "at30": 463,
+        "preWinter": 462,
+        "at60": 190,
+        "boost": {
+          "water": 184,
+          "food": 418,
+          "both": 421
+        },
+        "whole": {
+          "waterSeekerTicks": 313764,
+          "crowdedTicks": 43275,
+          "emptyTicks": 335,
+          "peak": 7,
+          "foodStock": 9816156,
+          "foodCap": 77440475,
+          "waterConflicts": 123,
+          "users": 10398,
+          "gathered": 52120,
+          "personTicks": 2659404,
+          "foodConflicts": 11813,
+          "otherConflicts": 365,
+          "hungerDeaths": 64,
+          "thirstDeaths": 746,
+          "activeSources": 175,
+          "foodSeekerTicks": 428171,
+          "emptyFoodTicks": 20117
+        },
+        "early": {
+          "waterSeekerTicks": 182721,
+          "crowdedTicks": 34291,
+          "emptyTicks": 316,
+          "peak": 7,
+          "foodStock": 5370611,
+          "foodCap": 45760405,
+          "waterConflicts": 116,
+          "users": 7532,
+          "gathered": 29633,
+          "personTicks": 1499908,
+          "foodConflicts": 7545,
+          "otherConflicts": 365,
+          "hungerDeaths": 1,
+          "thirstDeaths": 536,
+          "activeSources": 175,
+          "foodSeekerTicks": 245500,
+          "emptyFoodTicks": 12136
+        },
+        "late": {
+          "waterSeekerTicks": 131043,
+          "crowdedTicks": 8984,
+          "emptyTicks": 19,
+          "peak": 3,
+          "foodStock": 4445545,
+          "foodCap": 31680070,
+          "waterConflicts": 7,
+          "users": 5137,
+          "gathered": 22487,
+          "personTicks": 1159496,
+          "foodConflicts": 4268,
+          "otherConflicts": 0,
+          "hungerDeaths": 63,
+          "thirstDeaths": 210,
+          "activeSources": 175,
+          "foodSeekerTicks": 182671,
+          "emptyFoodTicks": 7981
+        },
+        "winter": {
+          "waterSeekerTicks": 56130,
+          "crowdedTicks": 4533,
+          "emptyTicks": 11,
+          "peak": 3,
+          "foodStock": 474168,
+          "foodCap": 13600850,
+          "waterConflicts": 5,
+          "users": 2674,
+          "gathered": 9034,
+          "personTicks": 503104,
+          "foodConflicts": 3478,
+          "otherConflicts": 0,
+          "hungerDeaths": 63,
+          "thirstDeaths": 205,
+          "activeSources": 173,
+          "foodSeekerTicks": 121326,
+          "emptyFoodTicks": 6914
+        }
+      },
+      "both": {
+        "at30": 520,
+        "preWinter": 517,
+        "at60": 179,
+        "boost": {
+          "water": 178,
+          "food": 447,
+          "both": 447
+        },
+        "whole": {
+          "waterSeekerTicks": 402084,
+          "crowdedTicks": 94659,
+          "emptyTicks": 1558,
+          "peak": 35,
+          "foodStock": 9725333,
+          "foodCap": 98159225,
+          "waterConflicts": 666,
+          "users": 12864,
+          "gathered": 58289,
+          "personTicks": 2956690,
+          "foodConflicts": 17827,
+          "otherConflicts": 221,
+          "hungerDeaths": 90,
+          "thirstDeaths": 731,
+          "activeSources": 175,
+          "foodSeekerTicks": 571248,
+          "emptyFoodTicks": 32384
+        },
+        "early": {
+          "waterSeekerTicks": 253406,
+          "crowdedTicks": 80381,
+          "emptyTicks": 1550,
+          "peak": 35,
+          "foodStock": 6457541,
+          "foodCap": 62327410,
+          "waterConflicts": 663,
+          "users": 9555,
+          "gathered": 34509,
+          "personTicks": 1729291,
+          "foodConflicts": 12337,
+          "otherConflicts": 221,
+          "hungerDeaths": 9,
+          "thirstDeaths": 471,
+          "activeSources": 175,
+          "foodSeekerTicks": 356728,
+          "emptyFoodTicks": 22129
+        },
+        "late": {
+          "waterSeekerTicks": 148678,
+          "crowdedTicks": 14278,
+          "emptyTicks": 8,
+          "peak": 4,
+          "foodStock": 3267792,
+          "foodCap": 35831815,
+          "waterConflicts": 3,
+          "users": 5891,
+          "gathered": 23780,
+          "personTicks": 1227399,
+          "foodConflicts": 5490,
+          "otherConflicts": 0,
+          "hungerDeaths": 81,
+          "thirstDeaths": 260,
+          "activeSources": 175,
+          "foodSeekerTicks": 214520,
+          "emptyFoodTicks": 10255
+        },
+        "winter": {
+          "waterSeekerTicks": 58696,
+          "crowdedTicks": 6071,
+          "emptyTicks": 3,
+          "peak": 4,
+          "foodStock": 356636,
+          "foodCap": 14286395,
+          "waterConflicts": 0,
+          "users": 2737,
+          "gathered": 8652,
+          "personTicks": 493832,
+          "foodConflicts": 3680,
+          "otherConflicts": 0,
+          "hungerDeaths": 81,
+          "thirstDeaths": 256,
+          "activeSources": 175,
+          "foodSeekerTicks": 127020,
+          "emptyFoodTicks": 7741
+        }
+      },
+      "keepLast": {
+        "at30": 513,
+        "at60": 179,
+        "water": 6882,
+        "food": 3228
+      },
+      "donors": {
+        "all": {
+          "n": 863,
+          "after1": {
+            "n": 863,
+            "alive": 849
+          },
+          "after7": {
+            "n": 863,
+            "alive": 574
+          },
+          "at60": 177
+        },
+        "last": {
+          "n": 17,
+          "after1": {
+            "n": 17,
+            "alive": 17
+          },
+          "after7": {
+            "n": 17,
+            "alive": 10
+          },
+          "at60": 5
+        },
+        "spare": {
+          "n": 846,
+          "after1": {
+            "n": 846,
+            "alive": 832
+          },
+          "after7": {
+            "n": 846,
+            "alive": 564
+          },
+          "at60": 172
+        },
+        "water": {
+          "n": 633,
+          "after1": {
+            "n": 633,
+            "alive": 632
+          },
+          "after7": {
+            "n": 633,
+            "alive": 432
+          },
+          "at60": 138
+        },
+        "food": {
+          "n": 230,
+          "after1": {
+            "n": 230,
+            "alive": 217
+          },
+          "after7": {
+            "n": 230,
+            "alive": 142
+          },
+          "at60": 39
+        },
+        "pairs": {
+          "all": {
+            "n": 32,
+            "given": {
+              "after1": {
+                "donor": 31,
+                "recipient": 32
+              },
+              "after7": {
+                "donor": 19,
+                "recipient": 22
+              }
+            },
+            "refused": {
+              "after1": {
+                "donor": 31,
+                "recipient": 30
+              },
+              "after7": {
+                "donor": 23,
+                "recipient": 20
+              }
+            },
+            "donor7": {
+              "onlyGiven": 1,
+              "onlyRefused": 5
+            },
+            "recipient7": {
+              "onlyGiven": 7,
+              "onlyRefused": 5
+            }
+          },
+          "last": {
+            "n": 16,
+            "given": {
+              "after1": {
+                "donor": 16,
+                "recipient": 16
+              },
+              "after7": {
+                "donor": 10,
+                "recipient": 9
+              }
+            },
+            "refused": {
+              "after1": {
+                "donor": 16,
+                "recipient": 14
+              },
+              "after7": {
+                "donor": 12,
+                "recipient": 10
+              }
+            },
+            "donor7": {
+              "onlyGiven": 0,
+              "onlyRefused": 2
+            },
+            "recipient7": {
+              "onlyGiven": 2,
+              "onlyRefused": 3
+            }
+          },
+          "spare": {
+            "n": 16,
+            "given": {
+              "after1": {
+                "donor": 15,
+                "recipient": 16
+              },
+              "after7": {
+                "donor": 9,
+                "recipient": 13
+              }
+            },
+            "refused": {
+              "after1": {
+                "donor": 15,
+                "recipient": 16
+              },
+              "after7": {
+                "donor": 11,
+                "recipient": 10
+              }
+            },
+            "donor7": {
+              "onlyGiven": 1,
+              "onlyRefused": 3
+            },
+            "recipient7": {
+              "onlyGiven": 5,
+              "onlyRefused": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": "여울",
+      "none": {
+        "at30": 435,
+        "preWinter": 433,
+        "at60": 228,
+        "boost": {
+          "water": 228,
+          "food": 422,
+          "both": 422
+        },
+        "whole": {
+          "waterSeekerTicks": 312996,
+          "crowdedTicks": 42126,
+          "emptyTicks": 562,
+          "peak": 8,
+          "foodStock": 7968407,
+          "foodCap": 65617870,
+          "waterConflicts": 250,
+          "users": 9231,
+          "gathered": 50596,
+          "personTicks": 2587041,
+          "foodConflicts": 11543,
+          "otherConflicts": 266,
+          "hungerDeaths": 47,
+          "thirstDeaths": 725,
+          "activeSources": 189,
+          "foodSeekerTicks": 425255,
+          "emptyFoodTicks": 19868
+        },
+        "early": {
+          "waterSeekerTicks": 182373,
+          "crowdedTicks": 36869,
+          "emptyTicks": 562,
+          "peak": 8,
+          "foodStock": 4730027,
+          "foodCap": 38601575,
+          "waterConflicts": 250,
+          "users": 6973,
+          "gathered": 28478,
+          "personTicks": 1448640,
+          "foodConflicts": 7203,
+          "otherConflicts": 266,
+          "hungerDeaths": 8,
+          "thirstDeaths": 557,
+          "activeSources": 189,
+          "foodSeekerTicks": 243251,
+          "emptyFoodTicks": 11984
+        },
+        "late": {
+          "waterSeekerTicks": 130623,
+          "crowdedTicks": 5257,
+          "emptyTicks": 0,
+          "peak": 3,
+          "foodStock": 3238380,
+          "foodCap": 27016295,
+          "waterConflicts": 0,
+          "users": 4500,
+          "gathered": 22118,
+          "personTicks": 1138401,
+          "foodConflicts": 4340,
+          "otherConflicts": 0,
+          "hungerDeaths": 39,
+          "thirstDeaths": 168,
+          "activeSources": 188,
+          "foodSeekerTicks": 182004,
+          "emptyFoodTicks": 7884
+        },
+        "winter": {
+          "waterSeekerTicks": 58661,
+          "crowdedTicks": 2672,
+          "emptyTicks": 0,
+          "peak": 3,
+          "foodStock": 360299,
+          "foodCap": 12183540,
+          "waterConflicts": 0,
+          "users": 2587,
+          "gathered": 9520,
+          "personTicks": 520800,
+          "foodConflicts": 3378,
+          "otherConflicts": 0,
+          "hungerDeaths": 36,
+          "thirstDeaths": 159,
+          "activeSources": 187,
+          "foodSeekerTicks": 118231,
+          "emptyFoodTicks": 6633
+        }
+      },
+      "both": {
+        "at30": 471,
+        "preWinter": 471,
+        "at60": 201,
+        "boost": {
+          "water": 191,
+          "food": 447,
+          "both": 457
+        },
+        "whole": {
+          "waterSeekerTicks": 371736,
+          "crowdedTicks": 79768,
+          "emptyTicks": 2374,
+          "peak": 46,
+          "foodStock": 7665639,
+          "foodCap": 78142995,
+          "waterConflicts": 1080,
+          "users": 11207,
+          "gathered": 53401,
+          "personTicks": 2721859,
+          "foodConflicts": 14673,
+          "otherConflicts": 187,
+          "hungerDeaths": 59,
+          "thirstDeaths": 740,
+          "activeSources": 189,
+          "foodSeekerTicks": 518027,
+          "emptyFoodTicks": 26262
+        },
+        "early": {
+          "waterSeekerTicks": 230054,
+          "crowdedTicks": 71449,
+          "emptyTicks": 2374,
+          "peak": 46,
+          "foodStock": 5195095,
+          "foodCap": 48714595,
+          "waterConflicts": 1080,
+          "users": 8345,
+          "gathered": 30757,
+          "personTicks": 1551251,
+          "foodConflicts": 9448,
+          "otherConflicts": 187,
+          "hungerDeaths": 23,
+          "thirstDeaths": 506,
+          "activeSources": 189,
+          "foodSeekerTicks": 305083,
+          "emptyFoodTicks": 16668
+        },
+        "late": {
+          "waterSeekerTicks": 141682,
+          "crowdedTicks": 8319,
+          "emptyTicks": 0,
+          "peak": 4,
+          "foodStock": 2470544,
+          "foodCap": 29428400,
+          "waterConflicts": 0,
+          "users": 5343,
+          "gathered": 22644,
+          "personTicks": 1170608,
+          "foodConflicts": 5225,
+          "otherConflicts": 0,
+          "hungerDeaths": 36,
+          "thirstDeaths": 234,
+          "activeSources": 189,
+          "foodSeekerTicks": 212944,
+          "emptyFoodTicks": 9594
+        },
+        "winter": {
+          "waterSeekerTicks": 60463,
+          "crowdedTicks": 4002,
+          "emptyTicks": 0,
+          "peak": 4,
+          "foodStock": 263137,
+          "foodCap": 12576290,
+          "waterConflicts": 0,
+          "users": 2808,
+          "gathered": 8920,
+          "personTicks": 501278,
+          "foodConflicts": 3589,
+          "otherConflicts": 0,
+          "hungerDeaths": 36,
+          "thirstDeaths": 234,
+          "activeSources": 184,
+          "foodSeekerTicks": 130269,
+          "emptyFoodTicks": 7434
+        }
+      },
+      "keepLast": {
+        "at30": 457,
+        "at60": 210,
+        "water": 5773,
+        "food": 2679
+      },
+      "donors": {
+        "all": {
+          "n": 817,
+          "after1": {
+            "n": 817,
+            "alive": 790
+          },
+          "after7": {
+            "n": 817,
+            "alive": 487
+          },
+          "at60": 201
+        },
+        "last": {
+          "n": 21,
+          "after1": {
+            "n": 21,
+            "alive": 21
+          },
+          "after7": {
+            "n": 21,
+            "alive": 8
+          },
+          "at60": 2
+        },
+        "spare": {
+          "n": 796,
+          "after1": {
+            "n": 796,
+            "alive": 769
+          },
+          "after7": {
+            "n": 796,
+            "alive": 479
+          },
+          "at60": 199
+        },
+        "water": {
+          "n": 582,
+          "after1": {
+            "n": 582,
+            "alive": 579
+          },
+          "after7": {
+            "n": 582,
+            "alive": 348
+          },
+          "at60": 143
+        },
+        "food": {
+          "n": 235,
+          "after1": {
+            "n": 235,
+            "alive": 211
+          },
+          "after7": {
+            "n": 235,
+            "alive": 139
+          },
+          "at60": 58
+        },
+        "pairs": {
+          "all": {
+            "n": 32,
+            "given": {
+              "after1": {
+                "donor": 32,
+                "recipient": 31
+              },
+              "after7": {
+                "donor": 16,
+                "recipient": 20
+              }
+            },
+            "refused": {
+              "after1": {
+                "donor": 32,
+                "recipient": 30
+              },
+              "after7": {
+                "donor": 18,
+                "recipient": 16
+              }
+            },
+            "donor7": {
+              "onlyGiven": 3,
+              "onlyRefused": 5
+            },
+            "recipient7": {
+              "onlyGiven": 8,
+              "onlyRefused": 4
+            }
+          },
+          "last": {
+            "n": 16,
+            "given": {
+              "after1": {
+                "donor": 16,
+                "recipient": 15
+              },
+              "after7": {
+                "donor": 6,
+                "recipient": 9
+              }
+            },
+            "refused": {
+              "after1": {
+                "donor": 16,
+                "recipient": 14
+              },
+              "after7": {
+                "donor": 6,
+                "recipient": 7
+              }
+            },
+            "donor7": {
+              "onlyGiven": 2,
+              "onlyRefused": 2
+            },
+            "recipient7": {
+              "onlyGiven": 4,
+              "onlyRefused": 2
+            }
+          },
+          "spare": {
+            "n": 16,
+            "given": {
+              "after1": {
+                "donor": 16,
+                "recipient": 16
+              },
+              "after7": {
+                "donor": 10,
+                "recipient": 11
+              }
+            },
+            "refused": {
+              "after1": {
+                "donor": 16,
+                "recipient": 16
+              },
+              "after7": {
+                "donor": 12,
+                "recipient": 9
+              }
+            },
+            "donor7": {
+              "onlyGiven": 1,
+              "onlyRefused": 3
+            },
+            "recipient7": {
+              "onlyGiven": 4,
+              "onlyRefused": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": "달빛섬",
+      "none": {
+        "at30": 455,
+        "preWinter": 454,
+        "at60": 270,
+        "boost": {
+          "water": 271,
+          "food": 435,
+          "both": 435
+        },
+        "whole": {
+          "waterSeekerTicks": 324775,
+          "crowdedTicks": 46755,
+          "emptyTicks": 474,
+          "peak": 10,
+          "foodStock": 9340594,
+          "foodCap": 75005345,
+          "waterConflicts": 234,
+          "users": 10104,
+          "gathered": 52594,
+          "personTicks": 2685001,
+          "foodConflicts": 12298,
+          "otherConflicts": 223,
+          "hungerDeaths": 36,
+          "thirstDeaths": 694,
+          "activeSources": 202,
+          "foodSeekerTicks": 438967,
+          "emptyFoodTicks": 20870
+        },
+        "early": {
+          "waterSeekerTicks": 187916,
+          "crowdedTicks": 38803,
+          "emptyTicks": 469,
+          "peak": 10,
+          "foodStock": 5314202,
+          "foodCap": 43931425,
+          "waterConflicts": 232,
+          "users": 7466,
+          "gathered": 29308,
+          "personTicks": 1493563,
+          "foodConflicts": 7968,
+          "otherConflicts": 223,
+          "hungerDeaths": 6,
+          "thirstDeaths": 539,
+          "activeSources": 195,
+          "foodSeekerTicks": 255072,
+          "emptyFoodTicks": 13246
+        },
+        "late": {
+          "waterSeekerTicks": 136859,
+          "crowdedTicks": 7952,
+          "emptyTicks": 5,
+          "peak": 3,
+          "foodStock": 4026392,
+          "foodCap": 31073920,
+          "waterConflicts": 2,
+          "users": 4908,
+          "gathered": 23286,
+          "personTicks": 1191438,
+          "foodConflicts": 4330,
+          "otherConflicts": 0,
+          "hungerDeaths": 30,
+          "thirstDeaths": 155,
+          "activeSources": 202,
+          "foodSeekerTicks": 183895,
+          "emptyFoodTicks": 7624
+        },
+        "winter": {
+          "waterSeekerTicks": 61313,
+          "crowdedTicks": 4173,
+          "emptyTicks": 0,
+          "peak": 3,
+          "foodStock": 717267,
+          "foodCap": 14134680,
+          "waterConflicts": 0,
+          "users": 2806,
+          "gathered": 10074,
+          "personTicks": 543655,
+          "foodConflicts": 3203,
+          "otherConflicts": 0,
+          "hungerDeaths": 29,
+          "thirstDeaths": 150,
+          "activeSources": 197,
+          "foodSeekerTicks": 116425,
+          "emptyFoodTicks": 6045
+        }
+      },
+      "both": {
+        "at30": 524,
+        "preWinter": 522,
+        "at60": 205,
+        "boost": {
+          "water": 196,
+          "food": 506,
+          "both": 506
+        },
+        "whole": {
+          "waterSeekerTicks": 418504,
+          "crowdedTicks": 99067,
+          "emptyTicks": 2323,
+          "peak": 32,
+          "foodStock": 9925055,
+          "foodCap": 97495960,
+          "waterConflicts": 1116,
+          "users": 12641,
+          "gathered": 59066,
+          "personTicks": 2999151,
+          "foodConflicts": 16615,
+          "otherConflicts": 159,
+          "hungerDeaths": 80,
+          "thirstDeaths": 715,
+          "activeSources": 202,
+          "foodSeekerTicks": 554291,
+          "emptyFoodTicks": 29481
+        },
+        "early": {
+          "waterSeekerTicks": 255923,
+          "crowdedTicks": 84788,
+          "emptyTicks": 2319,
+          "peak": 32,
+          "foodStock": 6535064,
+          "foodCap": 60185925,
+          "waterConflicts": 1114,
+          "users": 9334,
+          "gathered": 33851,
+          "personTicks": 1701292,
+          "foodConflicts": 10895,
+          "otherConflicts": 159,
+          "hungerDeaths": 18,
+          "thirstDeaths": 458,
+          "activeSources": 202,
+          "foodSeekerTicks": 332792,
+          "emptyFoodTicks": 19024
+        },
+        "late": {
+          "waterSeekerTicks": 162581,
+          "crowdedTicks": 14279,
+          "emptyTicks": 4,
+          "peak": 4,
+          "foodStock": 3389991,
+          "foodCap": 37310035,
+          "waterConflicts": 2,
+          "users": 5945,
+          "gathered": 25215,
+          "personTicks": 1297859,
+          "foodConflicts": 5720,
+          "otherConflicts": 0,
+          "hungerDeaths": 62,
+          "thirstDeaths": 257,
+          "activeSources": 202,
+          "foodSeekerTicks": 221499,
+          "emptyFoodTicks": 10457
+        },
+        "winter": {
+          "waterSeekerTicks": 67783,
+          "crowdedTicks": 6205,
+          "emptyTicks": 1,
+          "peak": 4,
+          "foodStock": 510319,
+          "foodCap": 15711090,
+          "waterConflicts": 1,
+          "users": 3083,
+          "gathered": 9972,
+          "personTicks": 555788,
+          "foodConflicts": 3834,
+          "otherConflicts": 0,
+          "hungerDeaths": 62,
+          "thirstDeaths": 255,
+          "activeSources": 200,
+          "foodSeekerTicks": 133197,
+          "emptyFoodTicks": 7856
+        }
+      },
+      "keepLast": {
+        "at30": 523,
+        "at60": 204,
+        "water": 7122,
+        "food": 3226
+      },
+      "donors": {
+        "all": {
+          "n": 829,
+          "after1": {
+            "n": 829,
+            "alive": 807
+          },
+          "after7": {
+            "n": 829,
+            "alive": 543
+          },
+          "at60": 205
+        },
+        "last": {
+          "n": 23,
+          "after1": {
+            "n": 23,
+            "alive": 22
+          },
+          "after7": {
+            "n": 23,
+            "alive": 12
+          },
+          "at60": 3
+        },
+        "spare": {
+          "n": 806,
+          "after1": {
+            "n": 806,
+            "alive": 785
+          },
+          "after7": {
+            "n": 806,
+            "alive": 531
+          },
+          "at60": 202
+        },
+        "water": {
+          "n": 610,
+          "after1": {
+            "n": 610,
+            "alive": 607
+          },
+          "after7": {
+            "n": 610,
+            "alive": 404
+          },
+          "at60": 153
+        },
+        "food": {
+          "n": 219,
+          "after1": {
+            "n": 219,
+            "alive": 200
+          },
+          "after7": {
+            "n": 219,
+            "alive": 139
+          },
+          "at60": 52
+        },
+        "pairs": {
+          "all": {
+            "n": 32,
+            "given": {
+              "after1": {
+                "donor": 31,
+                "recipient": 32
+              },
+              "after7": {
+                "donor": 19,
+                "recipient": 19
+              }
+            },
+            "refused": {
+              "after1": {
+                "donor": 31,
+                "recipient": 29
+              },
+              "after7": {
+                "donor": 19,
+                "recipient": 14
+              }
+            },
+            "donor7": {
+              "onlyGiven": 5,
+              "onlyRefused": 5
+            },
+            "recipient7": {
+              "onlyGiven": 6,
+              "onlyRefused": 1
+            }
+          },
+          "last": {
+            "n": 16,
+            "given": {
+              "after1": {
+                "donor": 15,
+                "recipient": 16
+              },
+              "after7": {
+                "donor": 8,
+                "recipient": 7
+              }
+            },
+            "refused": {
+              "after1": {
+                "donor": 15,
+                "recipient": 13
+              },
+              "after7": {
+                "donor": 7,
+                "recipient": 5
+              }
+            },
+            "donor7": {
+              "onlyGiven": 3,
+              "onlyRefused": 2
+            },
+            "recipient7": {
+              "onlyGiven": 2,
+              "onlyRefused": 0
+            }
+          },
+          "spare": {
+            "n": 16,
+            "given": {
+              "after1": {
+                "donor": 16,
+                "recipient": 16
+              },
+              "after7": {
+                "donor": 11,
+                "recipient": 12
+              }
+            },
+            "refused": {
+              "after1": {
+                "donor": 16,
+                "recipient": 16
+              },
+              "after7": {
+                "donor": 12,
+                "recipient": 9
+              }
+            },
+            "donor7": {
+              "onlyGiven": 2,
+              "onlyRefused": 3
+            },
+            "recipient7": {
+              "onlyGiven": 4,
+              "onlyRefused": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": "솔바람",
+      "none": {
+        "at30": 368,
+        "preWinter": 364,
+        "at60": 161,
+        "boost": {
+          "water": 170,
+          "food": 327,
+          "both": 347
+        },
+        "whole": {
+          "waterSeekerTicks": 282896,
+          "crowdedTicks": 39432,
+          "emptyTicks": 231,
+          "peak": 7,
+          "foodStock": 5484733,
+          "foodCap": 54299410,
+          "waterConflicts": 92,
+          "users": 8822,
+          "gathered": 44511,
+          "personTicks": 2290016,
+          "foodConflicts": 11074,
+          "otherConflicts": 360,
+          "hungerDeaths": 47,
+          "thirstDeaths": 792,
+          "activeSources": 159,
+          "foodSeekerTicks": 408382,
+          "emptyFoodTicks": 18722
+        },
+        "early": {
+          "waterSeekerTicks": 173082,
+          "crowdedTicks": 31895,
+          "emptyTicks": 200,
+          "peak": 7,
+          "foodStock": 3454399,
+          "foodCap": 33322725,
+          "waterConflicts": 79,
+          "users": 6763,
+          "gathered": 26326,
+          "personTicks": 1351997,
+          "foodConflicts": 7518,
+          "otherConflicts": 360,
+          "hungerDeaths": 6,
+          "thirstDeaths": 626,
+          "activeSources": 158,
+          "foodSeekerTicks": 248845,
+          "emptyFoodTicks": 12492
+        },
+        "late": {
+          "waterSeekerTicks": 109814,
+          "crowdedTicks": 7537,
+          "emptyTicks": 31,
+          "peak": 5,
+          "foodStock": 2030334,
+          "foodCap": 20976685,
+          "waterConflicts": 13,
+          "users": 3859,
+          "gathered": 18185,
+          "personTicks": 938019,
+          "foodConflicts": 3556,
+          "otherConflicts": 0,
+          "hungerDeaths": 41,
+          "thirstDeaths": 166,
+          "activeSources": 159,
+          "foodSeekerTicks": 159537,
+          "emptyFoodTicks": 6230
+        },
+        "winter": {
+          "waterSeekerTicks": 48716,
+          "crowdedTicks": 3980,
+          "emptyTicks": 28,
+          "peak": 5,
+          "foodStock": 297260,
+          "foodCap": 9277080,
+          "waterConflicts": 11,
+          "users": 2107,
+          "gathered": 7581,
+          "personTicks": 417248,
+          "foodConflicts": 2600,
+          "otherConflicts": 0,
+          "hungerDeaths": 41,
+          "thirstDeaths": 159,
+          "activeSources": 157,
+          "foodSeekerTicks": 97785,
+          "emptyFoodTicks": 4957
+        }
+      },
+      "both": {
+        "at30": 409,
+        "preWinter": 407,
+        "at60": 131,
+        "boost": {
+          "water": 139,
+          "food": 373,
+          "both": 378
+        },
+        "whole": {
+          "waterSeekerTicks": 346096,
+          "crowdedTicks": 77268,
+          "emptyTicks": 698,
+          "peak": 10,
+          "foodStock": 5743169,
+          "foodCap": 66522455,
+          "waterConflicts": 309,
+          "users": 10219,
+          "gathered": 47637,
+          "personTicks": 2436879,
+          "foodConflicts": 14593,
+          "otherConflicts": 166,
+          "hungerDeaths": 67,
+          "thirstDeaths": 802,
+          "activeSources": 160,
+          "foodSeekerTicks": 501010,
+          "emptyFoodTicks": 26436
+        },
+        "early": {
+          "waterSeekerTicks": 219387,
+          "crowdedTicks": 65002,
+          "emptyTicks": 611,
+          "peak": 10,
+          "foodStock": 4155223,
+          "foodCap": 42357260,
+          "waterConflicts": 265,
+          "users": 7863,
+          "gathered": 28589,
+          "personTicks": 1452492,
+          "foodConflicts": 10053,
+          "otherConflicts": 166,
+          "hungerDeaths": 13,
+          "thirstDeaths": 578,
+          "activeSources": 160,
+          "foodSeekerTicks": 317465,
+          "emptyFoodTicks": 18303
+        },
+        "late": {
+          "waterSeekerTicks": 126709,
+          "crowdedTicks": 12266,
+          "emptyTicks": 87,
+          "peak": 5,
+          "foodStock": 1587946,
+          "foodCap": 24165195,
+          "waterConflicts": 44,
+          "users": 4544,
+          "gathered": 19048,
+          "personTicks": 984387,
+          "foodConflicts": 4540,
+          "otherConflicts": 0,
+          "hungerDeaths": 54,
+          "thirstDeaths": 224,
+          "activeSources": 160,
+          "foodSeekerTicks": 183545,
+          "emptyFoodTicks": 8133
+        },
+        "winter": {
+          "waterSeekerTicks": 50760,
+          "crowdedTicks": 4888,
+          "emptyTicks": 31,
+          "peak": 5,
+          "foodStock": 222536,
+          "foodCap": 9703910,
+          "waterConflicts": 14,
+          "users": 2233,
+          "gathered": 7173,
+          "personTicks": 406286,
+          "foodConflicts": 2759,
+          "otherConflicts": 0,
+          "hungerDeaths": 54,
+          "thirstDeaths": 222,
+          "activeSources": 156,
+          "foodSeekerTicks": 102613,
+          "emptyFoodTicks": 5673
+        }
+      },
+      "keepLast": {
+        "at30": 402,
+        "at60": 128,
+        "water": 6237,
+        "food": 3137
+      },
+      "donors": {
+        "all": {
+          "n": 797,
+          "after1": {
+            "n": 797,
+            "alive": 780
+          },
+          "after7": {
+            "n": 797,
+            "alive": 448
+          },
+          "at60": 131
+        },
+        "last": {
+          "n": 27,
+          "after1": {
+            "n": 27,
+            "alive": 27
+          },
+          "after7": {
+            "n": 27,
+            "alive": 13
+          },
+          "at60": 2
+        },
+        "spare": {
+          "n": 770,
+          "after1": {
+            "n": 770,
+            "alive": 753
+          },
+          "after7": {
+            "n": 770,
+            "alive": 435
+          },
+          "at60": 129
+        },
+        "water": {
+          "n": 546,
+          "after1": {
+            "n": 546,
+            "alive": 546
+          },
+          "after7": {
+            "n": 546,
+            "alive": 304
+          },
+          "at60": 95
+        },
+        "food": {
+          "n": 251,
+          "after1": {
+            "n": 251,
+            "alive": 234
+          },
+          "after7": {
+            "n": 251,
+            "alive": 144
+          },
+          "at60": 36
+        },
+        "pairs": {
+          "all": {
+            "n": 32,
+            "given": {
+              "after1": {
+                "donor": 30,
+                "recipient": 32
+              },
+              "after7": {
+                "donor": 13,
+                "recipient": 10
+              }
+            },
+            "refused": {
+              "after1": {
+                "donor": 30,
+                "recipient": 30
+              },
+              "after7": {
+                "donor": 16,
+                "recipient": 17
+              }
+            },
+            "donor7": {
+              "onlyGiven": 3,
+              "onlyRefused": 6
+            },
+            "recipient7": {
+              "onlyGiven": 2,
+              "onlyRefused": 9
+            }
+          },
+          "last": {
+            "n": 16,
+            "given": {
+              "after1": {
+                "donor": 16,
+                "recipient": 16
+              },
+              "after7": {
+                "donor": 7,
+                "recipient": 5
+              }
+            },
+            "refused": {
+              "after1": {
+                "donor": 16,
+                "recipient": 14
+              },
+              "after7": {
+                "donor": 8,
+                "recipient": 8
+              }
+            },
+            "donor7": {
+              "onlyGiven": 2,
+              "onlyRefused": 3
+            },
+            "recipient7": {
+              "onlyGiven": 2,
+              "onlyRefused": 5
+            }
+          },
+          "spare": {
+            "n": 16,
+            "given": {
+              "after1": {
+                "donor": 14,
+                "recipient": 16
+              },
+              "after7": {
+                "donor": 6,
+                "recipient": 5
+              }
+            },
+            "refused": {
+              "after1": {
+                "donor": 14,
+                "recipient": 16
+              },
+              "after7": {
+                "donor": 8,
+                "recipient": 9
+              }
+            },
+            "donor7": {
+              "onlyGiven": 1,
+              "onlyRefused": 3
+            },
+            "recipient7": {
+              "onlyGiven": 0,
+              "onlyRefused": 4
+            }
+          }
+        }
+      }
+    }
+  ]
+}
