@@ -28,7 +28,7 @@ function observe(w:World,alive:number) {
 }
 
 function trial(seed:string,arm:'B'|'E') {
-  const settings={generations:true,wildlife:arm==='E',disasters:arm==='B'}
+  const settings={politics:false,generations:true,wildlife:arm==='E',disasters:arm==='B'}
   const rows:ReturnType<typeof observe>[]=[]
   // run() advances one day at a time via step(), validating physical stocks
   // independently of the engine's flow counters after each day.

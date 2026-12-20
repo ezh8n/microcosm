@@ -113,7 +113,7 @@ export function century(seed:string,years:number) {
       map,inventory,gini:round(gini(assets)),settlement:settlement(w),moves:w.relief.counts.migrate,
       disasters:w.env.next-1,repairs:w.relief.counts.repair,rate,heapMiB:round(process.memoryUsage().heapUsed/1048576)}
   }
-  const history=run(seed,30,years*YEAR,{},(w,alive)=>{
+  const history=run(seed,30,years*YEAR,{politics:false},(w,alive)=>{
     end=w
     homes.update(w)
     if(w.env.next-1!==incidents.length) {

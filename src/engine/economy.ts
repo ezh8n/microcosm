@@ -1,3 +1,4 @@
+import { pact } from './politics.ts'
 import { DAYS_PER_SEASON, TICKS_PER_DAY, type Flow, type FlowKind, type Item, type Offer, type Resident, type World } from './types.ts'
 import { CAPACITY, distance, ITEMS, tile } from './rules.ts'
 import { createLog } from './history.ts'
@@ -81,6 +82,7 @@ export function inherit(w:World,p:Resident) {
         if (p.inventory[item]) p.inventory[item]--
         else p.account.pantry--
         r.account.inherited++
+        if (item==='water') probes.get(w)?.onWaterTransfer?.(r,p,'inherit')
         w.economy.totals.inherited++
         received.set(r,(received.get(r)??0)+1)
         placed=true
@@ -135,11 +137,13 @@ function propose(w:World,p:Resident,index:SpatialIndex,outgoing:Map<number,numbe
   let best=0, offer:Offer|undefined
   for (const q of peers) {
     if (q.age<12 || outgoing.get(q.id)===p.id || p.account.regulars.some(r=>r.id===q.id && w.tick-r.tick<24)) continue
+    const pactStatus=pact(w,p,q)
+    const preference=pactStatus==='trade'?7:pactStatus==='conflict'?-24:0
     for (const want of wants) {
       if (!surplus(q,want)) continue
       for (const give of offers) {
         if (want===give || q.inventory[give]>=CAPACITY[give] || q.inventory[give]>1) continue
-        const score=value(p,give,want,q.id)-distance(p,q)*2-12*q.inventory[give]
+        const score=value(p,give,want,q.id)+preference-distance(p,q)*2-12*q.inventory[give]
         if (score>best) {
           best=score
           offer={from:p.id,to:q.id,give,want,due:w.tick+1}
@@ -172,7 +176,8 @@ function exchange(w:World,o:Offer) {
     totals.expired++
     return
   }
-  if (a.account.regulars.some(r=>r.id===b.id && w.tick-r.tick<24) || value(a,give,want,b.id)<=0 || value(b,want,give,a.id)<=0 || benefit(b,give)<21 || benefit(a,want)<21) {
+  const reluctance=pact(w,a,b)==='conflict'?24:0
+  if (a.account.regulars.some(r=>r.id===b.id && w.tick-r.tick<24) || value(a,give,want,b.id)<=reluctance || value(b,want,give,a.id)<=reluctance || benefit(b,give)<21 || benefit(a,want)<21) {
     totals.declined++
     log(w,'decline',a,b,give,1,'각자의 필요와 신뢰를 따져 보니 서로에게 이로운 조건이 아니었습니다.',want)
     return
@@ -181,6 +186,8 @@ function exchange(w:World,o:Offer) {
   b.inventory[give]++
   b.inventory[want]--
   a.inventory[want]++
+  if (give==='water') probes.get(w)?.onWaterTransfer?.(b,a,'trade')
+  if (want==='water') probes.get(w)?.onWaterTransfer?.(a,b,'trade')
   const repeatA=remember(w,a,b.id),repeatB=remember(w,b,a.id)
   totals.trades++
   if (repeatA || repeatB) totals.repeated++

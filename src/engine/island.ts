@@ -1,6 +1,7 @@
 import { Resource, SIZE, Terrain, type Resident, type World } from './types.ts'
 import { RESOURCE_MAX, distance, emptyStock, point, tile } from './rules.ts'
 import { random, seedOf } from './random.ts'
+import { createCivic, type CivicOptions } from './civic.ts'
 import { createFauna } from './fauna.ts'
 import { populateAnimals } from './animals.ts'
 import { createEnvironment, createRelief, createSafety, settings, type NatureOptions } from './ecology.ts'
@@ -108,7 +109,7 @@ function spawn(w: World, count: number) {
     inventory.food = Math.floor(random(w) * 3)
     inventory.water = Math.floor(random(w) * 3)
     const p: Omit<Resident, 'life'> = {
-      ...pos, pets:[], safety:createSafety(), account:createAccount(), id: i + 1, name: names[i % names.length] + (i < names.length ? '' : Math.floor(i / names.length) + 1),
+      ...pos, group:null,pets:[], safety:createSafety(), account:createAccount(), id: i + 1, name: names[i % names.length] + (i < names.length ? '' : Math.floor(i / names.length) + 1),
       age: 16 + Math.floor(random(w) * 40), health: 100,
       hunger: Math.floor(random(w) * 56), thirst: Math.floor(random(w) * 58), fatigue: Math.floor(random(w) * 55),
       inventory, action: 'explore', reason: '주변에 먹을거리와 쉴 곳이 있는지 살펴봅니다.',
@@ -118,13 +119,13 @@ function spawn(w: World, count: number) {
   }
 }
 
-export function createWorld(seed: string, population = 30, options: Partial<Options & NatureOptions> = {}): World {
+export function createWorld(seed: string, population = 30, options: Partial<Options & NatureOptions & CivicOptions> = {}): World {
   if (!Number.isInteger(population) || population < 1 || population > 1000) {
     throw new RangeError('초기 주민 수는 1~1000명이어야 합니다.')
   }
   const w: World = {
     nature:settings(options), env:createEnvironment(seedOf('environment:'+seed)), relief:createRelief(),
-    seed, tick: 0, version: 7, fauna:createFauna(), economy:createEconomy(), founders: population, rng: seedOf(seed), social: createSocial(seed,options),
+    seed, tick: 0, version: 8, civic:createCivic(options), fauna:createFauna(), economy:createEconomy(), founders: population, rng: seedOf(seed), social: createSocial(seed,options),
     terrain: new Uint8Array(SIZE ** 2), resource: new Uint8Array(SIZE ** 2), amount: new Uint8Array(SIZE ** 2),
     residents: [], houses: [], depleted: [], events: [], weather: '맑음', temperature: 17,
     totals: { gathered: emptyStock(), regrown: emptyStock(), consumed: emptyStock(), steps: 0 },

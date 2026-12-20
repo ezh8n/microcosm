@@ -2,6 +2,7 @@ import { MAX_ACTIVE, MAX_RESIDENTS, TICKS_PER_DAY, TICKS_PER_YEAR,
   type Life, type LifeEntry, type Resident, type World } from './types.ts'
 import { distance, emptyStock, tile } from './rules.ts'
 import { environmentalDraw, seedOf } from './random.ts'
+import { probes } from './probes.ts'
 import { createSafety } from './ecology.ts'
 import { createAccount } from './wealth.ts'
 import { createMind } from './mind.ts'
@@ -144,7 +145,7 @@ function welcome(w:World,a:Resident,b:Resident,index:SpatialIndex) {
     lifespan:clamp(inherited(a.life.lifespan,b.life.lifespan,8),62,96),
   }
   const child:Resident = {
-    pets:[],safety:createSafety(),account:createAccount(),id,name:names[n%names.length]+(n<names.length?'':Math.floor(n/names.length)+1),
+    group:null,pets:[],safety:createSafety(),account:createAccount(),id,name:names[n%names.length]+(n<names.length?'':Math.floor(n/names.length)+1),
     age:0,health:100,hunger:0,thirst:0,fatigue:0,inventory:emptyStock(),x:a.x,y:a.y,
     mind,life,home:null,plan:null,until:w.tick+1,action:'rest',spring:null,
     reason:'가족 곁에서 첫날을 보냅니다.',
@@ -154,6 +155,7 @@ function welcome(w:World,a:Resident,b:Resident,index:SpatialIndex) {
     const source = a.inventory[item]>=b.inventory[item] ? a : b
     source.inventory[item]--
     child.inventory[item]++
+    if (item==='water') probes.get(w)?.onWaterTransfer?.(child,source,'birth')
   }
   w.residents.push(child)
   index.add(child)
@@ -209,6 +211,7 @@ export function tend(w:World,p:Resident,index:SpatialIndex) {
       if (p.inventory[item] || p[need]<25 || q.inventory[item]<1 || (q.inventory[item]===1 && q[need]>=35)) continue
       p.inventory[item]++
       q.inventory[item]--
+      if (item==='water') probes.get(w)?.onWaterTransfer?.(p,q,'care')
       if (++p.life.care===3) {
         const text=q.name+'의 첫 돌봄'
         const cause=p.name+'의 '+(item==='water'?'물이':'열매가')+' 떨어져 한 단위를 건넸습니다.'

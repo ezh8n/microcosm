@@ -8,7 +8,7 @@ export interface NatureOptions {
   wildlife:boolean; bears:number; dogs:number; taming:boolean; domestication:boolean; disasters:boolean; frequency:number; intensity:number; recovery:number; experiment:boolean
 }
 export const defaults:NatureOptions={wildlife:true,bears:6,dogs:18,taming:true,domestication:true,disasters:true,frequency:1,intensity:1,recovery:1,experiment:false}
-export const M4_OPTIONS={disasters:false,wildlife:false}
+export const M4_OPTIONS={disasters:false,wildlife:false,politics:false}
 export function settings(input:Partial<NatureOptions> & {legacy?:boolean;generations?:boolean;skills?:boolean}):NatureOptions {
   const config={...defaults}
   for(const key of Object.keys(defaults) as (keyof NatureOptions)[]){

@@ -1,3 +1,4 @@
+import type { Civic } from './civic.ts'
 import type { Fauna } from './fauna.ts'
 import type { NatureOptions, Environment, Relief, Safety } from './ecology.ts'
 export const SIZE = 256
@@ -129,6 +130,7 @@ export interface Economy {
     deposited:number; withdrawn:number; redistributed:number; inherited:number }
 }
 export interface Resident extends Point {
+  group:number|null
   pets:{id:number;trust:number;tick:number;contacts:number}[]
   safety: Safety
   account: Account
@@ -153,7 +155,8 @@ export interface House extends Point { id: number; owner: number | null; integri
 export interface WorldEvent extends Point {
   id: number
   tick: number
-  kind: 'start' | 'build' | 'death' | 'gather' | 'season' | 'weather' | 'other' | SocialKind | 'partner' | 'birth' | 'adult' | 'care' | 'learn' | FlowKind | 'disaster' | 'response' | 'animal'
+  kind: 'start' | 'build' | 'death' | 'gather' | 'season' | 'weather' | 'other' | SocialKind | 'partner' | 'birth' | 'adult' | 'care' | 'learn' | FlowKind | 'disaster' | 'response' | 'animal' | 'politics'
+  group?:number
   animal?:number
   bond?:boolean
   incident?:number
@@ -165,7 +168,8 @@ export interface WorldEvent extends Point {
   resource?: Item
 }
 export interface World {
-  version: 7
+  version: 8
+  civic:Civic
   fauna:Fauna
   nature: NatureOptions
   env: Environment

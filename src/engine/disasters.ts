@@ -1,8 +1,10 @@
+import { damageStores } from './provisions.ts'
 import { Resource, SIZE, Terrain, TICKS_PER_DAY, type Point, type World } from './types.ts'
 import { hazardLabels, type Disaster, type Hazard } from './ecology.ts'
 import { ITEMS, RESOURCE_MAX, emptyStock, point, tile } from './rules.ts'
 import { environmentalDraw as draw } from './random.ts'
 import { createLog } from './history.ts'
+import { probes } from './probes.ts'
 
 // Radius, active ticks, recovery ticks, and damage sensitivity of a wooden house.
 // Recovery is local environmental recovery. Structural repairs need resident labour.
@@ -253,7 +255,7 @@ function spread(w:World) {
     }
     const active=d.ended===null
     const recession=Math.min(1,(d.duration-age)/(d.duration*.3))
-    const contaminates=k==='typhoon' || k==='flood' || k==='quake'
+    const contaminates=(k==='typhoon' || k==='flood' || k==='quake') && !probes.get(w)?.noWaterPollution
     const damage=new Map<number,number>()
     const footprintCells=footprint(w,d)
     for(let j=0;j<footprintCells.length;j++) {
@@ -276,7 +278,7 @@ function spread(w:World) {
       if((k==='cold'||k==='drought') && (w.resource[i]===Resource.Food || w.resource[i]===Resource.Water))
         e.scar[i]=Math.max(e.scar[i],Math.ceil(severity*residual*.75))
     }
-    if (damage.size) hitHouse(w,d,damage)
+    if (damage.size) { hitHouse(w,d,damage); damageStores(w,damage) }
   }
 }
 

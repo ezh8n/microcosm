@@ -4,6 +4,7 @@ import { BEDS, VISION, distance, point, tile, walkable } from './rules.ts'
 import { createLog } from './history.ts'
 import { record } from './life.ts'
 import { experience, bondTo } from './social.ts'
+import { probes } from './probes.ts'
 import { route, type SpatialIndex } from './spatial.ts'
 
 const names={...hazardLabels,bear:'곰'}
@@ -87,13 +88,16 @@ export function responseStep(w:World,index:SpatialIndex) {
   for (const note of inbox) {
     if (note.due>w.tick) { inbox[kept++]=note; continue }
     const p=w.residents[note.from-1], q=w.residents[note.to-1], m=note.memory
-    if (!w.social.options.information || !p.health || !q.health || distance(p,q)>4 ||
+    const team=p.group && p.group===q.group && w.civic.dispatches.some(a=>a.due===w.tick && a.from===p.id && a.to===q.id && a.group===p.group)
+    const reach=team && w.civic.groups[p.group!-1].leader===p.id?7:4
+    if (!w.social.options.information || !p.health || !q.health || distance(p,q)>reach ||
         q.safety.scars.some(a=>same(m,a)) || trust(q,p)<-25) continue
     const lesson=w.tick-m.tick>=TICKS_PER_DAY
     if (lesson && !p.life.children.includes(q.id)) continue
     const reason=lesson?'자녀에게 예전의 위험 지역을 알려 줍니다.':names[m.kind]+' 위험을 보고 가까운 사람을 부릅니다.'
     const result=q.name+'에게 '+names[m.kind]+' 위험 지역 ('+m.x+', '+m.y+')을 알려 주었습니다.'
     const event=stamp(w,p,'warn',m,reason,result,q)
+    if(team)w.civic.escorts++
     const severity=Math.round(m.severity*.8)
     remember(q,{...m,event,from:p.id,severity})
     if (!lesson) q.safety.fear=Math.max(q.safety.fear,severity)
@@ -190,7 +194,8 @@ function evacuate(w:World,p:Resident,index:SpatialIndex,m:RiskMemory,here:number
   const bear=m.kind==='bear'
   const neighbors=index.neighbors(w,p,2)
   const guide=neighbors.find(q=>q.safety.goal!==null && w.tick-q.safety.at<8 &&
-    (kin(p,q) || trust(p,q)>=5 || p.home && q.home===p.home))
+    (kin(p,q) || trust(p,q)>=5 || p.home && q.home===p.home ||
+      (w.civic.options.collective && p.group && p.group===q.group && trust(p,q)>=0)))
   const rally=guide && point(guide.safety.goal!)
   let next=here,best=-Infinity
   // Each candidate is one physical step. A diagonal cannot cut a river bend.
@@ -272,6 +277,7 @@ function aid(w:World,p:Resident,index:SpatialIndex,m:RiskMemory) {
     if (Math.max(q.thirst,q.hunger)<30 || q.inventory[item] || p.inventory[item]<2) continue
     q.inventory[item]++
     p.inventory[item]--
+    if (item==='water') probes.get(w)?.onWaterTransfer?.(q,p,'relief')
     p.reason=q.name+'의 피난에 필요한 '+(item==='food'?'열매':'물')+' 한 개를 나눴습니다.'
     stamp(w,p,'assist',m,'재해를 겪은 이웃이 필요한 물품을 갖고 있지 않습니다.',p.reason,q)
     cancel(p,index)
@@ -401,6 +407,7 @@ function joinForager(w:World,p:Resident,index:SpatialIndex,m:RiskMemory) {
       w.resource[i]===Resource.Water ? p.inventory.water>=3 : true) continue
     if ((kin(p,q)?55:0)+trust(p,q)+p.mind.traits.reciprocity*.6+p.safety.fear*.4<42) continue
     const path=route(w,p,i)
+    if (w.resource[i]===Resource.Water) probes.get(w)?.onWater?.(p,path?.length?'path':'noPath',i)
     if (!path?.length) continue
     p.plan={goal:'gather',route:path,target:i}
     index.reservations[i]++

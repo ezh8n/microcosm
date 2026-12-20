@@ -113,7 +113,7 @@ function tally(w:World) {
 // Non-intervened runs continue without reloading. Each toggle starts from
 // the same serialized post-bond world. Random streams remain inside the world.
 function run(seed:string,arm:Arm){
-  const t=performance.now(),w=createWorld(seed,1000,arms[arm])
+  const t=performance.now(),w=createWorld(seed,1000,{...arms[arm],politics:false})
   const initial=sample(w),winter=exposure(),annual=exposure(),risk=watch()
   const sky:string[]=[]
   let heap=0,rss=0,checkpoint:World|undefined

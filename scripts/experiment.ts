@@ -1,3 +1,4 @@
+import type { CivicOptions } from '../src/engine/civic.ts'
 import type { NatureOptions } from '../src/engine/ecology.ts'
 import { parseArgs } from 'node:util'
 import { M3_OPTIONS, PANTRY_CAP } from '../src/engine/wealth.ts'
@@ -79,6 +80,12 @@ export function sample(world: World, initial?: { map: Stock; inventory: Stock })
     }
     richest = Math.max(richest, load)
   }
+  for(const item of ['food','water'] as const) {
+    const c=world.civic
+    const stored=c.groups.reduce((n,g)=>n+g.store[item],0)
+    if(stored!==c.deposited[item]-c.withdrawn[item]-c.lost[item])fail('공동 창고 수지 오류')
+    inventory[item]+=stored
+  }
   const entries=world.economy.totals
   if (entries.trades+entries.declined+entries.expired+world.economy.pending.length!==entries.offered) fail('교환 제안 수지 불일치')
   const { gathered, regrown, consumed } = world.totals
@@ -90,7 +97,7 @@ export function sample(world: World, initial?: { map: Stock; inventory: Stock })
     map[item] = byType[resources[item]]
     if (!initial) continue
     if (map[item] !== initial.map[item] + regrown[item] - gathered[item] - world.env.losses[item] - world.fauna.eaten[item]) fail(`${item} 지도 수지 불일치`)
-    if (inventory[item] !== initial.inventory[item] + gathered[item] - consumed[item] - (item==='food'?world.env.pantryLost:0)) fail(`${item} 소지품 수지 불일치`)
+    if (inventory[item] !== initial.inventory[item] + gathered[item] - consumed[item] - (item==='food'||item==='water'?world.civic.lost[item]:0) - (item==='food'?world.env.pantryLost:0)) fail(`${item} 소지품 수지 불일치`)
   }
   return { map, inventory, alive, richest, dehydratedAtDeath }
 }
@@ -117,7 +124,7 @@ export function socialMeasures(w: World) {
 }
 
 export function run(seed: string, population: number, ticks: number,
-  settings: Partial<Options & NatureOptions> = {}, observe?: (world: World, alive: number) => void) {
+  settings: Partial<Options & NatureOptions & CivicOptions> = {}, observe?: (world: World, alive: number) => void) {
   const started = performance.now()
   const world = createWorld(seed, population, settings)
   const setupMs = performance.now() - started

@@ -1,6 +1,8 @@
 import { Resource, TICKS_PER_YEAR, DAYS_PER_SEASON, SIZE, Terrain, TICKS_PER_DAY,
   type House, type Item, type Resident, type World } from './types.ts'
 import { CAPACITY, ITEMS, ITEM_LABELS, RESOURCE_MAX, BEDS, tile } from './rules.ts'
+import { leaveOnDeath, politicsStep } from './politics.ts'
+import { provisionStep } from './provisions.ts'
 import { decide, buildable } from './decide.ts'
 import { environmentalDraw, random } from './random.ts'
 import { createLog } from './history.ts'
@@ -82,8 +84,11 @@ function survive(w: World, p: Resident, index: SpatialIndex) {
   const fatal=p.safety.fatal
   if (old || fatal) p.health=0
   if (p.health > 0) return true
+  probes.get(w)?.onWater?.(p,'death',-1)
   p.action = 'dead'
   p.reason = old ? '노쇠로 삶을 마쳤습니다.' : p.thirst >= 100 ? '물을 구하지 못해 탈수로 숨졌습니다.' : '먹을 것을 구하지 못해 굶주림으로 숨졌습니다.'
+  if(w.civic.options.politics && !old && p.thirst>=100 && p.inventory.water>0)
+    p.reason='물 '+p.inventory.water+'개가 남았지만 마시기 전에 탈수로 숨졌습니다.'
   if(fatal) p.reason=(fatal==='bear'?'곰의 공격':hazardLabels[fatal])+'으로 입은 피해로 숨졌습니다.'
   cancelPlan(p, index)
   index.remove(p)
@@ -95,6 +100,7 @@ function survive(w: World, p: Resident, index: SpatialIndex) {
   const event=createLog(w, 'death', p, [p.id], p.name + '의 삶이 끝났습니다.', p.reason, '섬의 주민이 한 명 줄었습니다.')
   inherit(w,p)
   endLife(w,p,event,fatal ? fatal==='bear'?'bear':'disaster' : old ? 'age' : p.thirst>=100 ? 'thirst':'hunger')
+  if(p.group)leaveOnDeath(w,p)
   return false
 }
 
@@ -111,11 +117,13 @@ function firstHarvest(w: World, item: Item) {
 function gather(w: World, p: Resident) {
   const i = tile(p), kind = w.resource[i], item = ITEMS[kind - 1]
   if (w.env.blocked[i] || kind===Resource.Water && w.env.pollution[i]) {
+    if (kind===Resource.Water) probes.get(w)?.onWater?.(p,w.env.blocked[i]?'blocked':'polluted',i)
     p.reason='재해로 채집하기 어려워 다른 곳을 찾습니다.'
     return
   }
   const count = Math.min(w.amount[i], CAPACITY[item] - p.inventory[item], 2)
   if (!count) {
+    if (kind===Resource.Water) probes.get(w)?.onWater?.(p,w.amount[i]?'full':'empty',i)
     p.reason = '다른 주민이 먼저 채집해 새 장소를 찾습니다.'
     p.action = 'explore'
     return
@@ -204,13 +212,18 @@ function arrive(w: World, p: Resident, index: SpatialIndex) {
 function act(w: World, p: Resident, index: SpatialIndex) {
   if (p.action === 'dead') return
   const responding=(w.env.next>1 || w.fauna.animals.length>0) && respond(w,p,index)
-  if (!survive(w,p,index) || responding) return
+  if (!survive(w,p,index)) return
+  if (responding) {
+    if (p.inventory.water && p.thirst>=50) probes.get(w)?.onWaterDelay?.(p,'response')
+    return
+  }
   const carried = p.age<12 && p.life.parents.length && tend(w,p,index)
   if (p.age<2 && p.life.parents.length) {
     cancelPlan(p,index)
     if (p.inventory.water && p.thirst>=50 || p.inventory.food && p.hunger>=52) {
       const water=p.inventory.water && p.thirst>=50
       const need=water?'thirst':'hunger', item=water?'water':'food'
+      if (water) probes.get(w)?.onWater?.(p,'drink',-1)
       p.inventory[item]--
       p[need]-=50
       w.totals.consumed[item]++
@@ -222,8 +235,12 @@ function act(w: World, p: Resident, index: SpatialIndex) {
     }
     return
   }
-  if (w.tick < p.until) return
+  if (w.tick < p.until) {
+    if (p.inventory.water && p.thirst>=50) probes.get(w)?.onWaterDelay?.(p,'busy')
+    return
+  }
   if (p.plan?.goal === 'gather' && !w.amount[p.plan.target]) {
+    if (w.resource[p.plan.target]===Resource.Water) probes.get(w)?.onWater?.(p,'empty',p.plan.target)
     compete(w,p,p.plan.target,index)
     cancelPlan(p,index)
   }
@@ -235,6 +252,7 @@ function act(w: World, p: Resident, index: SpatialIndex) {
     p.mind.influence = choice.influence ?? null
     if (choice.goal === 'eat' || choice.goal === 'drink') {
       const item = choice.goal === 'eat' ? 'food' : 'water'
+      if (item==='water') probes.get(w)?.onWater?.(p,'drink',-1)
       const need = choice.goal === 'eat' ? 'hunger' : 'thirst'
       p[need] = Math.max(0, p[need] - 50)
       p.inventory[item]--
@@ -250,6 +268,8 @@ function act(w: World, p: Resident, index: SpatialIndex) {
   if (next === undefined) return arrive(w, p, index)
   if (w.env.blocked[next] || (next%SIZE!==p.x && Math.floor(next/SIZE)!==p.y &&
       (w.env.blocked[p.y*SIZE+next%SIZE] || w.env.blocked[Math.floor(next/SIZE)*SIZE+p.x]))) {
+    if (p.plan.goal==='gather' && w.resource[p.plan.target]===Resource.Water)
+      probes.get(w)?.onWater?.(p,'cutOff',p.plan.target)
     cancelPlan(p,index)
     p.reason='길이 막혀 돌아갈 곳을 찾습니다.'
     p.action='explore'
@@ -281,5 +301,9 @@ export function step(w: World, ticks = 1): void {
     if (w.social.options.barter || w.economy.pending.length || w.economy.visits.length) economyStep(w,index)
     if (!w.social.options.legacy) socialStep(w,index)
     if (w.social.options.generations) familyStep(w,index)
+    if(w.civic.options.politics){
+      politicsStep(w,index)
+      provisionStep(w)
+    }
   }
 }

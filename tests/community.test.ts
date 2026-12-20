@@ -26,7 +26,7 @@ it('대피 인도와 반복 구조를 구분하고 사건 당시 감정만 보�
   b.mind.memories=[]
   expect(cooperation(w,record.linked[0]).trustChange).toBeNull()
   w.relief.events.at(-1)!.leader=4
-  expect(()=>decode({version:7,world:w,selected:1,favorites:[],savedAt:1})).toThrow(/자연환경/)
+  expect(()=>decode({version:8,world:w,selected:1,favorites:[],savedAt:1})).toThrow(/자연환경/)
 })
 
 it('반려 관계 시점의 원본과 저장 복사본은 이후에도 같은 행동을 선택한다',()=>{

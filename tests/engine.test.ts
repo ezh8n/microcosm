@@ -105,6 +105,18 @@ describe('local observations and actions', () => {
     expect(w.totals.gathered.food).toBe(5)
   })
 
+  it('물이 남아도 피해가 먼저 적용되면 사망 기록에 남은 수량을 표시한다',()=>{
+    const w=createWorld('대피',1)
+    const p=w.residents[0]
+    p.health=1
+    p.thirst=100
+    p.inventory.water=2
+    step(w)
+    expect(p.life.cause).toBe('thirst')
+    expect(p.reason).toContain('물 2개가 남았지만')
+    expect(w.events.find(e=>e.kind==='death')?.cause).toBe(p.reason)
+  })
+
   it('records a fatal shortage once and leaves the deceased at the recorded location', () => {
     const w = createWorld('고립', 1)
     const p = w.residents[0]
@@ -126,9 +138,16 @@ describe('independent survival and settlement', () => {
     const w = createWorld('해솔섬')
     const initial = w.houses.length
     const moved = new Set<number>()
+    let buildings=0
     for (let t = 0; t < 5 * TICKS_PER_DAY; t++) {
       const before = w.residents.map(tile)
       step(w)
+      // A bounded event stream may drop early construction before day five.
+      // Require a complete, contemporaneous event for each new dwelling.
+      for(const e of w.events)if(e.tick===w.tick&&e.kind==='build'){
+        expect(e.cause&&e.result&&e.actors.length).toBeTruthy()
+        buildings++
+      }
       w.residents.forEach((p, j) => {
         if (before[j] !== tile(p)) moved.add(p.id)
         if (!walkable(w.terrain[tile(p)])) throw new Error('Resident on water')
@@ -150,7 +169,7 @@ describe('independent survival and settlement', () => {
     expect(w.totals.regrown.stone).toBe(0)
     expect(new Set(w.depleted).size).toBe(w.depleted.length)
     expect(w.amount.every((n, i) => n <= RESOURCE_MAX[w.resource[i]])).toBe(true)
-    expect(w.events.some(e => e.kind === 'build' && e.cause && e.result && e.actors.length)).toBe(true)
+    expect(buildings).toBe(w.houses.length-initial)
   })
 
   it.each([false,true])('updates seasons and weather, increments age and bounds the history (legacy=%s)', legacy => {

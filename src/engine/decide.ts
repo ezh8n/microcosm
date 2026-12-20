@@ -5,6 +5,7 @@ import { route, type SpatialIndex } from './spatial.ts'
 import { unsafe } from './response.ts'
 import { winter } from './economy.ts'
 import { PANTRY_CAP, specialty } from './wealth.ts'
+import { visitGoal } from './provisions.ts'
 import { probes } from './probes.ts'
 import { bondTo, observe } from './social.ts'
 
@@ -89,6 +90,7 @@ export const decide: Policy = (w, p, index) => {
   }
   if (inv.water <= 1) {
     const spring = index.nearest(w, p, Resource.Water)
+    probes.get(w)?.onWater?.(p,'scan',spring)
     if (w.social.options.legacy) {
       if (spring !== -1) p.spring = spring
     } else observe(w,p,spring)
@@ -156,9 +158,15 @@ export const decide: Policy = (w, p, index) => {
       add('build', findSite(w, p, index, nearby), 40, '자재가 모여 물이 가까운 평지에 집을 짓습니다.')
     }
   }
+  if(p.group) {
+    const stop=visitGoal(w,p)
+    if(stop)add('explore',stop.target,stop.value,stop.reason)
+  }
   options.sort((a, b) => b.utility - a.utility)
   for (const choice of options) {
     const path = route(w, p, choice.target)
+    if (choice.goal==='gather' && w.resource[choice.target]===Resource.Water)
+      probes.get(w)?.onWater?.(p,path?'path':'noPath',choice.target)
     if (path) return { ...choice, route: path }
   }
   const fallback = explore(w, p, index)

@@ -137,16 +137,24 @@ test('같은 시드와 틱의 다른 저장본을 연 뒤 새 위치에서 주�
       const tx = open.result.transaction('saves','readwrite')
       tx.oncomplete = () => resolve()
       tx.onabort = () => reject(tx.error)
-      const worlds = JSON.parse(slots,(k,v)=>Array.isArray(v)&&k==='source'?Uint32Array.from(v):
-        ['amount','terrain','resource','danger','scar','blocked','pollution'].includes(k) && Array.isArray(v) ? Uint8Array.from(v) : v)
+      // The test's JSON bridge fills sparse resident-indexed arrays with null.
+      // Restore holes to match the browser's native structured clone.
+      const worlds = JSON.parse(slots,(k,v)=>{
+        if(!Array.isArray(v))return v
+        if(['rations','refusals','contributions'].includes(k))
+          v.forEach((value,index)=>{if(value===null)delete v[index]})
+        if(k==='source')return Uint32Array.from(v)
+        return ['amount','terrain','resource','danger','scar','blocked','pollution'].includes(k)?Uint8Array.from(v):v
+      })
       worlds.forEach((world:unknown,i:number) => tx.objectStore('saves').put({
-        version:7,world,selected,favorites:[],savedAt:Date.now(),
+        version:8,world,selected,favorites:[],savedAt:Date.now(),
       },i+1))
       open.result.close()
     }
   }),{slots,selected:center.id})
   for (const i of [0,1]) {
     await page.locator('#load').click()
+    await expect(page.locator(`[data-slot="${i}"]`)).toBeEnabled()
     await page.locator(`[data-slot="${i}"]`).click()
     await expect(page.locator('#app')).toHaveClass(/paused/)
     await expect(page.locator('#name')).toHaveText(center.name)
