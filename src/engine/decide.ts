@@ -2,12 +2,14 @@ import { Resource, Terrain, SIZE, type Goal, type House, type Resident, type Wor
 import { BEDS, CAPACITY, VISION, distance, point, tile, walkable } from './rules.ts'
 import { random } from './random.ts'
 import { route, type SpatialIndex } from './spatial.ts'
+import { bondTo, observe } from './social.ts'
 
 interface Option {
   goal: Goal | 'eat' | 'drink'
   target: number
   utility: number
   reason: string
+  influence?: number
 }
 
 export type Policy = (w: World, p: Resident, index: SpatialIndex) => Option & { route: number[] }
@@ -25,16 +27,18 @@ export function buildable(w: World, i: number, nearby: House[]) {
 }
 
 function findSite(w: World, p: Resident, index: SpatialIndex, houses: House[]) {
+  const stream = w.social.options.legacy ? w : p.mind
   const spring = index.nearest(w, p, Resource.Water)
   if (spring === -1) return -1
   for (let i = 0; i < 18; i++) {
-    const id = tile(p) + Math.floor(random(w) * 13) - 6 + (Math.floor(random(w) * 13) - 6) * SIZE
+    const id = tile(p) + Math.floor(random(stream) * 13) - 6 + (Math.floor(random(stream) * 13) - 6) * SIZE
     if (!index.reservations[id] && distance(point(id), point(spring)) <= 12 && buildable(w, id, houses)) return id
   }
   return -1
 }
 
 function explore(w: World, p: Resident, index: SpatialIndex) {
+  const stream = w.social.options.legacy ? w : p.mind
   const home = p.home === null ? null : w.houses[p.home - 1]
   const lost = p.inventory.water === 0 && p.thirst > 52
   const hungry = p.inventory.food === 0 && p.hunger > 50
@@ -42,11 +46,11 @@ function explore(w: World, p: Resident, index: SpatialIndex) {
     ?? index.nearby(p).sort((a, b) => distance(a, p) - distance(b, p))[0]
   let score = -Infinity, best = tile(p)
   for (let i = 0; i < 6; i++) {
-    const dx = Math.floor(random(w) * 15) - 7, dy = Math.floor(random(w) * 15) - 7
+    const dx = Math.floor(random(stream) * 15) - 7, dy = Math.floor(random(stream) * 15) - 7
     const candidate = tile(p) + dx + dy * SIZE
     if (!walkable(w.terrain[candidate]) || index.count(candidate) || index.reservations[candidate]) continue
     const pull = anchor && (!hungry || lost) ? Math.max(0, distance(anchor, point(candidate)) - (lost ? 1 : 8)) : 0
-    const rank = random(w) * 4 + Math.max(Math.abs(dx), Math.abs(dy)) * .35 - pull
+    const rank = random(stream) * 4 + Math.max(Math.abs(dx), Math.abs(dy)) * .35 - pull
     if (rank > score) {
       best = candidate
       score = rank
@@ -64,11 +68,11 @@ function explore(w: World, p: Resident, index: SpatialIndex) {
 export const decide: Policy = (w, p, index) => {
   const here = tile(p), inv = p.inventory
   const options: Option[] = []
-  const add = (goal: Option['goal'], target: number, score: number, reason: string) => {
+  const add = (goal: Option['goal'], target: number, score: number, reason: string, influence?: number) => {
     if (target === -1) return
     const d = distance(p, point(target))
     const utility = score - d * .65
-    if (utility > 18 && d <= VISION) options.push({ goal, target, utility, reason })
+    if (utility > 18 && d <= VISION) options.push({ goal, target, utility, reason, influence })
   }
   if (inv.food && p.hunger >= 52) add('eat', here, 30 + p.hunger * 1.5, '허기가 져서 챙겨 둔 열매를 먹습니다.')
   if (inv.water && p.thirst >= 50) add('drink', here, 30 + p.thirst * 1.5, '갈증을 달래려고 물통을 꺼냈습니다.')
@@ -81,9 +85,25 @@ export const decide: Policy = (w, p, index) => {
   }
   if (inv.water <= 1) {
     const spring = index.nearest(w, p, Resource.Water)
-    if (spring !== -1) p.spring = spring
+    if (w.social.options.legacy) {
+      if (spring !== -1) p.spring = spring
+    } else observe(w,p,spring)
     add('gather', spring, inv.water ? 24 : 42 + p.thirst * 1.25,
       inv.water ? '다음 이동을 앞두고 물을 채웁니다.' : '마실 물이 떨어져 강가로 갑니다.')
+    const { tip, traits } = p.mind
+    if (w.social.options.information && spring < 0 && tip && w.tick-tip.observed<=192) {
+      // Aim toward a reported point in short local legs. Never query its distant stock.
+      const q = point(tip.tile), d = distance(p,q)
+      const trust = bondTo(p,tip.from)?.trust ?? 0
+      const value = 12 + p.thirst*.8 + tip.confidence*.32 + trust*.32 + (traits.risk-traits.caution)*.18
+      for (let stride=7; stride>=1; stride--) {
+        const waypoint = tile({x: p.x+Math.round((q.x-p.x)*stride/d), y: p.y+Math.round((q.y-p.y)*stride/d)})
+        if (!walkable(w.terrain[waypoint])) continue
+        const name = w.residents[tip.from-1].name
+        add('explore',waypoint,value,name+'에게 들은 수원 쪽으로 갑니다. 확신도 '+tip.confidence+'%',tip.event)
+        break
+      }
+    }
   }
   if (inv.food <= 1) {
     add('gather', index.nearest(w, p, Resource.Food), inv.food ? 24 : 42 + p.hunger * 1.25,

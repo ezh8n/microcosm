@@ -65,6 +65,19 @@ export class SpatialIndex {
     return this.cells.get(i)?.size ?? 0
   }
 
+  // Never rely on Set insertion order. A restored cache inserts in ID order
+  // while the running index has been updated by movement.
+  neighbors(w: World, p: Resident, radius: number) {
+    const result: Resident[] = []
+    for (let y = Math.max(0,p.y-radius); y <= Math.min(SIZE-1,p.y+radius); y++) {
+      for (let x = Math.max(0,p.x-radius); x <= Math.min(SIZE-1,p.x+radius); x++) {
+        const ids = this.cells.get(y * SIZE + x)
+        if (ids) for (const id of ids) if (id !== p.id) result.push(w.residents[id-1])
+      }
+    }
+    return result.sort((a,b) => a.id-b.id)
+  }
+
   // Look only in intersecting buckets and score sources inside the local sight square.
   nearest(w: World, p: Resident, kind: number) {
     let best = -1

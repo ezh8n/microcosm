@@ -1,20 +1,17 @@
 import { Resource, DAYS_PER_SEASON, SIZE, Terrain, TICKS_PER_DAY,
-  type House, type Item, type Point, type Resident, type World, type WorldEvent } from './types.ts'
+  type House, type Item, type Resident, type World } from './types.ts'
 import { CAPACITY, ITEMS, ITEM_LABELS, RESOURCE_MAX, BEDS, tile } from './rules.ts'
 import { decide, buildable } from './decide.ts'
-import { random } from './random.ts'
+import { environmentalDraw, random } from './random.ts'
+import { createLog } from './history.ts'
+import { compete, observe, socialStep } from './social.ts'
 import { indexFor, type SpatialIndex } from './spatial.ts'
 
 const dayOf = (tick: number) => Math.floor((tick + 32) / TICKS_PER_DAY)
 const season = (tick: number) => Math.floor(dayOf(tick) / DAYS_PER_SEASON) % 4
 
-export function createLog(w: World, kind: WorldEvent['kind'], where: Point, actors: number[],
-  text: string, cause: string, result: string, resource?: Item) {
-  const previous = w.events.findLast(e => actors.length ? e.actors.includes(actors[0]) : !e.actors.length)
-  const id = (w.events.at(-1)?.id ?? 0) + 1
-  w.events.push({ id, tick: w.tick, kind, x: where.x, y: where.y, actors, text, cause, result,
-    previous: previous?.id ?? null, resource })
-  if (w.events.length > 200) w.events.shift()
+function environment(w: World, key: number) {
+  return w.social.options.legacy ? random(w) : environmentalDraw(w.social.climate,w.tick,key)
 }
 
 function midnight(w: World) {
@@ -23,9 +20,9 @@ function midnight(w: World) {
   if (day % (DAYS_PER_SEASON * 4) === 0) {
     for (const p of w.residents) if (p.health > 0) p.age++
   }
-  const old = w.weather, sky = random(w)
+  const old = w.weather, sky = environment(w,-1)
   w.weather = sky < .55 ? '맑음' : sky < .8 ? '흐림' : current === 3 ? '눈' : '비'
-  w.temperature = [17, 27, 14, 1][current] + Math.floor(random(w) * 9) - 4 - (sky >= .8 ? 3 : 0)
+  w.temperature = [17, 27, 14, 1][current] + Math.floor(environment(w,-2) * 9) - 4 - (sky >= .8 ? 3 : 0)
   if (day % DAYS_PER_SEASON === 0) {
     createLog(w, 'season', centre, [], ['봄이', '여름이', '가을이', '겨울이'][current] + ' 찾아왔습니다.',
       '열다섯 날이 지나 계절이 바뀌었습니다.', '기온과 열매가 자라는 속도가 바뀌었습니다.')
@@ -42,7 +39,7 @@ function regrow(w: World) {
   let remaining = 0
   for (const i of w.depleted) {
     const kind = w.resource[i]
-    const delta = kind === Resource.Water ? (wet ? 6 : 3) : Number(random(w) < (kind === Resource.Food ? growth : .06))
+    const delta = kind === Resource.Water ? (wet ? 6 : 3) : Number(environment(w,i) < (kind === Resource.Food ? growth : .06))
     const restored = Math.min(delta, RESOURCE_MAX[kind] - w.amount[i])
     w.amount[i] += restored
     w.totals.regrown[ITEMS[kind - 1]] += restored
@@ -103,7 +100,11 @@ function gather(w: World, p: Resident) {
   p.inventory[item] += count
   p.action = 'gather'
   p.until += 4
-  if (kind === Resource.Water) p.spring = i
+  if (kind === Resource.Water) {
+    p.spring = i
+    p.mind.firstDrinkableTick ??= w.tick
+    if (!w.social.options.legacy) observe(w,p,i)
+  }
   // Retain the first harvest of each material per day, not every pick.
   const label = ITEM_LABELS[kind - 1]
   if (firstHarvest(w, item)) {
@@ -131,7 +132,10 @@ function arrive(w: World, p: Resident, index: SpatialIndex) {
   }
   if (goal === 'settle') {
     const h = index.nearby(p).find(h => tile(h) === target)
-    if (!h || (index.occupants.get(h.id) ?? 0) >= BEDS) return
+    if (!h || (index.occupants.get(h.id) ?? 0) >= BEDS) {
+      compete(w,p,target,index,true)
+      return
+    }
     settle(p, h, index)
     p.reason = '빈자리를 찾아 이곳에 짐을 풀었습니다.'
     if (h.owner === p.id) createLog(w, 'other', p, [p.id], p.name + '의 첫 보금자리',
@@ -157,12 +161,16 @@ function arrive(w: World, p: Resident, index: SpatialIndex) {
 function act(w: World, p: Resident, index: SpatialIndex) {
   if (p.action === 'dead' || !survive(w, p, index)) return
   if (w.tick < p.until) return
-  if (p.plan && ((p.thirst > 80 && p.inventory.water) || (p.hunger > 80 && p.inventory.food)
-    || (p.plan.goal === 'gather' && !w.amount[p.plan.target]))) cancelPlan(p, index)
+  if (p.plan?.goal === 'gather' && !w.amount[p.plan.target]) {
+    compete(w,p,p.plan.target,index)
+    cancelPlan(p,index)
+  }
+  if (p.plan && ((p.thirst > 80 && p.inventory.water) || (p.hunger > 80 && p.inventory.food))) cancelPlan(p,index)
   p.until = w.tick + 1
   if (!p.plan) {
     const choice = decide(w, p, index)
     p.reason = choice.reason
+    p.mind.influence = choice.influence ?? null
     if (choice.goal === 'eat' || choice.goal === 'drink') {
       const item = choice.goal === 'eat' ? 'food' : 'water'
       const need = choice.goal === 'eat' ? 'hunger' : 'thirst'
@@ -198,5 +206,6 @@ export function step(w: World, ticks = 1): void {
     for (let j = 0; j < w.residents.length; j++) {
       act(w, w.residents[(w.tick + j) % w.residents.length], index)
     }
+    if (!w.social.options.legacy) socialStep(w,index)
   }
 }

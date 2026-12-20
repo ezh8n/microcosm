@@ -153,15 +153,24 @@ describe('independent survival and settlement', () => {
     expect(w.events.some(e => e.kind === 'build' && e.cause && e.result && e.actors.length)).toBe(true)
   })
 
-  it('updates seasons and weather, increments age and bounds the history', () => {
-    const w = createWorld('해솔섬')
+  it.each([false,true])('updates seasons and weather, increments age and bounds the history (legacy=%s)', legacy => {
+    const w = createWorld('해솔섬',30,{legacy})
     const ages = w.residents.map(p => p.age)
-    step(w, 4 * DAYS_PER_SEASON * TICKS_PER_DAY - 33)
-    expect(w.residents.every((p, i) => p.age === ages[i])).toBe(true)
-    step(w)
+    // Exchanges can evict an entire season. Check the actual events at every
+    // boundary, and retain the original full-year assertion for the M1 policy.
+    const span = DAYS_PER_SEASON * TICKS_PER_DAY
+    let weather = false
+    for (let season=1; season<=4; season++) {
+      const boundary = season*span - 32
+      step(w,boundary - 1 - w.tick)
+      expect(w.residents.map(p => p.age)).toEqual(ages)
+      step(w)
+      expect(w.events.some(e => e.kind === 'season' && e.tick === boundary)).toBe(true)
+      weather ||= w.events.some(e => e.kind === 'weather')
+    }
     expect(w.residents.every((p, i) => p.age === ages[i] + Number(p.health > 0))).toBe(true)
-    expect(w.events.filter(e => e.kind === 'season')).toHaveLength(4)
-    expect(w.events.some(e => e.kind === 'weather')).toBe(true)
+    if (legacy) expect(w.events.filter(e => e.kind === 'season')).toHaveLength(4)
+    expect(weather).toBe(true)
     step(w, 60 * TICKS_PER_DAY)
     expect(w.events).toHaveLength(200)
     expect(w.events.every((e, i) => i === 0 || e.id === w.events[i - 1].id + 1)).toBe(true)

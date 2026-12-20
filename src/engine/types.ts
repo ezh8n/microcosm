@@ -13,6 +13,61 @@ export interface Plan {
   route: number[]
 }
 export interface Point { x: number; y: number }
+export interface Options { information: boolean; aid: boolean; legacy: boolean }
+export type SocialKind = 'share' | 'aid' | 'repay' | 'refuse' | 'compete' | 'meet' | 'discover' | 'verify'
+export interface Memory extends Point {
+  event: number
+  tick: number
+  kind: SocialKind
+  other: number | null
+  text: string
+  source: 'direct' | 'heard'
+  confidence: number
+  moodDelta: number
+  trustDelta: number
+  received?: 'water' | 'food'
+}
+export interface Bond {
+  other: number
+  trust: number
+  debt: number
+  lastTick: number
+  event: number
+}
+export interface Tip {
+  tile: number
+  from: number
+  confidence: number
+  observed: number
+  event: number
+}
+export type Exchange = { from: number; to: number; due: number } & (
+  { kind: 'share'; tile: number; observed: number; confidence: number }
+  | { kind: 'request'; item: 'food' | 'water' }
+)
+export interface Mind {
+  traits: { reciprocity: number; caution: number; risk: number }
+  mood: number
+  memories: Memory[]
+  bonds: Bond[]
+  tip: Tip | null
+  firstWaterTick: number | null
+  firstTipTick: number | null
+  firstContactTick: number | null
+  firstDrinkableTick: number | null
+  seenTick: number | null
+  rng: number
+  influence: number | null
+}
+export interface SocialState {
+  options: Options
+  pending: Exchange[]
+  climate: number
+  counters: {
+    shared: number; verified: number; requested: number; water: number; food: number
+    repaid: number; refused: number; contested: number; met: number
+  }
+}
 export interface Resident extends Point {
   id: number
   name: string
@@ -28,12 +83,13 @@ export interface Resident extends Point {
   until: number
   plan: Plan | null
   spring: number | null
+  mind: Mind
 }
 export interface House extends Point { id: number; owner: number | null }
 export interface WorldEvent extends Point {
   id: number
   tick: number
-  kind: 'start' | 'build' | 'death' | 'gather' | 'season' | 'weather' | 'other'
+  kind: 'start' | 'build' | 'death' | 'gather' | 'season' | 'weather' | 'other' | SocialKind
   actors: number[]
   text: string
   cause: string
@@ -42,7 +98,8 @@ export interface WorldEvent extends Point {
   resource?: Item
 }
 export interface World {
-  version: 1
+  version: 2
+  social: SocialState
   seed: string
   tick: number
   terrain: Uint8Array
