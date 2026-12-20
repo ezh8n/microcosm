@@ -1,0 +1,123 @@
+import { calendar } from '../engine/clock.ts'
+import type { Action, Item, Resident, World, WorldEvent } from '../engine/types.ts'
+import { byId, icon, button, safe } from './shell.ts'
+import { portrait, sprite } from './art.ts'
+
+const states = [
+  ['health', '체력', 'heart'], ['hunger', '허기', 'food'],
+  ['thirst', '갈증', 'water'], ['fatigue', '피로', 'moon'],
+] as const
+const labels: Record<Item,string> = { food:'열매', water:'물', wood:'목재', stone:'돌' }
+const items = Object.keys(labels) as Item[]
+const actions: Record<Action,string> = {
+  explore:'탐색 중', move:'이동 중', gather:'채집 중', drink:'물 마시는 중', eat:'식사 중',
+  rest:'휴식 중', build:'건축 중', dead:'사망',
+}
+export const dateLabel = (tick: number) => {
+  const { year, season, day } = calendar(tick)
+  return `${year}년 ${season} ${day}일`
+}
+
+export type Tab = 'person' | 'world' | 'events'
+export function setupPerson() {
+  byId('body').innerHTML = `<section class="person">
+    <div class="profile">
+      <div id="avatar"></div>
+      <div><div class="name"><strong id="name"></strong><span id="age"></span></div>
+      <button id="locate" title="주민 위치로 이동">${icon('MapPin',14)}<span id="coordinates"></span></button></div>
+      ${button('star','즐겨찾기','Star')}
+    </div>
+    <div class="doing">
+      <div>${icon('Footprints',17)}<b id="action"></b></div>
+      <p id="reason"></p>
+    </div>
+    <div class="meters">
+    ${states.map(([key,label,glyph])=> `<div class="meter ${key}">${sprite(glyph,19)}
+      ${label}<div class="track"><div id="bar-${key}"></div></div><b id="${key}"></b></div>`).join('')}
+    </div>
+    <h3>${icon('Backpack',17)}소지품</h3>
+    <div class="inventory">
+    ${items.map(key => `<div title="${labels[key]}" aria-label="${labels[key]}">${sprite(key,22)}<b id="${key}"></b></div>`).join('')}
+    </div>
+    <div class="row actions">
+      <button id="follow" class="primary">${icon('LocateFixed',18)}<span id="tracking"></span></button>
+      ${button('list','다른 주민 보기','List','목록')}
+    </div>
+  </section>`
+}
+
+export function showPerson(p: Resident, follow: boolean, favorite: boolean) {
+  if (!byId('name')) setupPerson()
+  if (byId('avatar').dataset.id !== String(p.id)) {
+    byId('avatar').dataset.id = String(p.id)
+    byId('avatar').innerHTML = portrait(p.id)
+    byId('name').textContent = p.name
+  }
+  byId('age').textContent = p.age+'세'
+  byId('coordinates').textContent = p.x+', '+p.y
+  byId('star').setAttribute('aria-pressed', String(favorite))
+  byId('action').textContent = actions[p.action]
+  byId('reason').textContent = p.reason
+  for (const [key] of states) {
+    const value = Math.round(p[key])
+    byId('bar-'+key).style.width = value+'%'
+    byId(key).textContent = String(value)
+  }
+  for (const key of items) byId(key).textContent = String(p.inventory[key])
+  byId('tracking').textContent = follow ? '추적 중' : '주민 추적'
+  byId('follow').setAttribute('aria-pressed',String(follow))
+}
+
+export function directory(w: World, favorites: Set<number>) {
+  return `<div class="directory">${[...w.residents]
+    .sort((a,b) => +favorites.has(b.id) - +favorites.has(a.id))
+    .map(p => `<button data-person="${p.id}">
+      ${portrait(p.id)}<b>${safe(p.name)} ${favorites.has(p.id) ? '★':''}</b>
+      <small>${p.age}세</small><span>${actions[p.action]}</span>${icon('ChevronRight',15)}
+    </button>`).join('')}</div>`
+}
+
+export function showWorld(w: World) {
+  const alive = w.residents.filter(p => p.health)
+  const settled = alive.filter(p => p.home)
+  const stock = w.totals
+  const box = byId('body')
+  const scroll = box.scrollTop
+  box.innerHTML = `<section class="stats">
+    <h2>${sprite('island',34)}${safe(w.seed)}</h2>
+    <div class="stat"><span>생존 주민</span><b>${alive.length} / ${w.residents.length}명</b></div>
+    <div class="stat"><span>정착한 주민</span><b>${settled.length}명</b></div>
+    <div class="stat"><span>오두막</span><b>${w.houses.length}채</b></div>
+    <div class="stat"><span>날씨</span><b>${w.weather} · ${w.temperature}°C</b></div>
+    <h3>${icon('Sprout')}자원 변화</h3>
+    <table><thead><tr><th>자원</th><th>채집</th><th>소비</th><th>재생</th></tr></thead>
+    <tbody>${items.map(key=>`<tr><td>${sprite(key,16)}${labels[key]}</td>
+      <td>${stock.gathered[key]}</td><td>${stock.consumed[key]}</td><td>${stock.regrown[key]}</td></tr>`).join('')}</tbody></table>
+    <small>섬이 만들어진 이후 누적 수량</small>
+    <div class="stat"><span>경과 틱</span><b id="ticks">${w.tick.toLocaleString('ko-KR')}</b></div>
+    <button id="new" class="primary">${icon('Plus')}새 세계 만들기</button>
+  </section>`
+  box.scrollTop = scroll
+}
+
+export function showHistory(w: World) {
+  const box = byId('body')
+  const last = String(w.events.at(-1)?.id)
+  if (box.querySelector('.history')?.getAttribute('data-last') === last) return
+  const scroll = box.scrollTop
+  box.innerHTML = `<section class="history" data-last="${last}">
+    <h2>섬의 기록</h2><small>최근 주요 사건 200건까지 표시합니다.</small>
+    ${[...w.events].reverse().map(e => `<button data-event="${e.id}">
+      <span>${dateLabel(e.tick)} · ${calendar(e.tick).time}</span>
+      <b>${safe(e.text)}</b>${icon('MapPin',16)}</button>`).join('')}
+  </section>`
+  box.scrollTop = scroll
+}
+
+export function detail(e: WorldEvent, w: World) {
+  return `<p class="when">${dateLabel(e.tick)} ${calendar(e.tick).time} · (${e.x}, ${e.y})</p>
+  <h3>원인</h3><p>${safe(e.cause)}</p><h3>결과</h3><p>${safe(e.result)}</p>
+  <div class="event-actions">${e.actors.map(id => `<button data-person="${id}">${icon('Eye')}${safe(w.residents.find(p=>p.id===id)!.name)} 관찰</button>`).join('')}
+  ${w.events.some(item=> item.id === e.previous) ? `<button data-event="${e.previous}">${icon('History')}이전 관련 사건</button>` : ''}
+  <button class="primary" id="goto">${icon('MapPin')}사건 위치 보기</button></div>`
+}
