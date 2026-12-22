@@ -5,6 +5,7 @@ import { route, type SpatialIndex } from './spatial.ts'
 import { unsafe } from './response.ts'
 import { winter } from './economy.ts'
 import { PANTRY_CAP, specialty } from './wealth.ts'
+import { practiceBonus } from './practices.ts'
 import { visitGoal } from './provisions.ts'
 import { probes } from './probes.ts'
 import { bondTo, observe } from './social.ts'
@@ -76,7 +77,9 @@ export const decide: Policy = (w, p, index) => {
   const add = (goal: Option['goal'], target: number, score: number, reason: string, influence?: number) => {
     if (target === -1) return
     const d = distance(p, point(target))
-    const utility = score - d * .65
+    const skill = practiceBonus(w,p,goal,target)
+    const utility = score - d * .65 + (skill?.value??0)
+    if(skill)reason+=' '+skill.reason
     if (utility > 18 && d <= VISION) options.push({ goal, target, utility, reason, influence })
   }
   if (inv.food && p.hunger >= 52) add('eat', here, 30 + p.hunger * 1.5, '허기가 져서 챙겨 둔 열매를 먹습니다.')

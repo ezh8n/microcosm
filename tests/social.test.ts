@@ -6,8 +6,8 @@ import { aidScore, bondTo, compete, observe, socialStep } from '../src/engine/so
 import { indexFor } from '../src/engine/spatial.ts'
 import { Resource, SIZE, Terrain, type World } from '../src/engine/types.ts'
 
-function plain(n = 2) {
-  const w = createWorld('작은 들', n)
+function plain(n = 2, language=true) {
+  const w = createWorld('작은 들', n,{language})
   w.houses = []
   w.terrain.fill(Terrain.Plain)
   w.resource.fill(0)
@@ -113,8 +113,8 @@ describe('물자와 신뢰', () => {
 })
 
 describe('시야와 지식', () => {
-  it('두 번 전해 들으면 확신도가 감소한다. 시야 밖 재고는 행동에 영향을 주지 않는다', () => {
-    const w=plain(3), [r,b,a]=w.residents
+  it.each([true,false])('두 번 전해 들으면 확신도가 감소한다. 시야 밖 재고는 판단에 영향을 주지 않는다 (언어 %s)', language => {
+    const w=plain(3,language), [r,b,a]=w.residents
     b.x=104
     a.x=108
     const source=SIZE*100+121
@@ -124,13 +124,13 @@ describe('시야와 지식', () => {
     tick(w,2)
     expect(b.mind.tip).toBeNull()
     tick(w,3)
-    expect(b.mind.tip).toMatchObject({tile:source,confidence:91,from:a.id})
+    expect(b.mind.tip).toMatchObject({tile:source,confidence:language?73:91,from:a.id})
     expect(r.mind.tip).toBeNull()
     tick(w,9)
     expect(r.mind.tip).toBeNull()
     tick(w,10)
     expect(r.spring).toBeNull()
-    expect(r.mind.tip).toMatchObject({from:b.id,confidence:82,observed:0})
+    expect(r.mind.tip).toMatchObject({from:b.id,confidence:language?64:82,observed:0})
     expect(r.mind.memories.at(-1)?.source).toBe('heard')
     r.thirst=90
     r.inventory.water=0

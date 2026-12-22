@@ -1,4 +1,5 @@
 import { Resource, SIZE, Terrain, TICKS_PER_DAY, TICKS_PER_YEAR, type House, type Point, type Resident, type World } from './types.ts'
+import { nameObservation, say, clarity } from './language.ts'
 import { hazardLabels, type Danger, type Reaction, type RiskMemory } from './ecology.ts'
 import { BEDS, VISION, distance, point, tile, walkable } from './rules.ts'
 import { createLog } from './history.ts'
@@ -29,6 +30,7 @@ function remember(p:Resident,memory:RiskMemory) {
 // The source point is the cell actually seen by this resident, not the unseen
 // centre of an incident. Repeat sightings refresh the local fix without spam.
 export function rememberRisk(w:World,p:Resident,kind:Danger,where:Point,severity:number,incident?:number) {
+  nameObservation(w,p,'danger')
   const s=p.safety
   const m:RiskMemory={kind,tick:w.tick,x:where.x,y:where.y,event:0,from:null,severity:limit(Math.round(severity)),incident}
   const seen=s.scars.find(a=>same(a,m) && !a.from)
@@ -51,6 +53,7 @@ export function stamp(w:World,p:Resident,reaction:Reaction,m:RiskMemory,reason:s
   const entry=w.events.at(-1)!
   if (m.incident) entry.incident=m.incident
   if (m.event && m.event<event) entry.previous=m.event
+  if(reaction==='flee'&&m.incident)probes.get(w)?.onRiskSignal?.(p,'flee',m.incident)
   const log=w.relief.events
   log.push({tick:w.tick,event,kind:reaction,actors,danger:m.kind,reason,x:p.x,y:p.y})
   if (log.length>180) log.shift()
@@ -96,9 +99,11 @@ export function responseStep(w:World,index:SpatialIndex) {
     if (lesson && !p.life.children.includes(q.id)) continue
     const reason=lesson?'자녀에게 예전의 위험 지역을 알려 줍니다.':names[m.kind]+' 위험을 보고 가까운 사람을 부릅니다.'
     const result=q.name+'에게 '+names[m.kind]+' 위험 지역 ('+m.x+', '+m.y+')을 알려 주었습니다.'
+    if(!lesson&&m.incident)probes.get(w)?.onRiskSignal?.(q,'warn',m.incident)
     const event=stamp(w,p,'warn',m,reason,result,q)
     if(team)w.civic.escorts++
-    const severity=Math.round(m.severity*.8)
+    const severity=Math.round(m.severity*.8*clarity(w,p,q,'danger'))
+    if(!lesson)say(w,p,q,'danger','warning',m.tick)
     remember(q,{...m,event,from:p.id,severity})
     if (!lesson) q.safety.fear=Math.max(q.safety.fear,severity)
     if (lesson) record(w,q,'learn',event,[q.id,p.id],result,reason)

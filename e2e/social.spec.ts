@@ -147,7 +147,7 @@ test('같은 시드와 틱의 다른 저장본을 연 뒤 새 위치에서 주�
         return ['amount','terrain','resource','danger','scar','blocked','pollution'].includes(k)?Uint8Array.from(v):v
       })
       worlds.forEach((world:unknown,i:number) => tx.objectStore('saves').put({
-        version:8,world,selected,favorites:[],savedAt:Date.now(),
+        version:9,world,selected,favorites:[],savedAt:Date.now(),
       },i+1))
       open.result.close()
     }

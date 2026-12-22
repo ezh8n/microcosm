@@ -5,6 +5,8 @@ export type WaterTransfer='birth'|'care'|'inherit'|'trade'|'relief'|'aid'
 
 // Headless observation and controlled interventions. Never saved, copied or enabled by the UI.
 export const probes = new WeakMap<World, {
+  onLanguage?:(from:Resident,to:Resident,context:import('./culture.ts').Context,understood:boolean)=>void
+  onRiskSignal?:(p:Resident,kind:'warn'|'flee',incident:number)=>void
   onWater?:(person:Resident,event:WaterEvent,source:number)=>void
   onWaterDelay?:(person:Resident,gate:'response'|'busy')=>void
   onWaterTransfer?:(person:Resident,from:Resident,kind:WaterTransfer)=>void

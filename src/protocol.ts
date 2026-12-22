@@ -1,3 +1,4 @@
+import type { CultureOptions } from './engine/culture.ts'
 import type { CivicOptions } from './engine/civic.ts'
 import type { Species } from './engine/fauna.ts'
 import type { NatureOptions, Hazard } from './engine/ecology.ts'
@@ -7,13 +8,13 @@ export const speeds = [1, 2, 5, 10, 50] as const
 export type Speed = (typeof speeds)[number]
 export type Command =
   | { type: 'received' }
-  | { type: 'create'; seed: string; population: number; options?: Pick<Options, 'information' | 'aid' | 'stockpile' | 'barter'> & Partial<NatureOptions & CivicOptions> }
+  | { type: 'create'; seed: string; population: number; options?: Pick<Options, 'information' | 'aid' | 'stockpile' | 'barter'> & Partial<NatureOptions & CivicOptions & CultureOptions> }
   | {type:'animal'; species:Species; x:number; y:number}
   | {type:'disaster'; kind:Hazard; x:number; y:number}
   | { type: 'restore'; world: World }
   | { type: 'play'; speed: Speed | 0 }
   | { type: 'step' }
-  | { type: 'advance'; until: 'birth' | 'family' | 'year' | 'winter' | 'trade' | 'disaster' | 'encounter' | 'bond' | 'group' | 'vote' }
+  | { type: 'advance'; until: 'birth' | 'family' | 'year' | 'winter' | 'trade' | 'disaster' | 'encounter' | 'bond' | 'group' | 'vote' | 'dialogue' | 'innovation' }
 
 export interface Snapshot {
   world: World

@@ -1,3 +1,5 @@
+import { say, nameObservation } from './language.ts'
+import { practiceSuccess } from './practices.ts'
 import { pact } from './politics.ts'
 import { DAYS_PER_SEASON, TICKS_PER_DAY, type Flow, type FlowKind, type Item, type Offer, type Resident, type World } from './types.ts'
 import { CAPACITY, distance, ITEMS, tile } from './rules.ts'
@@ -42,6 +44,7 @@ export function visitPantry(w:World,p:Resident,index:SpatialIndex) {
     totals.deposited+=n
     a.deposited+=n
     log(w,'deposit',p,p,'food',n,'열매 두 개를 휴대하고 여분을 겨울에 대비해 보관했습니다.')
+    practiceSuccess(w,p,'store')
     return true
   }
   if (probes.get(w)?.lockPantry || s.food>1 || (!cold && (s.food || p.hunger<65))) return false
@@ -198,6 +201,12 @@ function exchange(w:World,o:Offer) {
   }
   probes.get(w)?.onTrade?.(give,want)
   const need = a.name+'에게 '+labels[want]+' '+a.inventory[want]+'개, '+b.name+'에게 '+labels[give]+' '+b.inventory[give]+'개가 남았습니다.'
+  if(w.culture.options.language){
+    nameObservation(w,a,give)
+    nameObservation(w,b,want)
+    say(w,a,b,give,'trade')
+    say(w,b,a,want,'trade')
+  }
   log(w,'trade',a,b,give,1,(repeatA||repeatB?'다시 만난 거래 상대와 ':'')+'서로 필요한 물품을 교환했습니다. '+need,want)
 }
 

@@ -9,16 +9,17 @@ import { createEnvironment,createRelief,createSafety,settings,hazardLabels,type 
 import { seedOf } from './engine/random.ts'
 
 import { civicKeys, civicKinds, createCivic, PUBLIC_CAP } from './engine/civic.ts'
+import { createCulture, cultureKeys, cultureKinds, concepts, contexts, MAX_WORDS, MAX_CULTURE_EVENTS } from './engine/culture.ts'
 import { createFauna } from './engine/fauna.ts'
 export interface Save {
-  version: 8
+  version: 9
   world: World
   selected: number
   favorites: number[]
   savedAt: number
 }
 
-type OldWorld = Omit<World, 'version' | 'residents' | 'social' | 'founders' | 'economy' | 'nature' | 'relief' | 'env' | 'fauna' | 'civic'>
+type OldWorld = Omit<World, 'version' | 'residents' | 'social' | 'founders' | 'economy' | 'nature' | 'relief' | 'env' | 'fauna' | 'civic' | 'culture'>
 type OldResident = Omit<Resident, 'account' | 'safety' | 'pets' | 'group'>
 type OldSocial = Omit<SocialState, 'options'>
 type M2Options = Pick<SocialState['options'], 'information' | 'aid' | 'legacy'>
@@ -40,10 +41,11 @@ type WorldV3 = OldWorld & {
 type WorldV4=OldWorld & Pick<World,'founders'|'economy'|'social'> & {
   version:4; residents:Omit<Resident,'safety'|'pets'|'group'>[]
 }
-type WorldV7=Omit<World,'civic'|'version'|'residents'> & {version:7; residents:Omit<Resident,'group'>[]}
+type WorldV8=Omit<World,'version'|'culture'> & {version:8}
+type WorldV7=Omit<WorldV8,'civic'|'version'|'residents'> & {version:7; residents:Omit<Resident,'group'>[]}
 type WorldV5=Omit<WorldV7,'version'|'fauna'|'nature'> & {version:5; nature:Pick<World['nature'],'disasters'|'intensity'|'recovery'|'experiment'|'frequency'>}
 type WorldV6=Omit<WorldV7,'version'|'residents'|'nature'> & {version:6; residents:Omit<Resident,'pets'|'group'>[]; nature:Omit<World['nature'],'dogs'|'taming'|'domestication'>}
-type OldSave = Omit<Save, 'version' | 'world'> & { version: 1 | 2 | 3 | 4 | 5 | 6 | 7; world: WorldV1 | WorldV2 | WorldV3 | WorldV4 | WorldV5 | WorldV6 | WorldV7 }
+type OldSave = Omit<Save, 'version' | 'world'> & { version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8; world: WorldV1 | WorldV2 | WorldV3 | WorldV4 | WorldV5 | WorldV6 | WorldV7 | WorldV8 }
 
 function addFamily(w: WorldV1 | WorldV2): WorldV3 {
   if (w.version === 2 && !w.social?.options) throw new Error('저장된 사회 상태를 읽을 수 없습니다.')
@@ -86,11 +88,14 @@ function addEconomy(world:WorldV1|WorldV2|WorldV3):WorldV4 {
 
 function migrate(input: OldSave): Save {
   const { world, selected, favorites, savedAt } = structuredClone(input)
-  // Older runs retain their original decision rules, including no political institutions.
+  // There is no reliable way to infer prior conversations or learning.
+  const culture=createCulture(world.seed,world.residents.length,{language:false})
+  if(world.version===8) return {version:9,selected,favorites,savedAt,world:{...world,version:9,culture}}
+  // Pre-M5 saves also have no political institutions.
   const civic=createCivic({politics:false})
   if(world.version===7) {
     const residents=world.residents.map(p=>({...p,group:null}))
-    return {version:8,selected,favorites,savedAt,world:{...world,version:8,residents,civic}}
+    return {version:9,selected,favorites,savedAt,world:{...world,version:9,culture,residents,civic}}
   }
   if(world.version===6 || world.version===5) {
     const residents=world.residents.map(p=>({...p,group:null,pets:[]}))
@@ -101,11 +106,11 @@ function migrate(input: OldSave): Save {
       Object.assign(fauna.counts,world.fauna.counts)
     }
     const nature=settings(world.version===6?{...world.nature,dogs:0}:{...world.nature,wildlife:false})
-    return {version:8,selected,favorites,savedAt,world:{...world,version:8,civic,residents,nature,fauna}}
+    return {version:9,selected,favorites,savedAt,world:{...world,version:9,culture,civic,residents,nature,fauna}}
   }
   const w=world.version===4?world:addEconomy(world)
   const residents=w.residents.map(p=>({...p,group:null,pets:[],safety:createSafety()}))
-  return {version:8,selected,favorites,savedAt,world:{...w,version:8,civic,residents,fauna:createFauna(),
+  return {version:9,selected,favorites,savedAt,world:{...w,version:9,culture,civic,residents,fauna:createFauna(),
     nature:settings({disasters:false,wildlife:false}),env:createEnvironment(seedOf('environment:'+w.seed)),relief:createRelief()}}
 }
 
@@ -121,7 +126,7 @@ const score = (n: number) => integer(n, 100)
 const signed = (n: number, bound=100) => Number.isInteger(n) && Math.abs(n) <= bound
 const socialKinds = ['companion','danger','warning','rescue','shelter','repair','migrate', 'share', 'aid', 'repay', 'refuse', 'compete', 'meet', 'discover', 'verify']
 const flowKinds = ['deposit','withdraw','redistribute','trade','decline','inherit']
-const eventKinds = ['politics','animal','disaster','response', 'start', 'build', 'death', 'gather', 'season', 'weather', 'other', ...socialKinds, ...flowKinds,
+const eventKinds = ['culture','politics','animal','disaster','response', 'start', 'build', 'death', 'gather', 'season', 'weather', 'other', ...socialKinds, ...flowKinds,
   'partner', 'birth', 'adult', 'care', 'learn']
 
 function validContents(w: World | OldSave['world']) {
@@ -491,9 +496,115 @@ function validCivic(w:World) {
       event(a.event)&&w.relief.pending.some(q=>q.to===a.to&&q.from===a.from&&q.due===a.due))
 }
 
+function validCulture(w:World) {
+  const c=w.culture
+  if (!c?.options || !c.counts || !cultureKeys.every(k=>typeof c.options[k]==='boolean') ||
+    !cultureKinds.every(k=>integer(c.counts[k])) || c.seed!==seedOf('culture:'+w.seed) ||
+    !Array.isArray(c.words) || c.words.length>MAX_WORDS || typeof c.full!=='boolean' ||
+    c.full && c.words.length!==MAX_WORDS ||
+    !Array.isArray(c.events) || c.events.length>MAX_CULTURE_EVENTS ||
+    !Array.isArray(c.pending) || !Array.isArray(c.speakers) || c.speakers.length!==w.residents.length ||
+    !integer(c.sent) || !integer(c.heard,c.sent) || !integer(c.expired,c.sent) ||
+    c.sent!==c.heard+c.expired+c.pending.length || !integer(c.warningDelay,c.warnings*w.tick) ||
+    c.warningDelay<c.warnings || c.family+c.trade+c.warnings>c.heard ||
+    ![c.understood,c.family,c.cross,c.warnings,c.trade].every(n=>integer(n,c.heard)))return false
+  const {language,variation,teaching,imitation}=c.options
+  if (!language && (variation || teaching || imitation || c.words.length || c.sent || c.events.length ||
+    cultureKinds.some(k=>c.counts[k])) || !variation && (c.counts.mutate || c.counts.shift) ||
+    !teaching && (c.family || c.counts.teach) ||
+    !imitation && (c.counts.discover || c.counts.imitate || c.counts.custom))return false
+  const actor=(id:number)=>id>0 && integer(id,w.residents.length)
+  const other=(id:number,person:number)=>actor(id) && id!==person
+  const word=(id:number)=>id>0 && integer(id,c.words.length)
+  const skill=(k:string)=>k==='water'||k==='food'||k==='store'
+
+  // Birth order makes the complete word lineage acyclic even when its older
+  // events and authors have disappeared from the active population.
+  const origins={coin:0,mutate:0,shift:0}
+  for(const [i,v] of c.words.entries()){
+    if(!position(v) || v.id!==i+1 || !actor(v.creator) || !integer(v.tick,w.tick) ||
+      typeof v.form!=='string' || !/^[가-힣]{2}$/.test(v.form) || !concepts.includes(v.concept) ||
+      v.group!==null && !(v.group>0 && integer(v.group,w.civic.groups.length)))return false
+    if(v.kind==='coin'){
+      if(v.parent!==null)return false
+    }else{
+      if(!variation || v.parent===null || !word(v.parent) || v.parent>=v.id)return false
+      const original=c.words[v.parent-1]
+      if(original.tick>v.tick)return false
+      if(v.kind==='mutate'){
+        if(original.concept!==v.concept || original.form===v.form)return false
+      }else if(v.kind!=='shift' || original.concept===v.concept || original.form!==v.form)return false
+    }
+    origins[v.kind]++
+  }
+  if(origins.coin!==c.counts.coin || origins.mutate!==c.counts.mutate || origins.shift!==c.counts.shift)return false
+
+  let sent=0,heard=0,understood=0
+  for(const [i,s] of c.speakers.entries()){
+    if(!s || !Array.isArray(s.lexicon) || !Array.isArray(s.practices) ||
+      !integer(s.spoken,c.sent) || !integer(s.heard,c.heard) || !integer(s.understood,s.heard) ||
+      s.lastContact!==null && !integer(s.lastContact,w.tick) ||
+      !language && (s.lexicon.length || s.lastContact!==null) || !imitation && s.practices.length)return false
+    sent+=s.spoken
+    heard+=s.heard
+    understood+=s.understood
+    const known=new Set<string>()
+    for(const entry of s.lexicon){
+      if(!entry || !word(entry.word) || c.words[entry.word-1].concept!==entry.concept ||
+        known.has(entry.concept) || !score(entry.confidence) || typeof entry.verified!=='boolean' ||
+        !integer(entry.uses) || !integer(entry.last,w.tick) || !integer(entry.first,entry.last) ||
+        c.words[entry.word-1].tick>entry.first ||
+        entry.from!==null && !other(entry.from,i+1))return false
+      known.add(entry.concept)
+    }
+    known.clear()
+    for(const p of s.practices){
+      if(!p || !skill(p.skill) || known.has(p.skill) || !integer(p.level,100) || !p.level ||
+        p.level>90 && p.level!==100 || !integer(p.uses) || !integer(p.last,w.tick) ||
+        (p.learned===null ? p.level>=60 || p.from!==null : p.level<60 || !integer(p.learned,p.last)) ||
+        p.from!==null && !other(p.from,i+1))return false
+      if(p.mentor!==undefined || p.observed!==undefined || p.seen!==undefined){
+        if(p.mentor===undefined || !other(p.mentor,i+1) || p.observed===undefined || !integer(p.observed,p.last) ||
+          !p.seen || !integer(p.seen))return false
+      }
+      known.add(p.skill)
+    }
+  }
+  if(sent!==c.sent || heard!==c.heard || understood!==c.understood)return false
+  const pending=new Set<string>()
+  for(const m of c.pending){
+    if(!m || !actor(m.from) || !other(m.to,m.from) || !word(m.word) ||
+      m.due!==w.tick+1 || !contexts.includes(m.context) || !teaching && m.context==='family' ||
+      m.observed!==undefined && (m.context!=='warning' || !integer(m.observed,w.tick)))return false
+    const key=[m.from,m.to,m.context].join('/')
+    if(pending.has(key))return false
+    pending.add(key)
+  }
+
+  const latest=w.events.at(-1)?.id??0
+  const visible=new Map(w.events.map(e=>[e.id,e]))
+  let previous=0
+  for(const e of c.events){
+    if(!position(e) || !integer(e.tick,w.tick) || !cultureKinds.includes(e.kind) ||
+      !integer(e.event,latest) || e.event<=previous || !c.counts[e.kind] ||
+      !Array.isArray(e.actors) || e.actors.length<1 || e.actors.length>2 || !actor(e.actors[0]) ||
+      e.actors.length===2 && !other(e.actors[1],e.actors[0]) ||
+      e.word!==null && (!word(e.word) || c.words[e.word-1].tick>e.tick) ||
+      e.practice!==undefined && (!imitation || !skill(e.practice)) ||
+      e.context!==undefined && !contexts.includes(e.context) ||
+      typeof e.cause!=='string' || typeof e.result!=='string')return false
+    const same=visible.get(e.event)
+    if(same && (same.kind!=='culture' || same.tick!==e.tick || (same.word??null)!==e.word ||
+      same.actors.length!==e.actors.length || same.actors.some((id,i)=>id!==e.actors[i])))return false
+    previous=e.event
+  }
+  return w.events.every(e=>(language || e.kind!=='culture') &&
+    (e.word===undefined || e.kind==='culture' && word(e.word) && c.words[e.word-1].tick<=e.tick))
+}
+
 export function decode(value: unknown): Save {
   const s = value as Save | OldSave
-  if ((s?.version !== 1 && s?.version !== 2 && s?.version !== 3 && s?.version !== 4 && s?.version !== 5 && s?.version !== 6 && s?.version !== 7 && s?.version !== 8) || s.world?.version !== s.version) {
+  if (!integer(s?.version,9) || s.version<1 || s.world?.version !== s.version) {
     throw new Error('지원하지 않는 저장 버전입니다.')
   }
   const w = s.world
@@ -504,13 +615,14 @@ export function decode(value: unknown): Save {
     || ![s.selected,...s.favorites].every(id=> integer(id,w.residents.length) && id>0)) {
     throw new Error('저장된 세계를 읽을 수 없습니다.')
   }
-  const save = s.version === 8 ? s : migrate(s)
+  const save = s.version === 9 ? s : migrate(s)
   if (!validSocial(save.world)) throw new Error('저장된 사회 상태를 읽을 수 없습니다.')
   if (!validFamily(save.world)) throw new Error('저장된 가족과 생애 기록을 읽을 수 없습니다.')
   if (!validEconomy(save.world)) throw new Error('저장된 경제 상태를 읽을 수 없습니다.')
   if (!validFauna(save.world)) throw new Error('저장된 동물과 혈통을 읽을 수 없습니다.')
   if (!validNature(save.world)) throw new Error('저장된 자연환경을 읽을 수 없습니다.')
   if (!validCivic(save.world)) throw new Error('저장된 집단과 공동 재고를 읽을 수 없습니다.')
+  if (!validCulture(save.world)) throw new Error('저장된 언어와 문화 기록을 읽을 수 없습니다.')
   return save
 }
 

@@ -1,6 +1,7 @@
 import { Resource, SIZE, Terrain, type Resident, type World } from './types.ts'
 import { RESOURCE_MAX, distance, emptyStock, point, tile } from './rules.ts'
 import { random, seedOf } from './random.ts'
+import { createCulture, type CultureOptions } from './culture.ts'
 import { createCivic, type CivicOptions } from './civic.ts'
 import { createFauna } from './fauna.ts'
 import { populateAnimals } from './animals.ts'
@@ -119,13 +120,15 @@ function spawn(w: World, count: number) {
   }
 }
 
-export function createWorld(seed: string, population = 30, options: Partial<Options & NatureOptions & CivicOptions> = {}): World {
+export function createWorld(seed: string, population = 30, options: Partial<Options & NatureOptions & CivicOptions & CultureOptions> = {}): World {
   if (!Number.isInteger(population) || population < 1 || population > 1000) {
     throw new RangeError('초기 주민 수는 1~1000명이어야 합니다.')
   }
   const w: World = {
     nature:settings(options), env:createEnvironment(seedOf('environment:'+seed)), relief:createRelief(),
-    seed, tick: 0, version: 8, civic:createCivic(options), fauna:createFauna(), economy:createEconomy(), founders: population, rng: seedOf(seed), social: createSocial(seed,options),
+    culture:createCulture(seed,population,{...options,language:options.language===undefined?
+      !(options.legacy||options.skills===false||options.generations===false||options.politics===false):options.language}),
+    seed, tick: 0, version: 9, civic:createCivic(options), fauna:createFauna(), economy:createEconomy(), founders: population, rng: seedOf(seed), social: createSocial(seed,options),
     terrain: new Uint8Array(SIZE ** 2), resource: new Uint8Array(SIZE ** 2), amount: new Uint8Array(SIZE ** 2),
     residents: [], houses: [], depleted: [], events: [], weather: '맑음', temperature: 17,
     totals: { gathered: emptyStock(), regrown: emptyStock(), consumed: emptyStock(), steps: 0 },

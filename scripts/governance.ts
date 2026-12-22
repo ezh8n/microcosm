@@ -35,7 +35,7 @@ function census(w:World) {
     transfers:c.withdrawn.food+c.withdrawn.water,successions:c.counts.succeed,help:c.counts.supply}
 }
 function trial(seed:string,v:Variant,crowded:boolean){
-  const start=performance.now(),w=createWorld(seed,crowded?1000:30,treatment(v))
+  const start=performance.now(),w=createWorld(seed,crowded?1000:30,{...treatment(v),language:false})
   const initial=sample(w),boundary=crowded?YEAR:100*YEAR
   const annual=[census(w)],climate=createHash('sha256')
   const initialHash=hash([w.terrain,w.resource,w.amount,w.residents,w.fauna,w.houses,w.rng,w.social.climate,w.env.rng])

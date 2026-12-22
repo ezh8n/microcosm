@@ -1,3 +1,4 @@
+import type { Culture } from './culture.ts'
 import type { Civic } from './civic.ts'
 import type { Fauna } from './fauna.ts'
 import type { NatureOptions, Environment, Relief, Safety } from './ecology.ts'
@@ -155,7 +156,8 @@ export interface House extends Point { id: number; owner: number | null; integri
 export interface WorldEvent extends Point {
   id: number
   tick: number
-  kind: 'start' | 'build' | 'death' | 'gather' | 'season' | 'weather' | 'other' | SocialKind | 'partner' | 'birth' | 'adult' | 'care' | 'learn' | FlowKind | 'disaster' | 'response' | 'animal' | 'politics'
+  kind: 'start' | 'build' | 'death' | 'gather' | 'season' | 'weather' | 'other' | SocialKind | 'partner' | 'birth' | 'adult' | 'care' | 'learn' | FlowKind | 'disaster' | 'response' | 'animal' | 'politics' | 'culture'
+  word?:number
   group?:number
   animal?:number
   bond?:boolean
@@ -168,7 +170,8 @@ export interface WorldEvent extends Point {
   resource?: Item
 }
 export interface World {
-  version: 8
+  version: 9
+  culture:Culture
   civic:Civic
   fauna:Fauna
   nature: NatureOptions

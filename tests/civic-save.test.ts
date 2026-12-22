@@ -12,23 +12,23 @@ it('M4.5 원본의 보호자와 침수 상태를 보존하고 제도를 소급�
   const input=JSON.parse(gunzipSync(bytes).toString(),(k,v)=>Array.isArray(v)&&k==='source'?Uint32Array.from(v):
     Array.isArray(v)&&['amount','terrain','resource','danger','blocked','pollution','scar'].includes(k)?Uint8Array.from(v):v)
   const save=decode(input)
-  expect(save.version).toBe(8)
+  expect(save.version).toBe(9)
   const w=save.world
   expect(w.civic.options.politics).toBe(false)
   expect(w.residents.every(p=>p.group===null)).toBe(true)
   expect(w.residents.some(p=>p.pets.length)).toBe(true)
   expect(input.world.civic).toBeUndefined()
-  const baseline=createWorld('해솔섬',30,{politics:false})
+  const baseline=createWorld('해솔섬',30,{politics:false,language:false})
   step(baseline,w.tick+96)
   step(w,96)
   const normalized=(v:World)=>JSON.parse(JSON.stringify(v))
   expect(isDeepStrictEqual(normalized(w),normalized(baseline))).toBe(true)
 })
 
-it('v8 표결 직후 재개하고 중복 회원, 가짜 지도자, 재고 증가와 가짜 표를 거부한다',()=>{
+it('v9 표결 직후 재개하고 중복 회원, 가짜 지도자, 재고 증가와 가짜 표를 거부한다',()=>{
   const world=createWorld('해솔섬')
   step(world,192)
-  const save={world,version:8,selected:1,favorites:[1,2],savedAt:10}
+  const save={world,version:world.version,selected:1,favorites:[1,2],savedAt:10}
   const loaded=decode(structuredClone(save))
   expect(world.civic.counts.vote).toBeGreaterThan(0)
   expect(world.civic.ledger.length).toBeGreaterThan(0)

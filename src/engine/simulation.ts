@@ -1,6 +1,8 @@
 import { Resource, TICKS_PER_YEAR, DAYS_PER_SEASON, SIZE, Terrain, TICKS_PER_DAY,
   type House, type Item, type Resident, type World } from './types.ts'
 import { CAPACITY, ITEMS, ITEM_LABELS, RESOURCE_MAX, BEDS, tile } from './rules.ts'
+import { nameObservation, languageStep } from './language.ts'
+import { practiceStep, practiceSuccess } from './practices.ts'
 import { leaveOnDeath, politicsStep } from './politics.ts'
 import { provisionStep } from './provisions.ts'
 import { decide, buildable } from './decide.ts'
@@ -150,6 +152,8 @@ function gather(w: World, p: Resident) {
       label + ' ' + count + '단위를 챙겼습니다.', item)
   }
   w.totals.gathered[item] += count
+  nameObservation(w,p,item)
+  practiceSuccess(w,p,item)
 }
 
 function settle(p: Resident, h: House, index: SpatialIndex) {
@@ -183,6 +187,7 @@ function arrive(w: World, p: Resident, index: SpatialIndex) {
       return
     }
     settle(p, h, index)
+    nameObservation(w,p,'home')
     p.reason = '빈자리를 찾아 이곳에 짐을 풀었습니다.'
     const reason = '강가에서 쉴 자리가 남은 오두막을 찾았습니다.'
     const event = h.owner === p.id ? createLog(w,'other',p,[p.id],p.name+'의 첫 보금자리',
@@ -201,6 +206,7 @@ function arrive(w: World, p: Resident, index: SpatialIndex) {
     w.houses.push(h)
     index.register(h)
     settle(p, h, index)
+    nameObservation(w,p,'home')
     p.action = 'build'
     p.until += 7
     const event=createLog(w, 'build', p, [p.id], p.name + '의 새 오두막이 세워졌습니다.', p.reason,
@@ -304,6 +310,10 @@ export function step(w: World, ticks = 1): void {
     if(w.civic.options.politics){
       politicsStep(w,index)
       provisionStep(w)
+    }
+    if(w.culture.options.language){
+      languageStep(w,index)
+      practiceStep(w,index)
     }
   }
 }

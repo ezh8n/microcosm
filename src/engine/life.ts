@@ -6,6 +6,7 @@ import { probes } from './probes.ts'
 import { createSafety } from './ecology.ts'
 import { createAccount } from './wealth.ts'
 import { createMind } from './mind.ts'
+import { newSpeaker } from './culture.ts'
 import { createLog } from './history.ts'
 import { route, type SpatialIndex } from './spatial.ts'
 
@@ -158,6 +159,7 @@ function welcome(w:World,a:Resident,b:Resident,index:SpatialIndex) {
     if (item==='water') probes.get(w)?.onWaterTransfer?.(child,source,'birth')
   }
   w.residents.push(child)
+  w.culture.speakers.push(newSpeaker())
   index.add(child)
   const actors=[id,...parents]
   const text=child.name+'의 탄생'

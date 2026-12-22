@@ -1,3 +1,4 @@
+import { nameObservation, say, clarity } from './language.ts'
 import { MAX_BONDS, MAX_MEMORIES } from './mind.ts'
 import { createLog } from './history.ts'
 import { distance, point, tile, VISION } from './rules.ts'
@@ -54,6 +55,7 @@ export function observe(w: World, p: Resident, source: number) {
     m.tip = null
   }
   if (source < 0) return
+  nameObservation(w,p,'water')
   p.spring = source
   m.seenTick = w.tick
   if (m.firstWaterTick === null) {
@@ -138,13 +140,15 @@ function deliver(w: World, message: Exchange) {
   if (!w.social.options.information || distance(a,b)>TALK || w.tick-message.observed>MAX_AGE ||
       knowledge(b,w.tick) || !listen(b,a.id,message.confidence)) return
   const { x,y } = point(message.tile)
-  const result = `${b.name}에게 (${x}, ${y}) 위치를 알려 주었습니다. 확신도 ${message.confidence}%`
+  const confidence=Math.round(message.confidence*clarity(w,a,b,'water'))
+  say(w,a,b,'water','spring')
+  const result = `${b.name}에게 (${x}, ${y}) 위치를 알려 주었습니다. 확신도 ${confidence}%`
   const id = createLog(w,'share',a,[a.id,b.id],a.name+'의 수원 제보',
     b.name+'에게 최근에 확인한 수원 정보가 없습니다.',result)
-  b.mind.tip = { from: a.id, tile: message.tile, confidence: message.confidence, observed: message.observed, event: id }
+  b.mind.tip = { from: a.id, tile: message.tile, confidence, observed: message.observed, event: id }
   b.mind.firstTipTick ??= w.tick
   experience(w,a,b,id,'share',result,3,1)
-  experience(w,b,a,id,'share',`${a.name}에게 (${x}, ${y})에 물이 있다는 말을 들었습니다.`,5,2,true,message.confidence)
+  experience(w,b,a,id,'share',`${a.name}에게 (${x}, ${y})에 물이 있다는 말을 들었습니다.`,5,2,true,confidence)
   w.social.counters.shared++
 }
 
