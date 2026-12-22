@@ -7,6 +7,7 @@ import { leaveOnDeath, politicsStep } from './politics.ts'
 import { provisionStep } from './provisions.ts'
 import { decide, buildable } from './decide.ts'
 import { environmentalDraw, random } from './random.ts'
+import { closeYear } from './chronicle.ts'
 import { createLog } from './history.ts'
 import { compete, observe, socialStep } from './social.ts'
 import { indexFor, type SpatialIndex } from './spatial.ts'
@@ -218,6 +219,15 @@ function arrive(w: World, p: Resident, index: SpatialIndex) {
 function act(w: World, p: Resident, index: SpatialIndex) {
   if (p.action === 'dead') return
   const responding=(w.env.next>1 || w.fauna.animals.length>0) && respond(w,p,index)
+  // Opt-in counterfactual used only by headless experiments. Consume a real
+  // unit before the survival check on an otherwise occupied tick.
+  if ((responding || w.tick<p.until) && p.thirst>=95 && p.inventory.water && !p.safety.fatal &&
+      probes.get(w)?.emergencyDrink) {
+    probes.get(w)?.onWater?.(p,'drink',-1)
+    p.inventory.water--
+    p.thirst-=50
+    w.totals.consumed.water++
+  }
   if (!survive(w,p,index)) return
   if (responding) {
     if (p.inventory.water && p.thirst>=50) probes.get(w)?.onWaterDelay?.(p,'response')
@@ -295,6 +305,7 @@ export function step(w: World, ticks = 1): void {
   const index = indexFor(w)
   for (let t = 0; t < ticks; t++) {
     w.tick++
+    if ((w.tick + 32) % TICKS_PER_YEAR === 0) closeYear(w)
     if ((w.tick + 32) % TICKS_PER_DAY === 0) midnight(w)
     if(w.nature.disasters || w.env.next>1) disasterStep(w)
     if (w.tick % 24 === 0 && w.depleted.length) regrow(w)

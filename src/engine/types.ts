@@ -170,6 +170,7 @@ export interface WorldEvent extends Point {
   resource?: Item
 }
 export interface World {
+  chronicle?:import('./chronicle.ts').Chronicle
   version: 9
   culture:Culture
   civic:Civic

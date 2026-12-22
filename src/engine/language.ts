@@ -39,7 +39,7 @@ function derive(w:World,p:Resident,k:Concept,parent:Word|null) {
 }
 
 export function nameObservation(w:World,p:Resident,k:Concept) {
-  if(!w.culture.options.language||!p.health||p.age<2)return
+  if(!w.culture.options.language||!p.health||p.age<2||probes.get(w)?.muteWords)return
   const known=sense(w,p,k)
   if(known){
     if(!known.verified){
@@ -78,6 +78,8 @@ export function say(w:World,p:Resident,q:Resident,k:Concept,context:Context,obse
 // usable cue but has less weight. Visual evidence always takes priority.
 export function clarity(w:World,p:Resident,q:Resident,k:Concept){
   if(!w.culture.options.language)return 1
+  const test=probes.get(w)
+  if(test?.muteWords||k==='water'&&test?.clearTips||k==='danger'&&test?.clearWarnings)return 1
   const a=sense(w,p,k),b=sense(w,q,k)
   if(!a)return 1
   if(!b)return .8
@@ -157,7 +159,7 @@ function hear(w:World,m:Message) {
 // first. The speaker chooses from their own vocabulary, not the listener's.
 export function languageStep(w:World,index:SpatialIndex) {
   const c=w.culture
-  if(!c.options.language)return
+  if(!c.options.language||probes.get(w)?.muteWords)return
   const queue=c.pending
   let left=0
   for(const m of queue){

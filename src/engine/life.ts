@@ -183,8 +183,10 @@ export function familyStep(w:World,index:SpatialIndex) {
       court(w,a)
       continue
     }
-    if (a.id>a.life.partner || w.tick-a.life.pairedAt!<8*DAY || !ready(w,a)) continue
+    if (a.id>a.life.partner) continue
     const b=who(w,a.life.partner)
+    probes.get(w)?.onHousehold?.(a,b)
+    if (w.tick-a.life.pairedAt!<8*DAY || !ready(w,a)) continue
     if (!ready(w,b) || distance(a,b)>2 || trust(a,b.id)<0 || trust(b,a.id)<0) continue
     if (a.inventory.food+b.inventory.food<3 || a.inventory.water+b.inventory.water<3) continue
     const willingness = .06 + (a.mind.traits.reciprocity+b.mind.traits.reciprocity)*.0007

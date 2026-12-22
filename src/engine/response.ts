@@ -97,6 +97,7 @@ export function responseStep(w:World,index:SpatialIndex) {
         q.safety.scars.some(a=>same(m,a)) || trust(q,p)<-25) continue
     const lesson=w.tick-m.tick>=TICKS_PER_DAY
     if (lesson && !p.life.children.includes(q.id)) continue
+    if (!lesson && m.incident && probes.get(w)?.muteWarnings) continue
     const reason=lesson?'자녀에게 예전의 위험 지역을 알려 줍니다.':names[m.kind]+' 위험을 보고 가까운 사람을 부릅니다.'
     const result=q.name+'에게 '+names[m.kind]+' 위험 지역 ('+m.x+', '+m.y+')을 알려 주었습니다.'
     if(!lesson&&m.incident)probes.get(w)?.onRiskSignal?.(q,'warn',m.incident)
@@ -356,6 +357,7 @@ export function respond(w:World,p:Resident,index:SpatialIndex) {
   if (s.injury && !danger && w.tick%4===0) s.injury=limit(s.injury-(p.action==='rest'?2:.5))
   let m=danger || (!calm && (w.tick+p.id)%4===0) ? notice(w,p,here):undefined
   if (danger && m) {
+    if(m.incident)probes.get(w)?.onExposure?.(p,m.incident)
     exposure(w,p,m,danger,!!indoors)
     if (!p.health) return true
   }

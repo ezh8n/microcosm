@@ -21,7 +21,8 @@ it('M4.5 원본의 보호자와 침수 상태를 보존하고 제도를 소급�
   const baseline=createWorld('해솔섬',30,{politics:false,language:false})
   step(baseline,w.tick+96)
   step(w,96)
-  const normalized=(v:World)=>JSON.parse(JSON.stringify(v))
+  expect(w.chronicle!.current.start).toBeGreaterThan(1512)
+  const normalized=({chronicle,...v}:World)=>JSON.parse(JSON.stringify(v))
   expect(isDeepStrictEqual(normalized(w),normalized(baseline))).toBe(true)
 })
 

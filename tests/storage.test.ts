@@ -33,7 +33,12 @@ it('M4 원본의 비축과 미결 거래를 보존하고 이전 관찰 조건을
   const baseline=createWorld('해솔섬',30,{disasters:false,wildlife:false,politics:false,language:false})
   step(baseline,w.tick+96)
   step(save.world,96)
-  expect(isDeepStrictEqual(save.world,baseline)).toBe(true)
+  // Only the resumed window has a chronicle in the older save.
+  const {chronicle:partial,...state}=save.world
+  const {chronicle:complete,...replay}=baseline
+  expect(partial!.current.start).toBeGreaterThan(w.tick-96)
+  expect(complete!.current.start).toBe(0)
+  expect(isDeepStrictEqual(state,replay)).toBe(true)
 })
 
 it('재해 도중 저장한 v5의 침수, 위험 기억과 다음 하루를 재현한다',()=>{

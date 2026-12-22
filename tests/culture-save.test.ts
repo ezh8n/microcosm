@@ -47,7 +47,9 @@ it('v8은 언어를 소급하지 않고 전송 중인 경보를 한 번만 처�
   expect(w.civic.withdrawn).toEqual({food:5,water:9})
   expect(w.culture.words).toHaveLength(0)
   // JSON omits optional fields with an explicit undefined value.
-  const normalized=(v:World)=>JSON.parse(JSON.stringify(v))
+  // No pre-M7 archive is retroactively invented on load.
+  expect(w.chronicle!.current.start).toBeGreaterThan(1596)
+  const normalized=({chronicle,...v}:World)=>JSON.parse(JSON.stringify(v))
   expect(isDeepStrictEqual(normalized(w),normalized(direct))).toBe(true)
   expect(isDeepStrictEqual(input,original)).toBe(true)
   expect(isDeepStrictEqual(decode(structuredClone(save)),save)).toBe(true)

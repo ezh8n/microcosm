@@ -10,6 +10,7 @@ import { seedOf } from './engine/random.ts'
 
 import { civicKeys, civicKinds, createCivic, PUBLIC_CAP } from './engine/civic.ts'
 import { createCulture, cultureKeys, cultureKinds, concepts, contexts, MAX_WORDS, MAX_CULTURE_EVENTS } from './engine/culture.ts'
+import { MAX_YEARS, samples, yearAt } from './engine/chronicle.ts'
 import { createFauna } from './engine/fauna.ts'
 export interface Save {
   version: 9
@@ -602,6 +603,54 @@ function validCulture(w:World) {
     (e.word===undefined || e.kind==='culture' && word(e.word) && c.words[e.word-1].tick<=e.tick))
 }
 
+// v9 slots saved before the chronicle have no archive. A later observation
+// will start a new partial year. Do not rewrite or backfill the source slot.
+function validChronicle(w:World){
+  const archive=w.chronicle
+  if(archive===undefined)return true
+  if(!archive?.current || !Array.isArray(archive.past) || archive.past.length>MAX_YEARS)return false
+  const latest=w.events.at(-1)?.id??0
+  const live=new Map(w.events.map(e=>[e.id,e]))
+  const count=w.residents.length
+  const base=archive.current
+  const firstYear=yearAt(w.tick)-archive.past.length
+  let previous=0
+  for(const [offset,row] of [...archive.past,base].entries()){
+    if(!row || !integer(row.start,w.tick) || yearAt(row.start)!==firstYear+offset ||
+      (offset && yearAt(row.start-1)===yearAt(row.start)) ||
+      !Array.isArray(row.samples) || row.samples.length>samples.length ||
+      !integer(row.births,count) || !integer(row.deaths,count) || !integer(row.adults,count) ||
+      !integer(row.incidents,w.env.next-1) || !integer(row.warnings,w.relief.counts.warn) ||
+      !integer(row.flights,w.relief.counts.flee) || !integer(row.words,w.culture.words.length) ||
+      !integer(row.trades,w.economy.totals.trades))return false
+    if(offset<archive.past.length){
+      const r=archive.past[offset]
+      if(!integer(r.alive,MAX_ACTIVE) || !integer(r.young,r.alive) || !integer(r.thirst,r.deaths) ||
+        !integer(r.generation,count) || (!!r.alive!==!!r.generation))return false
+    }
+    const seen=new Set<string>()
+    for(const e of row.samples){
+      if(!position(e)||!integer(e.id,latest)||e.id<=previous||!integer(e.tick,w.tick)||e.tick<row.start||
+        yearAt(e.tick)!==firstYear+offset || !(samples as readonly string[]).includes(e.kind) ||
+        seen.has(e.kind) || !Array.isArray(e.actors) || !e.actors.every((n:number)=>integer(n,count)&&n>0) ||
+        ![e.text,e.cause,e.result].every(s=>typeof s==='string') ||
+        (e.previous!==null && (!integer(e.previous,e.id-1)||!e.previous)) ||
+        (e.kind==='politics' ? !e.group || !integer(e.group,w.civic.groups.length) : e.group!==undefined) ||
+        (e.word!==undefined && (e.kind!=='culture'||!e.word||!integer(e.word,w.culture.words.length)||w.culture.words[e.word-1].tick>e.tick)) ||
+        (e.incident!==undefined && (!e.incident||!integer(e.incident,w.env.next-1))))return false
+      const same=live.get(e.id)
+      if(same && (same.tick!==e.tick || same.kind!==e.kind || same.x!==e.x || same.y!==e.y ||
+        same.text!==e.text || same.cause!==e.cause || same.result!==e.result ||
+        same.group!==e.group || same.word!==e.word || same.incident!==e.incident || same.previous!==e.previous ||
+        same.actors.length!==e.actors.length || !same.actors.every((n,i)=>e.actors[i]===n)))return false
+      seen.add(e.kind)
+      previous=e.id
+    }
+    if(seen.has('birth')!==!!row.births || seen.has('death')!==!!row.deaths)return false
+  }
+  return true
+}
+
 export function decode(value: unknown): Save {
   const s = value as Save | OldSave
   if (!integer(s?.version,9) || s.version<1 || s.world?.version !== s.version) {
@@ -623,6 +672,7 @@ export function decode(value: unknown): Save {
   if (!validNature(save.world)) throw new Error('저장된 자연환경을 읽을 수 없습니다.')
   if (!validCivic(save.world)) throw new Error('저장된 집단과 공동 재고를 읽을 수 없습니다.')
   if (!validCulture(save.world)) throw new Error('저장된 언어와 문화 기록을 읽을 수 없습니다.')
+  if (!validChronicle(save.world)) throw new Error('저장된 연대기와 연도별 기록을 읽을 수 없습니다.')
   return save
 }
 
