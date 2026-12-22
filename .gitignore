@@ -2,6 +2,7 @@ node_modules/
 .field-runs/
 .civic-runs/
 .language-runs/
+.long-runs/
 *.tsbuildinfo
 dist/
 coverage/
