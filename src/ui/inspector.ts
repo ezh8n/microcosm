@@ -1,3 +1,4 @@
+import { waterHistory } from './water-history.ts'
 import { calendar } from '../engine/clock.ts'
 import type { Action, Item, Resident, World, WorldEvent } from '../engine/types.ts'
 import { byId, icon, button, safe } from './shell.ts'
@@ -5,6 +6,7 @@ import { portrait, sprite } from './art.ts'
 import { mood } from './social.ts'
 import { personPets, animalGlyph } from './pets.ts'
 import { groupLink, membership } from './politics.ts'
+import { languageLink, languageSummary } from './language.ts'
 
 const states = [
   ['health', '체력', 'heart'], ['hunger', '허기', 'food'],
@@ -21,7 +23,7 @@ export const dateLabel = (tick: number) => {
   return `${year}년 ${season} ${day}일`
 }
 
-export type Tab = 'person' | 'social' | 'family' | 'economy' | 'politics' | 'nature' | 'world' | 'events'
+export type Tab = 'person' | 'social' | 'family' | 'economy' | 'politics' | 'language' | 'nature' | 'world' | 'events'
 export function setupPerson() {
   byId('body').innerHTML = `<section class="person">
     <div class="profile">
@@ -50,6 +52,7 @@ export function setupPerson() {
     <button id="pedigree-link" data-family="tree">${icon('Network',16)}가계도 · 생애 <span id="kin-summary"></span>${icon('ChevronRight',15)}</button>
     <button id="danger-link" data-nature="memory" hidden>${icon('Shield',16)}위험 기억 <span></span>${icon('ChevronRight',15)}</button>
     <div id="person-group" hidden></div>
+    <button id="person-language" data-language="lexicon" hidden>${icon('MessagesSquare',16)}어휘와 문화<span></span>${icon('ChevronRight',15)}</button>
     <div id="person-pets" class="companions" hidden></div>
     <div class="row actions">
       <button id="follow" class="primary">${icon('LocateFixed',18)}<span id="tracking"></span></button>
@@ -62,6 +65,7 @@ export function showPerson(w: World, p: Resident, follow: boolean, favorite: boo
   if (!byId('name')) setupPerson()
   personPets(w,p)
   membership(w,p)
+  languageSummary(w,p)
   if (byId('avatar').dataset.id !== String(p.id)) {
     byId('avatar').dataset.id = String(p.id)
     byId('avatar').innerHTML = portrait(p.id)
@@ -180,6 +184,7 @@ const filters = {
   family: { label:'가족', kinds:['partner','birth','adult','care','learn','death'] },
   economy: { label:'경제', kinds:['deposit','withdraw','redistribute','trade','decline','inherit'] },
   politics: { label:'집단', kinds:['politics'] },
+  language: { label:'언어', kinds:['culture'] },
   nature: { label:'자연', kinds:['disaster','response','danger','warning','rescue','shelter','repair','migrate','animal','companion'] },
 }
 export type HistoryFilter = keyof typeof filters
@@ -187,7 +192,7 @@ export type HistoryFilter = keyof typeof filters
 export function showHistory(w: World, filter: HistoryFilter) {
   const box = byId('body')
   if (!byId('timeline')) box.innerHTML = `<section class="history">
-    <h2>섬의 기록</h2><small>최근 주요 사건 200건까지 표시합니다.</small>
+    <h2>섬의 기록</h2><small id="history-limit"></small>
     <nav class="segments" aria-label="사건 종류">${Object.entries(filters).map(([key,v])=>
       `<button data-filter="${key}">${v.label}</button>`).join('')}</nav>
     <div id="timeline"></div>
@@ -195,8 +200,9 @@ export function showHistory(w: World, filter: HistoryFilter) {
   </section>`
   const timeline = byId('timeline')
   if (timeline.dataset.filter !== filter) {
+    byId('history-limit').textContent=filter==='water'?'주민이 기억하는 수원 기록을 포함해 최근 200건까지 표시합니다.':'최근 주요 사건 200건까지 표시합니다.'
     timeline.dataset.filter = filter
-    box.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.filter===filter)))
+    box.querySelectorAll<HTMLButtonElement>('button[data-filter]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.filter===filter)))
     timeline.replaceChildren()
     timeline.dataset.last = '0'
     box.scrollTop = 0
@@ -205,14 +211,22 @@ export function showHistory(w: World, filter: HistoryFilter) {
   const previous = Number(timeline.dataset.last)
   const newest = w.events.at(-1)?.id ?? 0
   if (newest === previous) return
-  const first = w.events[0]?.id ?? 0
+  const events=filter==='water'?waterHistory(w):w.events
+  // A memory can also disappear from the middle of the list.
+  if(filter==='water'){
+    const ids=events.map(e=>e.id+(e.id<(w.events[0]?.id??0)?'m':'')).join(',')
+    if(previous && timeline.dataset.sources===ids){timeline.dataset.last=String(newest);return}
+    timeline.dataset.sources=ids
+    timeline.replaceChildren()
+  }
+  const first = events[0]?.id ?? 0
   while (timeline.lastElementChild && Number(timeline.lastElementChild.getAttribute('data-event')) < first) {
     timeline.lastElementChild.remove()
   }
   const kinds:string[] = filters[filter].kinds
   const rows:string[] = []
-  for (let i=w.events.length-1; i>=0 && w.events[i].id>previous; i--) {
-    const e = w.events[i]
+  for (let i=events.length-1; i>=0 && (filter==='water'||events[i].id>previous); i--) {
+    const e = events[i]
     if (filter!=='all' && !kinds.includes(e.kind)) continue
     rows.push(`<button data-event="${e.id}">
       <span>${dateLabel(e.tick)} · ${calendar(e.tick).time}</span>
@@ -228,6 +242,7 @@ export function detail(e: WorldEvent, w: World) {
   <h3>원인</h3><p>${safe(e.cause)}</p><h3>결과</h3><p>${safe(e.result)}</p>
   <div class="event-actions">${e.actors.map(id => `<button data-person="${id}">${icon('Eye')}${safe(w.residents.find(p=>p.id===id)!.name)} 관찰</button>`).join('')}
   ${e.group ? groupLink(w,e.group,e.id):''}
+  ${e.kind==='culture'?languageLink(w,e):''}
   ${e.animal?`<button data-animal="${e.animal}">${sprite(animalGlyph(w.fauna.animals[e.animal-1]),18)}${safe(w.fauna.animals[e.animal-1].name)} 관찰</button>`:''}
   ${e.incident && w.env.incidents.some(d=>d.id===e.incident)?`<button data-incident="${e.incident}">${icon('TriangleAlert')}재해 상세 보기</button>`:''}
   ${w.events.some(item=> item.id === e.previous) ? `<button data-event="${e.previous}">${icon('History')}이전 관련 사건</button>` : ''}

@@ -8,6 +8,7 @@ import { WorldMap } from './map/index.ts'
 import { Minimap } from './ui/minimap.ts'
 import { sprite } from './ui/art.ts'
 import { mount, byId, icon, button, safe } from './ui/shell.ts'
+import { waterHistory } from './ui/water-history.ts'
 import { dateLabel, detail, directory, showHistory, showPerson, showWorld, type HistoryFilter, type Tab } from './ui/inspector.ts'
 import { bondDetail, memoryDetail, showSocial, type SocialPage } from './ui/social.ts'
 import { showFamily, lifeDetail, lineage, type FamilyPage } from './ui/family.ts'
@@ -15,6 +16,9 @@ import { showEconomy, findFlow, flowDetail, type EconomyPage } from './ui/econom
 import { openEconomyReport } from './ui/economy-report.ts'
 import { showPolitics, civicSettings, civicOptions, civicDetail, reserveDetail, type CivicPage } from './ui/politics.ts'
 import { openPoliticsReport } from './ui/politics-study.ts'
+import type { Concept } from './engine/culture.ts'
+import { languageOptions, languageSettings, showLanguage, utteranceDetail, wordDetail, type LanguagePage } from './ui/language.ts'
+import { openLanguageReport } from './ui/language-study.ts'
 import { openPressure } from './ui/pressure.ts'
 import { openComparison } from './ui/comparison.ts'
 import { hazardLabels, type Hazard } from './engine/ecology.ts'
@@ -25,7 +29,7 @@ mount()
 const worker = new Simulation()
 const command = (data: Command) => worker.postMessage(data)
 const dialog = byId<HTMLDialogElement>('dialog')
-const map = new WorldMap(byId('map'), id => select(id, false), stopFollow)
+const map = new WorldMap(byId('map'), id => select(id, false,tab==='language'&&world.culture.options.language?'language':'person'), stopFollow)
 map.onAnimal = id=>selectAnimal(id,false)
 map.onGroup = id=>selectGroup(id,false)
 const mini = new Minimap(map, stopFollow)
@@ -45,6 +49,10 @@ let naturePage:NaturePage='hazards'
 let groupId:number|null=null
 let civicPage:CivicPage='members'
 let groupLayer=true
+let languagePage:LanguagePage='dialogue'
+let languageLayer=true
+let concept:Concept='water'
+let languageFocus:number|null=null
 const layers=new Set<Layer>()
 type Advance = Extract<Command,{type:'advance'}>['until']
 let advancing: Advance | undefined
@@ -78,6 +86,7 @@ function redraw(reset = false) {
   map.update(world, animal||political ? null:selected, following, tickDuration(speed))
   map.watchAnimal(animal?.id??null,animalFollowing)
   map.watchGroup(political?groupId:null,political&&groupLayer)
+  map.watchLanguage(tab==='language'&&languageLayer&&world.culture.options.language,languagePage==='dialects'?concept:null)
   mini.draw(world,selected,reset,political?world.civic.groups.find(g=>g.id===groupId):animal)
   const current = world.residents.find(p => p.id === selected)!
   byId('follow-label').textContent = following ? current.name+' 추적 중' : animalFollowing && animal ? animal.name+' 추적 중' : ''
@@ -86,6 +95,7 @@ function redraw(reset = false) {
   if (tab === 'family') showFamily(world, current, familyPage, favorites.has(selected))
   if (tab === 'economy') showEconomy(world,current,economyPage)
   if (political) showPolitics(world,current,groupId,civicPage,groupLayer)
+  if (tab==='language') showLanguage(world,current,languagePage,languageLayer,concept,languageFocus)
   if (tab === 'nature') showNature(world,current,naturePage,layers,selectedAnimal,animalFollowing)
   if (tab === 'world') showWorld(world)
   if (tab === 'events') showHistory(world,historyFilter)
@@ -107,13 +117,14 @@ function switchTab(next: Tab) {
   redraw()
 }
 
-function select(id: number, center: boolean, next:Tab = 'person') {
+function select(id: number, center: boolean, next:Tab = 'person',page:LanguagePage='lexicon') {
   if (dialog.open) dialog.close()
   if (tab===next && (tab==='social'||tab==='family'||tab==='economy')) byId('body').replaceChildren()
   selected = id
   familyPage = 'tree'
   socialPage = 'trust'
   economyPage = next==='economy' ? 'personal' : 'island'
+  if(next==='language')languagePage=page
   following = false
   const p = world.residents.find(r => r.id === id)!
   if (center) map.center(p.x,p.y)
@@ -179,6 +190,10 @@ function receive(data: Snapshot) {
     groupId=null
     civicPage='members'
     groupLayer=true
+    languagePage='dialogue'
+    languageLayer=true
+    languageFocus=null
+    concept='water'
     for(const layer of layers) map.setLayer(layer,false)
     layers.clear()
     following = false
@@ -238,6 +253,19 @@ function receive(data: Snapshot) {
     const entry = world.events.find(e=>e.id===event)
     advancing = undefined
     byId('app').inert = false
+    if(target==='dialogue'||target==='innovation'){
+      if(entry){
+        following=false
+        selected=entry.actors[0]
+        languageFocus=entry.id
+        languagePage='dialogue'
+        map.center(entry.x,entry.y)
+        switchTab('language')
+        byId('body').scrollTop=0
+      }else redraw()
+      notify((entry?.text??(target==='dialogue'?'1년 동안 새 대화 기록이 없었습니다.':'1년 동안 새로운 변화가 없었습니다.'))+' · 일시정지')
+      return
+    }
     if(target==='group'||target==='vote'){
       if(entry?.group) selectGroup(entry.group,true,target==='vote'?'votes':'members')
       else redraw()
@@ -338,6 +366,7 @@ function newWorld() {
     </fieldset>
     ${natureSettings()}
     ${civicSettings()}
+    ${languageSettings()}
     <button type="button" id="example">${sprite('water',16)}수원 공유 관찰용 설정 · 해솔섬 100명</button>
     <p>시드와 인원은 그대로 두고 조건을 하나씩 바꿔 비교해 보세요.</p>
     <p>현재 세계의 저장하지 않은 진행 상황은 사라집니다.</p>
@@ -345,6 +374,10 @@ function newWorld() {
   </form>`)
   const input = byId<HTMLInputElement>('new-seed')
   const wildlife=byId<HTMLInputElement>('wildlife')
+  const language=byId<HTMLInputElement>('language')
+  language.onchange=()=>{
+    for(const key of ['variation','teaching','imitation'])byId<HTMLInputElement>(key).disabled=!language.checked
+  }
   wildlife.onchange=()=>{
     for(const key of ['bears','dogs','taming','domestication']) byId<HTMLInputElement>(key).disabled=!wildlife.checked
   }
@@ -364,7 +397,7 @@ function newWorld() {
     resume = 0
     preferred = 1
     command({type:'create',seed,population:byId<HTMLInputElement>('count').valueAsNumber,
-      options:{...natureOptions(),...civicOptions(),information:byId<HTMLInputElement>('share').checked,aid:byId<HTMLInputElement>('aid').checked,
+      options:{...natureOptions(),...civicOptions(),...languageOptions(),information:byId<HTMLInputElement>('share').checked,aid:byId<HTMLInputElement>('aid').checked,
         stockpile:byId<HTMLInputElement>('stockpile').checked,barter:byId<HTMLInputElement>('barter').checked}})
     dialog.close()
   }
@@ -461,7 +494,7 @@ function linkPlace(e:Point) {
 }
 
 function inspectEvent(id: number) {
-  const e = world.events.find(event=>event.id===id)
+  const e = world.events.find(event=>event.id===id)??waterHistory(world).find(event=>event.id===id)
   if (!e) return
   modal(e.text, detail(e,world))
   linkPlace(e)
@@ -482,6 +515,8 @@ function inspectBond(id:number) {
 }
 
 const controls: Record<string, () => void> = {
+  'language-report':()=>openLanguageReport(modal,dialog),
+  'language-overlay':()=>{languageLayer=!languageLayer;redraw()},
   'politics-report':()=>openPoliticsReport(modal,dialog),
   'group-return':()=>selectGroup(null,false),
   'group-layer':()=>{groupLayer=!groupLayer;redraw()},
@@ -529,6 +564,10 @@ const controls: Record<string, () => void> = {
     <h3>집단과 정치</h3>
     <p>집단 탭에서 지도 깃발이나 목록을 누르면 구성원과 지도자, 표결 결과, 공동 창고와 외교를 살펴볼 수 있습니다. 주민 정보에서도 소속 집단으로 이동할 수 있습니다.</p>
     <p>다음 집단 또는 다음 표결을 누르면 섬 전체에서 해당 사건까지 최대 1년을 진행합니다. 표결 기록을 열어 주민별 선택과 이유를 확인하세요.</p>
+    <h3>언어와 문화</h3>
+    <p>언어 탭에서 다음 대화로 가면 누가 어떤 말을 전했고 상대가 어떻게 받아들였는지 볼 수 있습니다. 다음 변화는 발음이나 뜻이 바뀌거나 기술과 관습이 생긴 순간을 찾습니다.</p>
+    <p>지도에서 주민을 눌러 어휘를 살펴보세요. 낱말을 누르면 처음 지은 사람과 이어진 말이 보입니다. 방언에서는 물이나 열매처럼 같은 대상을 부르는 말에 따라 지도의 색이 달라집니다.</p>
+    <p>문화에서 누가 채집과 비축 기술을 익히고 이웃에게서 배웠는지 확인하세요. 새 세계를 만들 때 변이, 가족 교육과 모방을 조절할 수 있습니다.</p>
     <h3>자연재해와 주민 대응</h3>
     <p>자연 탭에서 동물을 누르거나 지도에서 곰과 개를 선택하세요. 행동과 기억, 혈통을 읽고 동물 추적을 누르면 움직임을 따라갑니다. 동물 서식지를 켜면 활동 영역을 살펴볼 수 있습니다.</p>
     <p>다음 인연을 누르면 들개와 주민이 새로 반려 관계를 맺을 때까지 최대 1년 진행합니다. 보호자를 눌러 서로의 신뢰와 생애 기록을 살펴보세요.</p>
@@ -580,6 +619,31 @@ document.addEventListener('click', event => {
     command({type:'advance',until:advancing})
   }
   else if (data.kin) select(Number(data.kin),true,'family')
+  else if(data.language){
+    languagePage=data.language as LanguagePage
+    switchTab('language')
+    byId('body').scrollTop=0
+  }
+  else if(data.concept){
+    concept=data.concept as Concept
+    redraw()
+  }
+  else if(data.speaker){
+    select(Number(data.speaker),true,'language',data.skills?'practices':'lexicon')
+    byId('body').scrollTop=0
+  }
+  else if(data.utterance){
+    const e=world.culture.events.find(d=>d.event===Number(data.utterance))
+    if(!e)return notify('최근 언어 기록에서 벗어난 사건입니다.')
+    modal('언어와 문화',utteranceDetail(world,e))
+    linkPlace(e)
+  }
+  else if(data.word){
+    const word=world.culture.words[Number(data.word)-1]
+    if(!word)return
+    modal('낱말의 계보',wordDetail(world,word,selected))
+    linkPlace(word)
+  }
   else if(data.group) selectGroup(Number(data.group),true)
   else if(data.civic){
     civicPage=data.civic as CivicPage
@@ -680,6 +744,13 @@ document.addEventListener('click', event => {
     const speed = speeds.find(s=>s===Number(data.speed))!
     command({type:'play',speed})
   } else controls[el.id]?.()
+})
+
+document.addEventListener('change',event=>{
+  const el=event.target
+  if(!(el instanceof HTMLSelectElement)||el.id!=='speaker-select')return
+  select(Number(el.value),true,'language',languagePage)
+  byId('speaker-select').focus({preventScroll:true})
 })
 
 const keys: Record<string,string> = { ' ':'pause','.':'step','+':'plus','=':'plus','-':'minus','h':'reset' }

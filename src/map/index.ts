@@ -1,3 +1,5 @@
+import { voices } from './voices.ts'
+import type { Concept } from '../engine/culture.ts'
 import { pennant } from './flags.ts'
 import { groupColor } from '../engine/civic.ts'
 import { drawAnimal } from './beasts.ts'
@@ -45,6 +47,13 @@ export class WorldMap {
     if(this.animalId!==id || this.animalFollowing!==follow) this.dirty=true
     this.animalId=id
     this.animalFollowing=follow
+  }
+  private speaking=false
+  private concept:Concept|null=null
+  watchLanguage(show:boolean,concept:Concept|null) {
+    if(show!==this.speaking || this.concept!==concept)this.dirty=true
+    this.speaking=show
+    this.concept=concept
   }
   private groupId:number|null=null
   private groupsShown=false
@@ -397,6 +406,7 @@ export class WorldMap {
       }
     }
     if(detail) this.weather(world,ox,oy,width,height)
+    if(this.speaking)voices(g,world,this.markers,this.selected,this.concept,this.dpr,this.scale)
   }
 
   private beast(a:Animal,now:number,ox:number,oy:number,detail:boolean){

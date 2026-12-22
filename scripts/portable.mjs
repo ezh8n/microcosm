@@ -2,6 +2,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { bindAnalysis } from '../src/ui/analysis.ts'
 import { bindEconomy } from '../src/ui/economy-study.ts'
 import { bindEcology } from '../src/ui/ecology-study.ts'
+import { languageData } from './language-data.ts'
+import { bindLanguage } from '../src/ui/language-chart.ts'
 import { bindPolitics } from '../src/ui/politics-chart.ts'
 import { politicsData } from './politics-data.ts'
 import { join } from 'node:path'
@@ -87,12 +89,12 @@ ${read('src/ui/ecology-study.css')}
   writeFileSync('dist/Microcosm-Ecology.html',ecology)
 }
 
-const measured=politicsData()
-if(measured){
-  const payload=JSON.stringify(measured).replaceAll('<','\\u003c')
-  const politics=`<!doctype html><html lang="ko"><meta charset="utf-8">
+function writeStudy(filename,milestone,title,binder,data){
+  if(!data)return
+  const payload=JSON.stringify(data).replaceAll('<','\\u003c')
+  const document=`<!doctype html><html lang="ko"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Microcosm · 집단이 바꾼 섬의 생존</title>
+<title>Microcosm · ${title}</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#edefdc;color:#3d3327;font:16px/1.5 "Malgun Gothic",sans-serif}
@@ -101,7 +103,9 @@ header{font-size:13px;font-weight:bold;color:#416140;letter-spacing:.06em}
 h1{font-size:23px;margin:5px 0 15px;padding-bottom:12px;border-bottom:2px dashed #ceb57f}
 @media(max-width:690px){main{padding:13px 11px;margin:8px}h1{font-size:20px}}
 ${read('src/ui/politics-study.css')}
-</style><main><header>Microcosm · M5</header><h1>집단이 바꾼 섬의 생존</h1><div class="politics-study"></div></main>
-<script>(${bindPolitics.toString()})(document.querySelector('.politics-study'),${payload})</script></html>`
-  writeFileSync('dist/Microcosm-Politics.html',politics)
+</style><main><header>Microcosm · ${milestone}</header><h1>${title}</h1><div class="politics-study"></div></main>
+<script>(${binder.toString()})(document.querySelector('.politics-study'),${payload})</script></html>`
+  writeFileSync('dist/Microcosm-'+filename+'.html',document)
 }
+writeStudy('Politics','M5','집단이 바꾼 섬의 생존',bindPolitics,politicsData())
+writeStudy('Language','M6','말을 알아듣고 전하는 일',bindLanguage,languageData())
