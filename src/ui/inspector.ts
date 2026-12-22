@@ -115,6 +115,8 @@ export function showWorld(w: World) {
   const box = byId('body')
   if (!byId('ticks')) box.innerHTML = `<section class="stats">
     <h2>${sprite('island',34)}${safe(w.seed)}</h2>
+    <button id="long-report">${icon('ChartNoAxesCombined',16)}300년 실험 · 세대와 생존</button>
+    <button id="run-years">${icon('FastForward',16)}장기 진행 · 최대 300년</button>
     <div class="stat"><span>생존 주민</span><b id="alive"></b></div>
     <div class="stat"><span>정착한 주민</span><b id="settled"></b></div>
     <div class="stat"><span>오두막</span><b id="cottages"></b></div>
@@ -192,7 +194,9 @@ export type HistoryFilter = keyof typeof filters
 export function showHistory(w: World, filter: HistoryFilter) {
   const box = byId('body')
   if (!byId('timeline')) box.innerHTML = `<section class="history">
-    <h2>섬의 기록</h2><small id="history-limit"></small>
+    <h2>섬의 기록</h2>
+    <button id="open-chronicle">${icon('ScrollText',16)}연대기 검색 · 연도별 기록${icon('ChevronRight',16)}</button>
+    <small id="history-limit"></small>
     <nav class="segments" aria-label="사건 종류">${Object.entries(filters).map(([key,v])=>
       `<button data-filter="${key}">${v.label}</button>`).join('')}</nav>
     <div id="timeline"></div>

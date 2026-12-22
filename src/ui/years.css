@@ -1,0 +1,12 @@
+#years-form[hidden],#years-track[hidden],#years-track button[hidden]{display:none}
+#years-form label{display:block;font-weight:bold}
+#years-form input{width:100%;font:inherit}
+.years-options,.years-counts{display:flex;justify-content:space-between;gap:6px;margin:12px 0}
+.years-options button{flex:1;border:1px solid #bf9f68;background:#fffdf2;padding:7px 0;border-radius:6px;color:#513d24}
+.years-options button:hover{background:#f6e2b2}
+#years-progress{width:100%;height:22px;accent-color:#447944}
+.years-counts{border:1px solid #b9bf87;border-radius:6px;background:#edf0d4;padding:14px 0}
+.years-counts div{text-align:center;flex:1;color:#4d6237}
+.years-counts div+div{border-left:1px solid #bec496}
+.years-counts b{font-size:18px;display:block;margin-top:4px}
+#run-years{margin-top:8px}

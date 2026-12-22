@@ -2,6 +2,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { bindAnalysis } from '../src/ui/analysis.ts'
 import { bindEconomy } from '../src/ui/economy-study.ts'
 import { bindEcology } from '../src/ui/ecology-study.ts'
+import { longData } from './long-data.ts'
+import { bindLong } from '../src/ui/long-chart.ts'
 import { languageData } from './language-data.ts'
 import { bindLanguage } from '../src/ui/language-chart.ts'
 import { bindPolitics } from '../src/ui/politics-chart.ts'
@@ -103,9 +105,11 @@ header{font-size:13px;font-weight:bold;color:#416140;letter-spacing:.06em}
 h1{font-size:23px;margin:5px 0 15px;padding-bottom:12px;border-bottom:2px dashed #ceb57f}
 @media(max-width:690px){main{padding:13px 11px;margin:8px}h1{font-size:20px}}
 ${read('src/ui/politics-study.css')}
+${milestone==='M7'?read('src/ui/long-study.css'):''}
 </style><main><header>Microcosm · ${milestone}</header><h1>${title}</h1><div class="politics-study"></div></main>
 <script>(${binder.toString()})(document.querySelector('.politics-study'),${payload})</script></html>`
   writeFileSync('dist/Microcosm-'+filename+'.html',document)
 }
 writeStudy('Politics','M5','집단이 바꾼 섬의 생존',bindPolitics,politicsData())
+writeStudy('Long','M7','세대가 이어진 시간 · 300년 관찰',bindLong,longData())
 writeStudy('Language','M6','말을 알아듣고 전하는 일',bindLanguage,languageData())

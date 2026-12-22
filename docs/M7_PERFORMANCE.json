@@ -1,0 +1,212 @@
+{
+  "node": "v24.24.0",
+  "platform": "win32",
+  "arch": "x64",
+  "seed": "해솔섬",
+  "rows": [
+    {
+      "start": 0,
+      "founders": 30,
+      "min": 30,
+      "max": 30,
+      "end": 30,
+      "dead": 0,
+      "words": 92,
+      "years": 0,
+      "tickMs": {
+        "samples": 96,
+        "p50": 0.5748,
+        "p95": 2.0829
+      },
+      "durationMs": 88.7947,
+      "tps": 1081,
+      "frames": 12,
+      "quiet": 12,
+      "fullBytes": 11008751,
+      "deltaBytes": 3051681,
+      "fullMs": {
+        "samples": 12,
+        "p50": 3.9635,
+        "p95": 7.276
+      },
+      "deltaMs": {
+        "samples": 12,
+        "p50": 2.8158,
+        "p95": 4.1134
+      },
+      "saveBytes": 961503,
+      "restoreMs": 15.544,
+      "resumedTicks": 12
+    },
+    {
+      "start": 0,
+      "founders": 100,
+      "min": 100,
+      "max": 100,
+      "end": 100,
+      "dead": 0,
+      "words": 296,
+      "years": 0,
+      "tickMs": {
+        "samples": 96,
+        "p50": 1.2338,
+        "p95": 2.3534
+      },
+      "durationMs": 131.7409,
+      "tps": 729,
+      "frames": 12,
+      "quiet": 12,
+      "fullBytes": 14712088,
+      "deltaBytes": 6545096,
+      "fullMs": {
+        "samples": 12,
+        "p50": 6.6149,
+        "p95": 11.6052
+      },
+      "deltaMs": {
+        "samples": 12,
+        "p50": 6.933,
+        "p95": 11.83
+      },
+      "saveBytes": 1330427,
+      "restoreMs": 15.4513,
+      "resumedTicks": 12
+    },
+    {
+      "start": 0,
+      "founders": 1000,
+      "min": 1000,
+      "max": 1000,
+      "end": 1000,
+      "dead": 0,
+      "words": 2388,
+      "years": 0,
+      "tickMs": {
+        "samples": 96,
+        "p50": 11.473,
+        "p95": 21.8694
+      },
+      "durationMs": 1190.8815,
+      "tps": 81,
+      "frames": 12,
+      "quiet": 12,
+      "fullBytes": 51301220,
+      "deltaBytes": 41110342,
+      "fullMs": {
+        "samples": 12,
+        "p50": 65.4864,
+        "p95": 103.3707
+      },
+      "deltaMs": {
+        "samples": 12,
+        "p50": 64.4809,
+        "p95": 106.6729
+      },
+      "saveBytes": 5426235,
+      "restoreMs": 106.8719,
+      "resumedTicks": 12
+    },
+    {
+      "start": 5760,
+      "founders": 1000,
+      "min": 341,
+      "max": 363,
+      "end": 341,
+      "dead": 676,
+      "words": 4914,
+      "years": 1,
+      "tickMs": {
+        "samples": 96,
+        "p50": 3.2822,
+        "p95": 5.8216
+      },
+      "durationMs": 355.8698,
+      "tps": 270,
+      "frames": 12,
+      "quiet": 12,
+      "fullBytes": 87912984,
+      "deltaBytes": 31883462,
+      "fullMs": {
+        "samples": 12,
+        "p50": 184.6836,
+        "p95": 244.4267
+      },
+      "deltaMs": {
+        "samples": 12,
+        "p50": 71.2772,
+        "p95": 97.7519
+      },
+      "saveBytes": 7070511,
+      "restoreMs": 226.7489,
+      "resumedTicks": 12
+    },
+    {
+      "start": 576000,
+      "founders": 30,
+      "min": 0,
+      "max": 0,
+      "end": 0,
+      "dead": 40,
+      "words": 750,
+      "years": 100,
+      "tickMs": {
+        "samples": 96,
+        "p50": 0.1171,
+        "p95": 0.3139
+      },
+      "durationMs": 24.271,
+      "tps": 3955,
+      "frames": 12,
+      "quiet": 12,
+      "fullBytes": 29517666,
+      "deltaBytes": 5377266,
+      "fullMs": {
+        "samples": 12,
+        "p50": 45.2961,
+        "p95": 56.6021
+      },
+      "deltaMs": {
+        "samples": 12,
+        "p50": 8.7092,
+        "p95": 10.5959
+      },
+      "saveBytes": 2362545,
+      "restoreMs": 52.4247,
+      "resumedTicks": 12
+    },
+    {
+      "start": 1728000,
+      "founders": 30,
+      "min": 0,
+      "max": 0,
+      "end": 0,
+      "dead": 40,
+      "words": 750,
+      "years": 300,
+      "tickMs": {
+        "samples": 96,
+        "p50": 0.187,
+        "p95": 0.7938
+      },
+      "durationMs": 46.4305,
+      "tps": 2068,
+      "frames": 12,
+      "quiet": 12,
+      "fullBytes": 53235074,
+      "deltaBytes": 5718034,
+      "fullMs": {
+        "samples": 12,
+        "p50": 152.4027,
+        "p95": 191.9145
+      },
+      "deltaMs": {
+        "samples": 12,
+        "p50": 14.4477,
+        "p95": 17.5333
+      },
+      "saveBytes": 4200681,
+      "restoreMs": 171.3974,
+      "resumedTicks": 12
+    }
+  ]
+}

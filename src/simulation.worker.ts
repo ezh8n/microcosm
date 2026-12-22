@@ -1,10 +1,11 @@
+import { snapshotEncoder } from './snapshots.ts'
 import { addAnimal } from './engine/animals.ts'
 import { ignite } from './engine/disasters.ts'
 import { hazardLabels } from './engine/ecology.ts'
 import { advanceUntil } from './engine/advance.ts'
 import { createWorld, step } from './engine/index.ts'
-import type { World } from './engine/types.ts'
-import { tickDuration, type Command, type Snapshot, type Speed } from './protocol.ts'
+import { TICKS_PER_YEAR, type World } from './engine/types.ts'
+import { tickDuration, type Command, type Progress, type Snapshot, type Speed } from './protocol.ts'
 
 let world: World
 let speed: Speed | 0 = 0
@@ -12,10 +13,11 @@ let last = 0
 let remainder = 0
 let timer: ReturnType<typeof setInterval> | undefined
 let outstanding = 0
+const encode=snapshotEncoder()
 
-function send(reset = false,advanced?:Snapshot['advanced'],added?:number|null) {
+function send(reset = false,advanced?:Snapshot['advanced'],added?:number|null,periodic=false) {
   outstanding++
-  self.postMessage({ world, speed, reset, advanced, added } satisfies Snapshot)
+  self.postMessage(encode({ world, speed, reset, advanced, added },periodic))
 }
 
 function advance() {
@@ -30,7 +32,33 @@ function advance() {
   step(world, n)
   // At 50× we simulate 200 ticks/s. Never queue the next periodic world
   // copy while the observer is still processing a previous one.
-  if (!outstanding) send()
+  if (!outstanding) send(false,undefined,undefined,true)
+}
+
+// Batch progress is tiny and never participates in delta/ack sequencing.
+let run:{start:number;total:number;people:number;alive:number}|null=null
+let batch:ReturnType<typeof setTimeout>|undefined
+function progress():Progress{
+  const alive=world.residents.filter(p=>p.health).length
+  const births=world.residents.length-run!.people
+  return {type:'progress',ticks:world.tick-run!.start,total:run!.total,alive,births,deaths:run!.alive+births-alive}
+}
+function finishYears(){
+  clearTimeout(batch)
+  const advancedYears=progress()
+  run=null
+  outstanding++
+  self.postMessage(encode({world,speed:0,reset:false,advancedYears}))
+}
+function fastForward(){
+  if(!run)return
+  const start=performance.now(),end=run.start+run.total
+  do {
+    step(world,Math.min(96,end-world.tick))
+    if(world.tick===end){finishYears();return}
+  }while(performance.now()-start<90)
+  self.postMessage(progress())
+  batch=setTimeout(fastForward,0)
 }
 
 self.onmessage = ({ data }: MessageEvent<Command>) => {
@@ -38,6 +66,11 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
     outstanding = Math.max(0, outstanding - 1)
     return
   }
+  if(data.type==='stopYears'){
+    if(run)finishYears()
+    return
+  }
+  if(run)return
   // Control commands always reply, even with an unacknowledged snapshot.
   clearInterval(timer)
   remainder = 0
@@ -68,6 +101,15 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
       break
     case 'play':
       speed = data.speed
+      break
+    case 'years':
+      speed=0
+      if(Number.isInteger(data.years)&&data.years>=1&&data.years<=300){
+        run={start:world.tick,total:data.years*TICKS_PER_YEAR,people:world.residents.length,
+          alive:world.residents.filter(p=>p.health).length}
+        batch=setTimeout(fastForward,0)
+        return
+      }
       break
     case 'advance':
       speed = 0

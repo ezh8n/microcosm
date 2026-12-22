@@ -1,0 +1,50 @@
+import { expect,test,type Page } from '@playwright/test'
+import { createWorld,step } from '../src/engine/index.ts'
+import { TICKS_PER_YEAR as YEAR } from '../src/engine/types.ts'
+
+const tick=async(p:Page)=>Number(await p.locator('#time').getAttribute('data-tick'))
+test.beforeEach(async({page})=>{
+  page.on('pageerror',err=>{throw err})
+  await page.goto('/')
+  await expect(page.locator('#app')).toHaveClass(/loaded/)
+  await page.locator('#pause').click()
+  await expect(page.locator('#app')).toHaveClass(/paused/)
+  await page.locator('[data-tab=world]').click()
+  await page.locator('#run-years').click()
+})
+
+test('한 해를 진행하면 같은 틱의 주민 수와 일치하고 곧바로 연감을 연다',async({page})=>{
+  const start=await tick(page)
+  await page.locator('#year-span').fill('301')
+  await page.locator('#years-start').click()
+  await expect(page.locator('#years-track')).toBeHidden()
+  await page.locator('[data-span="1"]').click()
+  await page.locator('#years-start').click()
+  await expect(page.locator('#years-open')).toBeVisible({timeout:35000})
+  expect(await tick(page)).toBe(start+YEAR)
+  const w=createWorld('해솔섬')
+  step(w,start+YEAR)
+  await expect(page.locator('#population')).toHaveText(w.residents.filter(p=>p.health).length+'명')
+  await expect(page.locator('.years-counts')).toContainText('출생'+(w.residents.length-30)+'명')
+  await page.locator('#years-open').click()
+  await expect(page.locator('#book')).toContainText('2년')
+  await page.locator('#dismiss').click()
+  await page.locator('#step').click()
+  await expect.poll(()=>tick(page)).toBe(start+YEAR+1)
+})
+
+test('300년 진행 도중 멈춘 시점에서 일시정지하고 한 틱씩 진행한다',async({page})=>{
+  const start=await tick(page)
+  await page.locator('[data-span="300"]').click()
+  await page.locator('#years-start').click()
+  await expect(page.locator('#years-status')).toContainText('진행 중')
+  await page.locator('#years-stop').click()
+  await expect(page.locator('#years-status')).toContainText('중단')
+  const end=await tick(page)
+  expect(end).toBeGreaterThan(start)
+  expect(end).toBeLessThan(start+300*YEAR)
+  await page.locator('#dismiss').click()
+  await expect(page.locator('#app')).toHaveClass(/paused/)
+  await page.locator('#step').click()
+  await expect.poll(()=>tick(page)).toBe(end+1)
+})

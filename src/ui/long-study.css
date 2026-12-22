@@ -1,0 +1,35 @@
+.long-study .long-key,.long-study .long-range,.long-study .long-bar{display:flex;align-items:center;gap:6px}
+.long-study .long-key{white-space:nowrap}
+.long-study .long-range{justify-content:space-between;min-height:34px}
+.long-study .long-range span{font-weight:700;color:#315e46;min-width:66px}
+.long-study .long-range input{min-width:0;flex:1;cursor:pointer;accent-color:#356449}
+.long-study .long-range input:focus-visible{outline:3px solid #aa5715;outline-offset:2px}
+.long-study #long-graph{cursor:crosshair;font-size:14px;fill:#765838}
+.long-study .long-bar{display:grid;grid-template-columns:minmax(53px,1fr) 3fr auto;min-height:32px}
+.long-study .long-bar strong{font-size:13px;min-width:80px;text-align:right}
+.long-study .long-track{background:#e6d3a9;position:relative;height:11px;border-radius:2px}
+.long-study .long-track span{display:block;position:absolute;top:0;height:100%;border-radius:2px}
+.long-study .long-track:before{content:'';position:absolute;left:50%;top:-4px;height:19px;border-right:1px solid #735c3f}
+.long-study .long-case{padding:12px 14px;background:#eff1db;color:#314c34;border:1px solid #c4cbaa;border-radius:7px}
+.long-study .long-case p,.modal-body .long-study .long-case p{margin-bottom:0}
+.long-study .long-case table{background:#fff7e6}
+.long-study .gov-scale{margin:0 82px 6px 20%;font-weight:400}
+.long-study .gov-scale b:first-child{color:#97461c}
+.long-study .gov-scale b:last-child{color:#356241}
+@media(max-width:530px){
+  .long-study .long-key{gap:3px}
+  .long-study .long-key svg{width:14px}
+  .long-study .long-case{padding:9px}
+  .long-study .long-bar,.long-study .long-bar strong,.long-study .gov-scale{font-size:12px}
+  .long-study .long-bar strong{min-width:68px}
+  .long-study .gov-scale{margin:0 69px 4px 60px}
+  .long-study #long-graph{font-size:16px}
+}
+@media(max-width:355px){
+  main:has(.long-study) h1,dialog:has(.long-study) h2{font-size:17px}
+  .long-study .gov-tabs button{font-size:10px}
+  .long-study .long-key svg{display:none}
+  .long-study .gov-picker select{max-width:64%;font-size:11px}
+}
+.long-study summary{cursor:pointer;color:#2b5943;font-weight:bold;padding:8px 10px;border:1px solid #c4c59f;background:#eff1db;border-radius:6px}
+.long-study summary:focus-visible{outline:3px solid #aa5715;outline-offset:2px}

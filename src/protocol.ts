@@ -14,9 +14,20 @@ export type Command =
   | { type: 'restore'; world: World }
   | { type: 'play'; speed: Speed | 0 }
   | { type: 'step' }
+  | { type: 'years'; years:number }
+  | { type: 'stopYears' }
   | { type: 'advance'; until: 'birth' | 'family' | 'year' | 'winter' | 'trade' | 'disaster' | 'encounter' | 'bond' | 'group' | 'vote' | 'dialogue' | 'innovation' }
 
+export interface Progress {
+  type:'progress'
+  ticks:number
+  total:number
+  alive:number
+  births:number
+  deaths:number
+}
 export interface Snapshot {
+  advancedYears?:Progress
   world: World
   speed: Speed | 0
   reset: boolean

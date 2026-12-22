@@ -1,8 +1,12 @@
 import './style.css'
+import { startYears,updateYears } from './ui/years.ts'
+import { unpackSnapshot, type WireSnapshot } from './snapshots.ts'
+import { openChronicle } from './ui/chronicle.ts'
+import { openLongReport } from './ui/long-study.ts'
 import Simulation from './simulation.worker.ts?worker&inline'
 import { calendar } from './engine/clock.ts'
 import type { Point, World } from './engine/types.ts'
-import { speeds, tickDuration, type Command, type Snapshot, type Speed } from './protocol.ts'
+import { speeds, tickDuration, type Command, type Progress, type Snapshot, type Speed } from './protocol.ts'
 import { writeSave, readSave, type Save } from './storage.ts'
 import { WorldMap } from './map/index.ts'
 import { Minimap } from './ui/minimap.ts'
@@ -56,6 +60,7 @@ let languageFocus:number|null=null
 const layers=new Set<Layer>()
 type Advance = Extract<Command,{type:'advance'}>['until']
 let advancing: Advance | undefined
+let runningYears=false
 let historyFilter: HistoryFilter = 'all'
 let speed: Speed | 0 = 1
 let preferred: Speed = 1
@@ -171,9 +176,10 @@ function updateControls() {
   }
 }
 
-worker.onmessage = ({ data }: MessageEvent<Snapshot>) => {
+worker.onmessage = ({ data }: MessageEvent<WireSnapshot|Progress>) => {
+  if('type' in data){updateYears(data,false);return}
   try {
-    receive(data)
+    receive(unpackSnapshot(data,world))
   } finally {
     command({type:'received'})
   }
@@ -235,6 +241,12 @@ function receive(data: Snapshot) {
   byId('population').textContent = world.residents.filter(r => r.health).length+'명'
   byId('houses').textContent = world.houses.length+'채'
   updateAlert(world)
+  if(data.advancedYears){
+    runningYears=false
+    byId('app').inert=false
+    updateYears(data.advancedYears,true)
+    if(!dialog.open)notify('장기 진행을 멈췄습니다. 현재 시점에서 일시정지했습니다.')
+  }
   if (data.added!==undefined){
     byId('app').inert=false
     if (data.added!==null) {
@@ -321,6 +333,7 @@ function receive(data: Snapshot) {
   redraw(data.reset)
 }
 worker.onerror = () => {
+  if(runningYears){runningYears=false;dialog.close()}
   advancing = undefined
   byId('app').inert = false
   notify('시뮬레이션을 실행할 수 없습니다. 페이지를 새로고침해 주세요.',true)
@@ -339,6 +352,7 @@ function modal(title: string, html: string) {
   byId('dismiss').onclick = () => dialog.close()
 }
 dialog.addEventListener('close', () => {
+  if(runningYears)command({type:'stopYears'})
   if (!dialog.open) dialog.replaceChildren()
   if (resume) command({type:'play',speed:resume})
   resume = 0
@@ -515,6 +529,15 @@ function inspectBond(id:number) {
 }
 
 const controls: Record<string, () => void> = {
+  'run-years':()=>startYears(modal,years=>{
+    resume=0
+    runningYears=true
+    byId('app').inert=true
+    command({type:'years',years})
+  },()=>command({type:'stopYears'})),
+  'years-open':()=>openChronicle(world,modal,dialog,linkPlace),
+  'open-chronicle':()=>openChronicle(world,modal,dialog,linkPlace),
+  'long-report':()=>openLongReport(modal,dialog),
   'language-report':()=>openLanguageReport(modal,dialog),
   'language-overlay':()=>{languageLayer=!languageLayer;redraw()},
   'politics-report':()=>openPoliticsReport(modal,dialog),
@@ -755,7 +778,7 @@ document.addEventListener('change',event=>{
 
 const keys: Record<string,string> = { ' ':'pause','.':'step','+':'plus','=':'plus','-':'minus','h':'reset' }
 document.addEventListener('keydown', event => {
-  if (!world || advancing || dialog.open || event.ctrlKey || event.altKey || event.metaKey) return
+  if (!world || advancing || runningYears || dialog.open || event.ctrlKey || event.altKey || event.metaKey) return
   if(!byId('cancel-pick').hidden) {
     if(event.key==='Escape') cancelPick()
     return

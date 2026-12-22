@@ -1,3 +1,4 @@
+import { unpackSnapshot, type WireSnapshot } from '../src/snapshots.ts'
 import { expect, test, vi } from 'vitest'
 import type { Command, Snapshot } from '../src/protocol.ts'
 import { createWorld, step } from '../src/engine/index.ts'
@@ -6,7 +7,7 @@ import { isDeepStrictEqual } from 'node:util'
 test('a slow observer skips redundant copies, never simulation ticks or control responses',async()=>{
   const frames:Snapshot[]=[]
   const port={
-    postMessage:(s:Snapshot)=>frames.push(structuredClone(s)),
+    postMessage:(s:WireSnapshot)=>frames.push(unpackSnapshot(structuredClone(s),frames.at(-1)?.world)),
     onmessage:undefined as undefined | ((msg:{data:Command})=>void),
   }
   vi.useFakeTimers({toFake:['setInterval','clearInterval','performance']})
