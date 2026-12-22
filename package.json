@@ -1,6 +1,6 @@
 {
   "name": "microcosm",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",
@@ -20,6 +20,9 @@
     "century": "node scripts/century.ts",
     "governance": "node scripts/governance.ts",
     "governance:report": "node scripts/governance-report.mjs",
+    "language": "node scripts/language.ts",
+    "language:century": "node scripts/language-century.ts",
+    "language:report": "node scripts/language-report.mjs",
     "water:audit": "node scripts/water-audit.ts",
     "field:report": "node scripts/field-report.mjs"
   },
