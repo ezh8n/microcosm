@@ -1,6 +1,16 @@
 # 개발 현황
 
-2026-12-22 기준 0.6.0이다. M0~M6을 구현했다. [언어와 전승 실험](docs/M6_EXPERIMENTS.md), [100년 관찰](docs/EXPERIMENTS.md#m6-100년-관찰)과 [생활 기술](docs/PRACTICES.md)을 추가했다. [집단과 정치](docs/POLITICS.md), [제도별 생존 비교](docs/M5_EXPERIMENTS.md)와 [수원·탈수 분석](docs/WATER_AUDIT.md)을 먼저 볼 수 있다. [생태계 비교](docs/M4_5_EXPERIMENTS.md)와 [세 섬의 100년 관찰](docs/CENTURY.md)을 기록했다. [1,000명 겨울 경제 분석](docs/M4_EXPERIMENTS.md)과 [세대별 인구 실험](docs/EXPERIMENTS.md)을 확인할 수 있다. 다음 단계는 [M7 장기 시뮬레이션](ROADMAP.md)이다.
+2026-12-22 기준 0.7.0이다. M0~M7을 구현했다. [세대 교체와 300년 생존](docs/M7_EXPERIMENTS.md), [연감과 검색](docs/CHRONICLE.md), [성능 측정](docs/PERFORMANCE.md)을 추가했다. [언어와 전승 실험](docs/M6_EXPERIMENTS.md), [100년 관찰](docs/EXPERIMENTS.md#m6-100년-관찰)과 [생활 기술](docs/PRACTICES.md)을 추가했다. [집단과 정치](docs/POLITICS.md), [제도별 생존 비교](docs/M5_EXPERIMENTS.md)와 [수원·탈수 분석](docs/WATER_AUDIT.md)을 먼저 볼 수 있다. [생태계 비교](docs/M4_5_EXPERIMENTS.md)와 [세 섬의 100년 관찰](docs/CENTURY.md)을 기록했다. [1,000명 겨울 경제 분석](docs/M4_EXPERIMENTS.md)과 [세대별 인구 실험](docs/EXPERIMENTS.md)을 확인할 수 있다. 다음 단계는 [M8 정식 출시](ROADMAP.md)다.
+
+## M7 검증과 남은 문제
+
+- Windows x64와 Node.js 24.24.0에서 `pnpm build`, `pnpm test` 32개 파일 248건, `pnpm test:e2e --trace off --workers=2` Chrome 53건이 통과했다. 단일 HTML과 웹, 독립 보고서를 원자료와 대조했다. M5·M6·M7 보고서와 성능 자료의 검산도 통과했다.
+- [공개 사이트](https://ezh8n.github.io/microcosm/)에 `c28d339`를 [배포](https://github.com/ezh8n/microcosm/actions/runs/51083681296)했다. 데스크톱 1440×900, 모바일 크기 390×844의 Chrome에서 공개 HTML과 JS가 검증한 파일과 일치했다. 연도별 그래프와 조건 전환, 사망자와 규칙 비교, 해솔섬 1년 진행과 연대기 조회를 확인했다. 실제 모바일 기기에서의 동작은 검증하지 않았다.
+- Chrome 단일 HTML에서 여울을 300년 진행했다. 1틱부터 총 1,728,000틱을 더하는 데 약 29초가 걸렸다. 11명 출생과 41명 사망을 기록했고 인구는 0명이었다. IndexedDB에 저장하고 다시 열어 한 틱 진행한 뒤 1년 연말의 인구 20명을 확인했다. 별도로 Node에서 연감이 300개인 저장본을 재개해 301년까지 원본과 대조했다.
+- `pnpm experiment --years 1`에서 해솔섬 36명, 바람골 37명, 여울 20명으로 M6의 첫해와 같고 자원 수지 경고는 없었다. M7에서 기존 세 섬의 M6 100년 기록과 모든 연말 인구가 일치했다.
+- [300년 자료](docs/M7_RESULTS.json)에서 20개 섬 모두 멸종했다. 독립 시드는 다섯 개다. 100년 대조와 같은 인물의 단기 실험은 세 시드다. 수원과 재난을 함께 바꾸면 주민의 행동과 출생도 바뀔 수 있다. 대조 규칙은 기본값에 반영하지 않았다.
+- 연감은 주요 12종의 첫 사례와 통계, 최근 마감 400년과 현재 해를 보관한다. 모든 사건을 보존하지 않는다. IndexedDB의 v9 저장본과 호환되며 이전 저장본의 미기록 연감은 소급하지 않는다.
+- 1,000명이 유지된 첫날은 초당 81틱이었다. 한 해 뒤 341~363명이 생존한 구간의 정기 전송량 추정치는 63.7% 감소했다. 첫날 1,000명 조건에서 전송 지연의 95백분위수는 오히려 증가했다. 단일 기기에서 Node.js로 측정했으며 브라우저 렌더링 시간은 포함하지 않는다. JS 묶음은 약 1,175 kB로 Vite의 권고 500 kB를 넘는다. gzip으로 약 302 kB다.
 
 ## M6 검증과 남은 문제
 
