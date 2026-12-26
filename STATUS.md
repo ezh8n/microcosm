@@ -1,6 +1,13 @@
 # 개발 현황
 
-2026-12-22 기준 0.7.0이다. M0~M7을 구현했다. [세대 교체와 300년 생존](docs/M7_EXPERIMENTS.md), [연감과 검색](docs/CHRONICLE.md), [성능 측정](docs/PERFORMANCE.md)을 추가했다. [언어와 전승 실험](docs/M6_EXPERIMENTS.md), [100년 관찰](docs/EXPERIMENTS.md#m6-100년-관찰)과 [생활 기술](docs/PRACTICES.md)을 추가했다. [집단과 정치](docs/POLITICS.md), [제도별 생존 비교](docs/M5_EXPERIMENTS.md)와 [수원·탈수 분석](docs/WATER_AUDIT.md)을 먼저 볼 수 있다. [생태계 비교](docs/M4_5_EXPERIMENTS.md)와 [세 섬의 100년 관찰](docs/CENTURY.md)을 기록했다. [1,000명 겨울 경제 분석](docs/M4_EXPERIMENTS.md)과 [세대별 인구 실험](docs/EXPERIMENTS.md)을 확인할 수 있다. 다음 단계는 [M8 정식 출시](ROADMAP.md)다.
+2026-12-27 기준 0.7.5다. M0~M7.5를 구현했다. 새 세계에서는 가족 돌봄과 동거, 긴급 음수, 우물과 빗물 정수, 위험 몸짓을 사용한다. [장기 실험 27건](docs/M75_EXPERIMENTS.md)과 [후손의 만남과 신뢰](docs/M75_HAESOL.md)를 확인할 수 있다. [세대 교체와 300년 생존](docs/M7_EXPERIMENTS.md), [연감과 검색](docs/CHRONICLE.md), [성능 측정](docs/PERFORMANCE.md)을 추가했다. [언어와 전승 실험](docs/M6_EXPERIMENTS.md), [100년 관찰](docs/EXPERIMENTS.md#m6-100년-관찰)과 [생활 기술](docs/PRACTICES.md)을 추가했다. [집단과 정치](docs/POLITICS.md), [제도별 생존 비교](docs/M5_EXPERIMENTS.md)와 [수원·탈수 분석](docs/WATER_AUDIT.md)을 먼저 볼 수 있다. [생태계 비교](docs/M4_5_EXPERIMENTS.md)와 [세 섬의 100년 관찰](docs/CENTURY.md)을 기록했다. [1,000명 겨울 경제 분석](docs/M4_EXPERIMENTS.md)과 [세대별 인구 실험](docs/EXPERIMENTS.md)을 확인할 수 있다. 다음 단계는 [M8 정식 출시](ROADMAP.md)다.
+
+## M7.5 검증과 남은 문제
+
+- [공개 사이트](https://ezh8n.github.io/microcosm/)에 `78e8401`을 [배포](https://github.com/ezh8n/microcosm/actions/runs/51966523490)했다. Chrome 1440×900과 390×844에서 우물 선택과 지도 이동, 여섯 섬의 비교, 가온섬 1,000년 그래프와 규칙 비교를 확인했다. 공개 HTML·CSS·JS가 로컬 빌드와 일치했다. 검사 중 외부 사이트 요청과 페이지 오류는 없었다.
+- Windows x64, Node.js 24.24.0에서 `pnpm build`, `pnpm test` 35개 파일 270건, Chrome `pnpm test:e2e --trace off --workers=2` 58건이 통과했다. v9의 선택 확장 필드에 대한 저장·복원, 기존 실험 결과, 지도와 실제 우물·정착 기록, 개별 설정과 보고서 수치를 확인했다. 웹 패키지는 1,119,084바이트, 단일 HTML은 2,639,299바이트다. Vite의 JS 크기 경고가 남아 있다. 1,220 kB, gzip 약 314 kB다.
+- M7과 M7.5에서 가온섬은 각각 25.09년, 98.81년에 멸종했다. 두 조건을 빈 섬까지 1,000년씩 두 차례 실행해 시간·메모리 성능 지표를 제외한 결과가 같았다. 다른 다섯 섬은 멸종한 연말 뒤의 인구를 0으로 채웠다. 100년 존속은 0/6에서 4/6으로 늘었으나 300년 존속은 모두 0/6이다. 해솔섬의 18세 미만 사망 11건 중 탈수가 8건이고, 성년 후손 네 명은 동반자를 맺지 못했다.
+- 지하수층 고갈과 강에서 우물로의 오염 전파는 없다. 신호는 네 가지 몸짓과 한 개의 확인 대기 기록으로 제한된다. 시야 밖 가족을 찾는 장거리 수색은 없다. 새 규칙 중 어느 하나가 모든 섬의 존속에 유리하다는 결론을 내릴 수 없다. 브라우저의 한 번 진행 상한은 종전처럼 300년이다. 실제 모바일 기기와 Chrome 이외의 브라우저에서 검증하지 않았다.
 
 ## M7 검증과 남은 문제
 

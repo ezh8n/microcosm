@@ -1,5 +1,9 @@
 # Microcosm 기여 지침
 
+- 기본 브라우저 세계는 M7.5다. 과거 조건을 재현하는 `createWorld(seed, 30)`과 다섯 규칙을 적용하는 `createWorld(seed, 30, {continuity:{}})`을 구분한다. 설정이 없는 v9에는 새 규칙을 추가하지 않는다.
+- 정착 규칙이 바뀌면 `pnpm continuity .continuity-runs 4`, `pnpm continuity:audit`, `pnpm continuity:report` 순으로 재측정한다. 기존 자료 검증은 두 번째와 세 번째 명령에 각각 `--check`를 붙인다. 해솔섬의 동반자 심사 단계, 원자료, 본문 해석과 UI를 함께 검토한다.
+- 우물 취수량은 주민 재고에 더한다. 끓인 양을 집수량에 다시 더하지 않는다. 멸종 이후 인구 0으로 채운 기간과 환경을 실제 진행한 기간, 100년 상한 비교와 마지막 주민의 사망 시점을 구분한다.
+
 - M7의 300년 비교는 `pnpm long .long-runs 4`로 실행한다. `pnpm long:controls .long-runs 3`을 이어 실행하고 `pnpm long:report`로 문서를 만든다. 자료만 대조할 때는 `pnpm long:report --check`를 사용한다. 원인 해석은 기준 코호트와 실제 경로가 일치하는지 확인한 뒤 갱신한다.
 - 초기 주민과 후손, 출생 수와 100인년당 출생, 섬의 존속과 다음 세대의 형성을 구분한다. 연말 인구와 마지막 사망 틱, 처음부터 다른 규칙과 같은 주민을 추적한 분기를 구분한다. 멸종을 이유로 시드를 버리지 않는다.
 - Worker 정기 전송을 바꾸면 같은 틱의 다른 저장본, 응답 지연, 재난의 시작과 복구, 연감 보관 경계를 검사한다. `pnpm performance`로 재측정하며 `pnpm performance --check`로 기존 표를 대조한다. 장기 진행은 중단, 빈 세계, 저장과 연대기 검색까지 Chrome에서 확인한다.
