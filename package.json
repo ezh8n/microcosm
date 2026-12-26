@@ -1,6 +1,6 @@
 {
   "name": "microcosm",
-  "version": "0.7.0",
+  "version": "0.7.5",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",
@@ -20,6 +20,9 @@
     "century": "node scripts/century.ts",
     "governance": "node scripts/governance.ts",
     "governance:report": "node scripts/governance-report.mjs",
+    "continuity": "node scripts/continuity.ts",
+    "continuity:report": "node scripts/continuity-report.mjs",
+    "continuity:audit": "node scripts/settlement-audit.ts",
     "long": "node scripts/long.ts",
     "long:controls": "node scripts/long-controls.ts",
     "long:report": "node scripts/long-report.mjs",

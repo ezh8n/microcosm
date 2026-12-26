@@ -1,0 +1,444 @@
+{
+  "seed": "해솔섬",
+  "mode": "full",
+  "founders": 30,
+  "annual": [
+    30,
+    37,
+    37,
+    37,
+    37,
+    35,
+    35,
+    40,
+    39,
+    39,
+    38,
+    38,
+    37,
+    33,
+    34,
+    32,
+    25,
+    25,
+    21,
+    20,
+    20,
+    20,
+    19,
+    16,
+    16,
+    16,
+    15,
+    15,
+    9,
+    4,
+    4,
+    3,
+    3,
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0
+  ],
+  "extinctTick": 337178,
+  "cohort": [
+    {
+      "id": 31,
+      "name": "새봄",
+      "parents": [
+        6,
+        13
+      ],
+      "born": 1470,
+      "age": 3,
+      "died": 23513,
+      "cause": "thirst",
+      "partners": [],
+      "children": []
+    },
+    {
+      "id": 32,
+      "name": "별빛",
+      "parents": [
+        5,
+        15
+      ],
+      "born": 1757,
+      "age": 15,
+      "died": 92103,
+      "cause": "hunger",
+      "partners": [],
+      "children": []
+    },
+    {
+      "id": 33,
+      "name": "단비",
+      "parents": [
+        1,
+        28
+      ],
+      "born": 1801,
+      "age": 9,
+      "died": 54857,
+      "cause": "thirst",
+      "partners": [],
+      "children": []
+    },
+    {
+      "id": 34,
+      "name": "봄이",
+      "parents": [
+        12,
+        27
+      ],
+      "born": 2604,
+      "age": 3,
+      "died": 25062,
+      "cause": "thirst",
+      "partners": [],
+      "children": []
+    },
+    {
+      "id": 35,
+      "name": "온유",
+      "parents": [
+        3,
+        20
+      ],
+      "born": 2883,
+      "age": 42,
+      "died": 249763,
+      "cause": "thirst",
+      "partners": [],
+      "children": []
+    },
+    {
+      "id": 36,
+      "name": "한결",
+      "parents": [
+        14,
+        26
+      ],
+      "born": 3422,
+      "age": 28,
+      "died": 166972,
+      "cause": "disaster",
+      "partners": [],
+      "children": []
+    },
+    {
+      "id": 37,
+      "name": "해온",
+      "parents": [
+        11,
+        19
+      ],
+      "born": 3563,
+      "age": 15,
+      "died": 92113,
+      "cause": "disaster",
+      "partners": [],
+      "children": []
+    },
+    {
+      "id": 38,
+      "name": "도담",
+      "parents": [
+        1,
+        28
+      ],
+      "born": 36433,
+      "age": 1,
+      "died": 43183,
+      "cause": "thirst",
+      "partners": [],
+      "children": []
+    },
+    {
+      "id": 39,
+      "name": "시우",
+      "parents": [
+        6,
+        13
+      ],
+      "born": 37038,
+      "age": 52,
+      "died": 337178,
+      "cause": "thirst",
+      "partners": [],
+      "children": []
+    },
+    {
+      "id": 40,
+      "name": "나래",
+      "parents": [
+        12,
+        27
+      ],
+      "born": 38628,
+      "age": 20,
+      "died": 157622,
+      "cause": "thirst",
+      "partners": [],
+      "children": []
+    },
+    {
+      "id": 41,
+      "name": "나린",
+      "parents": [
+        14,
+        26
+      ],
+      "born": 38942,
+      "age": 4,
+      "died": 64541,
+      "cause": "thirst",
+      "partners": [],
+      "children": []
+    },
+    {
+      "id": 42,
+      "name": "은하",
+      "parents": [
+        11,
+        19
+      ],
+      "born": 39491,
+      "age": 8,
+      "died": 88595,
+      "cause": "thirst",
+      "partners": [],
+      "children": []
+    },
+    {
+      "id": 43,
+      "name": "해든",
+      "parents": [
+        16,
+        29
+      ],
+      "born": 42376,
+      "age": 17,
+      "died": 145405,
+      "cause": "thirst",
+      "partners": [],
+      "children": []
+    },
+    {
+      "id": 44,
+      "name": "서율",
+      "parents": [
+        6,
+        13
+      ],
+      "born": 71862,
+      "age": 2,
+      "died": 88724,
+      "cause": "thirst",
+      "partners": [],
+      "children": []
+    },
+    {
+      "id": 45,
+      "name": "여름",
+      "parents": [
+        25,
+        28
+      ],
+      "born": 75361,
+      "age": 14,
+      "died": 160031,
+      "cause": "hunger",
+      "partners": [],
+      "children": []
+    }
+  ],
+  "householdChecks": 0,
+  "pools": {
+    "founder": {
+      "adultPairTicks": 1791441,
+      "withinAgeGap": 0,
+      "unrelated": 0,
+      "withinBirthAges": 0,
+      "underChildLimit": 0
+    },
+    "descendant": {
+      "adultPairTicks": 241111,
+      "withinAgeGap": 241111,
+      "unrelated": 241111,
+      "withinBirthAges": 241111,
+      "underChildLimit": 241111
+    }
+  },
+  "pairs": [
+    {
+      "ids": [
+        35,
+        36
+      ],
+      "ticks": 59870,
+      "days": 624,
+      "unpairedTicks": 59870,
+      "closest": 0,
+      "closestAt": 111876,
+      "nearDays": 0,
+      "nearTicks": 55,
+      "mutualTrustTicks": 0,
+      "turns": [
+        {
+          "tick": 111852,
+          "actor": 36,
+          "distance": 2,
+          "trust": [
+            0,
+            0
+          ]
+        },
+        {
+          "tick": 111875,
+          "actor": 35,
+          "distance": 1,
+          "trust": [
+            0,
+            0
+          ]
+        },
+        {
+          "tick": 111876,
+          "actor": 36,
+          "distance": 0,
+          "trust": [
+            0,
+            0
+          ]
+        },
+        {
+          "tick": 140939,
+          "actor": 35,
+          "distance": 1,
+          "trust": [
+            2,
+            2
+          ]
+        },
+        {
+          "tick": 140940,
+          "actor": 36,
+          "distance": 2,
+          "trust": [
+            2,
+            2
+          ]
+        },
+        {
+          "tick": 146556,
+          "actor": 36,
+          "distance": 2,
+          "trust": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "ids": [
+        35,
+        39
+      ],
+      "ticks": 109045,
+      "days": 1136,
+      "unpairedTicks": 109045,
+      "closest": 24,
+      "closestAt": 222850,
+      "nearDays": 0,
+      "nearTicks": 0,
+      "mutualTrustTicks": 0,
+      "turns": []
+    },
+    {
+      "ids": [
+        36,
+        39
+      ],
+      "ticks": 26254,
+      "days": 274,
+      "unpairedTicks": 26254,
+      "closest": 44,
+      "closestAt": 146198,
+      "nearDays": 0,
+      "nearTicks": 0,
+      "mutualTrustTicks": 0,
+      "turns": []
+    },
+    {
+      "ids": [
+        35,
+        40
+      ],
+      "ticks": 15314,
+      "days": 159,
+      "unpairedTicks": 15314,
+      "closest": 13,
+      "closestAt": 156010,
+      "nearDays": 0,
+      "nearTicks": 0,
+      "mutualTrustTicks": 0,
+      "turns": []
+    },
+    {
+      "ids": [
+        36,
+        40
+      ],
+      "ticks": 15314,
+      "days": 159,
+      "unpairedTicks": 15314,
+      "closest": 17,
+      "closestAt": 146357,
+      "nearDays": 0,
+      "nearTicks": 0,
+      "mutualTrustTicks": 0,
+      "turns": []
+    },
+    {
+      "ids": [
+        39,
+        40
+      ],
+      "ticks": 15314,
+      "days": 159,
+      "unpairedTicks": 15314,
+      "closest": 1,
+      "closestAt": 156145,
+      "nearDays": 0,
+      "nearTicks": 8,
+      "mutualTrustTicks": 0,
+      "turns": []
+    }
+  ]
+}
