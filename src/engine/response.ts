@@ -2,6 +2,7 @@ import { Resource, SIZE, Terrain, TICKS_PER_DAY, TICKS_PER_YEAR, type House, typ
 import { nameObservation, say, clarity } from './language.ts'
 import { hazardLabels, type Danger, type Reaction, type RiskMemory } from './ecology.ts'
 import { BEDS, VISION, distance, point, tile, walkable } from './rules.ts'
+import { riskClarity,confirmSignal } from './continuity.ts'
 import { createLog } from './history.ts'
 import { record } from './life.ts'
 import { experience, bondTo } from './social.ts'
@@ -30,6 +31,7 @@ function remember(p:Resident,memory:RiskMemory) {
 // The source point is the cell actually seen by this resident, not the unseen
 // centre of an incident. Repeat sightings refresh the local fix without spam.
 export function rememberRisk(w:World,p:Resident,kind:Danger,where:Point,severity:number,incident?:number) {
+  if(w.continuity)confirmSignal(w,p,incident)
   nameObservation(w,p,'danger')
   const s=p.safety
   const m:RiskMemory={kind,tick:w.tick,x:where.x,y:where.y,event:0,from:null,severity:limit(Math.round(severity)),incident}
@@ -103,7 +105,8 @@ export function responseStep(w:World,index:SpatialIndex) {
     if(!lesson&&m.incident)probes.get(w)?.onRiskSignal?.(q,'warn',m.incident)
     const event=stamp(w,p,'warn',m,reason,result,q)
     if(team)w.civic.escorts++
-    const severity=Math.round(m.severity*.8*clarity(w,p,q,'danger'))
+    const spoken=clarity(w,p,q,'danger')
+    const severity=Math.round(m.severity*.8*(w.continuity&&!lesson?riskClarity(w,p,q,m,spoken):spoken))
     if(!lesson)say(w,p,q,'danger','warning',m.tick)
     remember(q,{...m,event,from:p.id,severity})
     if (!lesson) q.safety.fear=Math.max(q.safety.fear,severity)

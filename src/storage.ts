@@ -1,3 +1,4 @@
+import { validContinuity } from './engine/continuity.ts'
 import { MAX_ACTIVE, MAX_RESIDENTS, SIZE, TICKS_PER_YEAR, Resource, Terrain, type Flow, type LifeKind, type Point, type Resident,
   type SocialState, type Stock, type World } from './engine/types.ts'
 import { CAPACITY, ITEMS, RESOURCE_MAX, tile as tileAt } from './engine/rules.ts'
@@ -672,6 +673,7 @@ export function decode(value: unknown): Save {
   if (!validNature(save.world)) throw new Error('저장된 자연환경을 읽을 수 없습니다.')
   if (!validCivic(save.world)) throw new Error('저장된 집단과 공동 재고를 읽을 수 없습니다.')
   if (!validCulture(save.world)) throw new Error('저장된 언어와 문화 기록을 읽을 수 없습니다.')
+  if (!validContinuity(save.world)) throw new Error('정착 기록과 우물·위험 신호를 읽을 수 없습니다.')
   if (!validChronicle(save.world)) throw new Error('저장된 연대기와 연도별 기록을 읽을 수 없습니다.')
   return save
 }

@@ -8,6 +8,9 @@ import { provisionStep } from './provisions.ts'
 import { decide, buildable } from './decide.ts'
 import { environmentalDraw, random } from './random.ts'
 import { closeYear } from './chronicle.ts'
+import { mark } from './continuity.ts'
+import { familyCare,familyAction } from './kinship.ts'
+import { waterDay,waterAction } from './waterworks.ts'
 import { createLog } from './history.ts'
 import { compete, observe, socialStep } from './social.ts'
 import { indexFor, type SpatialIndex } from './spatial.ts'
@@ -219,10 +222,12 @@ function arrive(w: World, p: Resident, index: SpatialIndex) {
 function act(w: World, p: Resident, index: SpatialIndex) {
   if (p.action === 'dead') return
   const responding=(w.env.next>1 || w.fauna.animals.length>0) && respond(w,p,index)
-  // Opt-in counterfactual used only by headless experiments. Consume a real
+  // In continuity mode or a headless counterfactual, consume a real
   // unit before the survival check on an otherwise occupied tick.
   if ((responding || w.tick<p.until) && p.thirst>=95 && p.inventory.water && !p.safety.fatal &&
-      probes.get(w)?.emergencyDrink) {
+      (w.continuity?.options.emergency||probes.get(w)?.emergencyDrink)) {
+    if(w.continuity?.options.emergency)mark(w,'emergency',p,null,
+      (responding?'위험 대응':'다른 행동')+' 중 갈증이 95 이상입니다.','휴대한 물 한 개를 마시고 갈증을 50 낮췄습니다.')
     probes.get(w)?.onWater?.(p,'drink',-1)
     p.inventory.water--
     p.thirst-=50
@@ -233,7 +238,7 @@ function act(w: World, p: Resident, index: SpatialIndex) {
     if (p.inventory.water && p.thirst>=50) probes.get(w)?.onWaterDelay?.(p,'response')
     return
   }
-  const carried = p.age<12 && p.life.parents.length && tend(w,p,index)
+  const carried = p.age<12 && p.life.parents.length && (familyCare(w,p,index)||tend(w,p,index))
   if (p.age<2 && p.life.parents.length) {
     cancelPlan(p,index)
     if (p.inventory.water && p.thirst>=50 || p.inventory.food && p.hunger>=52) {
@@ -263,6 +268,7 @@ function act(w: World, p: Resident, index: SpatialIndex) {
   if (p.plan && ((p.thirst > 80 && p.inventory.water) || (p.hunger > 80 && p.inventory.food))) cancelPlan(p,index)
   p.until = w.tick + 1
   if (!p.plan) {
+    if(w.continuity && (waterAction(w,p,index)||familyAction(w,p,index)))return
     const choice = decide(w, p, index)
     p.reason = choice.reason
     p.mind.influence = choice.influence ?? null
@@ -308,6 +314,7 @@ export function step(w: World, ticks = 1): void {
     if ((w.tick + 32) % TICKS_PER_YEAR === 0) closeYear(w)
     if ((w.tick + 32) % TICKS_PER_DAY === 0) midnight(w)
     if(w.nature.disasters || w.env.next>1) disasterStep(w)
+    if(w.continuity && (w.tick+32)%TICKS_PER_DAY===0)waterDay(w)
     if (w.tick % 24 === 0 && w.depleted.length) regrow(w)
     if(w.fauna.animals.length) animalStep(w,index)
     if(w.env.next>1 || w.fauna.animals.length) responseStep(w,index)

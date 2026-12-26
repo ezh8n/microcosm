@@ -8,6 +8,7 @@ import { populateAnimals } from './animals.ts'
 import { createEnvironment, createRelief, createSafety, settings, type NatureOptions } from './ecology.ts'
 import { createEconomy,createAccount } from './wealth.ts'
 import { founderLife } from './life.ts'
+import { createContinuity,type ContinuityOptions } from './continuity.ts'
 import { createLog } from './history.ts'
 import { createMind, createSocial } from './mind.ts'
 import type { Options } from './types.ts'
@@ -120,7 +121,7 @@ function spawn(w: World, count: number) {
   }
 }
 
-export function createWorld(seed: string, population = 30, options: Partial<Options & NatureOptions & CivicOptions & CultureOptions> = {}): World {
+export function createWorld(seed: string, population = 30, options: Partial<Options & NatureOptions & CivicOptions & CultureOptions> & {continuity?:Partial<ContinuityOptions>} = {}): World {
   if (!Number.isInteger(population) || population < 1 || population > 1000) {
     throw new RangeError('초기 주민 수는 1~1000명이어야 합니다.')
   }
@@ -133,6 +134,7 @@ export function createWorld(seed: string, population = 30, options: Partial<Opti
     residents: [], houses: [], depleted: [], events: [], weather: '맑음', temperature: 17,
     totals: { gathered: emptyStock(), regrown: emptyStock(), consumed: emptyStock(), steps: 0 },
   }
+  if(options.continuity)w.continuity=createContinuity(options.continuity)
   landscape(w)
   camp(w)
   populateResources(w)

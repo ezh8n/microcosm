@@ -97,7 +97,7 @@ export function sample(world: World, initial?: { map: Stock; inventory: Stock })
     map[item] = byType[resources[item]]
     if (!initial) continue
     if (map[item] !== initial.map[item] + regrown[item] - gathered[item] - world.env.losses[item] - world.fauna.eaten[item]) fail(`${item} 지도 수지 불일치`)
-    if (inventory[item] !== initial.inventory[item] + gathered[item] - consumed[item] - (item==='food'||item==='water'?world.civic.lost[item]:0) - (item==='food'?world.env.pantryLost:0)) fail(`${item} 소지품 수지 불일치`)
+    if (inventory[item] !== initial.inventory[item] + gathered[item] + (item==='water'?world.continuity?.works.drawn??0:0) - consumed[item] - (item==='food'||item==='water'?world.civic.lost[item]:0) - (item==='food'?world.env.pantryLost:0)) fail(`${item} 소지품 수지 불일치`)
   }
   return { map, inventory, alive, richest, dehydratedAtDeath }
 }
