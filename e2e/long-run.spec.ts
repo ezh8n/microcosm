@@ -22,7 +22,7 @@ test('한 해를 진행하면 같은 틱의 주민 수와 일치하고 곧바로
   await page.locator('#years-start').click()
   await expect(page.locator('#years-open')).toBeVisible({timeout:35000})
   expect(await tick(page)).toBe(start+YEAR)
-  const w=createWorld('해솔섬')
+  const w=createWorld('해솔섬',30,{continuity:{}})
   step(w,start+YEAR)
   await expect(page.locator('#population')).toHaveText(w.residents.filter(p=>p.health).length+'명')
   await expect(page.locator('.years-counts')).toContainText('출생'+(w.residents.length-30)+'명')

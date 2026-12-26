@@ -338,6 +338,26 @@ export class WorldMap {
       }
       damagedHouse(p,house,x,y)
     }
+    if(detail && world.continuity)for(const a of world.continuity.works.wells){
+      const h=world.houses[a.house-1]
+      if(h.x<minX||h.x>maxX||h.y<minY||h.y>maxY||(h.integrity??100)<=25)continue
+      const x=px(h.x)+16,y=px(h.y)+1
+      // Stone lip, winch and a separate amber tank for untreated rain.
+      p.box(x+1,y+10,19,3,'#59462c77')
+      p.box(x,y,14,11,'#4c3b38')
+      p.box(x+1,y+1,12,8,'#ac9981')
+      p.box(x+1,y+5,12,1,'#726259')
+      p.box(x+7,y+6,1,3,'#726259')
+      p.box(x-1,y-1,16,5,'#ede2bd')
+      p.box(x+1,y,12,3,'#4a423a')
+      if(a.clean)p.box(x+1,y,Math.ceil(a.clean*1.5),2,'#46c1d8')
+      for(const dx of [0,12])p.box(x+dx,y-8,2,9,'#78452d')
+      p.box(x-1,y-9,16,2,'#593524')
+      p.box(x+6,y-7,1,6,'#eec060')
+      p.box(x+14,y+3,6,8,'#5f412e')
+      p.box(x+15,y+4,4,6,'#aa6e34')
+      if(a.raw)p.box(x+15,y+4,4,2,'#88c2b6')
+    }
     // Keep the map legible and avoid rapid light pulses at very high speeds.
     if (detail && (!this.tickMs || this.tickMs >= 25)) {
       const hour = (world.tick / TICKS_PER_DAY * 24 + 8) % 24

@@ -1,3 +1,4 @@
+import { settlementSummary,updateSettlement } from './continuity.ts'
 import { waterHistory } from './water-history.ts'
 import { calendar } from '../engine/clock.ts'
 import type { Action, Item, Resident, World, WorldEvent } from '../engine/types.ts'
@@ -115,6 +116,7 @@ export function showWorld(w: World) {
   const box = byId('body')
   if (!byId('ticks')) box.innerHTML = `<section class="stats">
     <h2>${sprite('island',34)}${safe(w.seed)}</h2>
+    ${settlementSummary()}
     <button id="long-report">${icon('ChartNoAxesCombined',16)}300년 실험 · 세대와 생존</button>
     <button id="run-years">${icon('FastForward',16)}장기 진행 · 최대 300년</button>
     <div class="stat"><span>생존 주민</span><b id="alive"></b></div>
@@ -139,10 +141,11 @@ export function showWorld(w: World) {
     <table><thead><tr><th>자원</th><th>채집</th><th>소비</th><th>재생</th></tr></thead>
     <tbody>${items.map(key=>`<tr><td>${sprite(key,16)}${labels[key]}</td>
       <td id="g-${key}"></td><td id="c-${key}"></td><td id="r-${key}"></td></tr>`).join('')}</tbody></table>
-    <small>섬이 만들어진 이후 누적 수량</small>
+    <small>채집은 지도 자원만 셉니다. 우물에서 길어 온 물은 정착 기록에 따로 표시합니다.</small>
     <div class="stat"><span>경과 틱</span><b id="ticks"></b></div>
     <button id="new" class="primary">${icon('Plus')}새 세계 만들기</button>
   </section>`
+  updateSettlement(w)
   byId('alive').textContent = alive.length+' / '+w.residents.length+'명'
   byId('births').textContent = w.residents.length - w.founders + '명'
   byId('deaths').textContent = w.residents.length - alive.length + '명'

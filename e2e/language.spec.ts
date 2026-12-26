@@ -26,7 +26,7 @@ test.beforeEach(async({page})=>{
 })
 
 test('대화에서 개인 어휘, 변화한 말과 그 조상, 사건 위치까지 추적한다',async({page})=>{
-  const w=createWorld('해솔섬')
+  const w=createWorld('해솔섬',30,{continuity:{}})
   step(w,await tick(page))
   await language(page)
   const speech=await seek(page,w,'dialogue')
@@ -67,7 +67,7 @@ test('기술 습득과 방언별 생존 화자 수를 좁은 화면에서도 확
   await page.locator('#variation').uncheck()
   await page.locator('#generate .primary').click()
   await expect(page.locator('#population')).toHaveText('29명')
-  const w=createWorld('해솔섬',29,{variation:false})
+  const w=createWorld('해솔섬',29,{variation:false,continuity:{}})
   await page.locator('#pause').click()
   await expect(page.locator('#app')).toHaveClass(/paused/)
   step(w,await tick(page))

@@ -10,7 +10,7 @@ test.beforeEach(async ({page})=>{
 })
 
 test('관찰 모드는 자율 재해까지만 진행하고 피해 기록과 지도를 연결한다',async({page})=>{
-  const w=createWorld('해솔섬')
+  const w=createWorld('해솔섬',30,{continuity:{}})
   const {event}=advanceUntil(w,'disaster')
   const incident=w.env.incidents.find(d=>d.id===w.events.find(e=>e.id===event)?.incident)!
   expect(incident).toBeDefined()

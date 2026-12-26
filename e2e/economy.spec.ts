@@ -14,7 +14,7 @@ test.beforeEach(async ({page})=>{
 test('교환이 성사되면 장부에서 제안자와 상대, 위치 및 기록을 따라간다',async ({page})=>{
   await page.locator('#pause').click()
   await expect(page.locator('#app')).toHaveClass(/paused/)
-  const w = createWorld('해솔섬')
+  const w = createWorld('해솔섬',30,{continuity:{}})
   step(w,await tick(page))
   const {event} = advanceUntil(w,'trade')
   const entry = w.economy.ledger.find(f=>f.event===event && f.kind==='trade')!
@@ -42,7 +42,7 @@ test('교환이 성사되면 장부에서 제안자와 상대, 위치 및 기록
 })
 
 test('겨울 첫날의 식량, 지니계수, 시장, 개인 숙련도와 장부를 저장 후 다시 확인한다',async ({page})=>{
-  const w = createWorld('해솔섬',100)
+  const w = createWorld('해솔섬',100,{continuity:{}})
   await page.locator('#create').click()
   await page.locator('#count').fill('100')
   await page.locator('#generate .primary').click()

@@ -21,7 +21,7 @@ test.beforeEach(async({page})=>{
 })
 
 test('집단 깃발과 주민을 오가며 지도자와 분배 규칙 표결의 근거를 확인한다',async({page})=>{
-  const w=createWorld('해솔섬')
+  const w=createWorld('해솔섬',30,{continuity:{}})
   step(w,await tick(page))
   await politics(page)
   await expect(page.locator('#group-layer')).toHaveAttribute('aria-pressed','true')
@@ -64,7 +64,7 @@ test('집단 깃발과 주민을 오가며 지도자와 분배 규칙 표결의 
 })
 
 test('공동 창고의 실제 입출고량과 근거를 추적한다',async({page})=>{
-  const w=createWorld('해솔섬')
+  const w=createWorld('해솔섬',30,{continuity:{}})
   step(w,await tick(page))
   await politics(page)
   for(let n=0;n<8&&!w.civic.ledger.length;n++){

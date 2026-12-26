@@ -39,7 +39,7 @@ test('자율 실행, 일시정지, 단일 단계, 배속과 달력', async ({pag
 
 test('실제 지도에서 주민 선택, 추적과 드래그 해제, 확대와 전체 지도 이동', async ({page}) => {
   await app(page)
-  const w = createWorld('해솔섬')
+  const w = createWorld('해솔섬',30,{continuity:{}})
   step(w, await pause(page))
   const selected = await page.locator('#name').innerText()
   const scale = Math.max(1440/750,900/460)

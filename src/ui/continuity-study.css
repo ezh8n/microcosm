@@ -1,0 +1,25 @@
+.continuity-study .continuity-range{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:36px}
+.continuity-study .continuity-range span{font-weight:700;color:#315e46;min-width:70px}
+.continuity-study .continuity-range input{min-width:0;flex:1;cursor:pointer;accent-color:#356449}
+.continuity-study .continuity-range input:focus-visible{outline:3px solid #aa5715;outline-offset:2px}
+.continuity-study #continuity-graph{cursor:crosshair;font-size:14px;fill:#765838}
+.continuity-study .continuity-bar{display:grid;align-items:center;gap:8px;min-height:34px;grid-template-columns:60px 1fr 85px}
+.continuity-study .continuity-bar>div{background:#e5d2a7;height:11px;border-radius:2px;position:relative}
+.continuity-study .continuity-bar>div span{display:block;height:100%;position:absolute;border-radius:2px}
+.continuity-study .continuity-bar>div:after{content:'';position:absolute;top:-4px;left:50%;height:19px;border-right:1px solid #725335}
+.continuity-study .continuity-bar strong{text-align:right}
+.continuity-study .continuity-scale{display:flex;justify-content:space-between;margin:0 93px 3px 68px;font-size:12px;color:#97471d}
+.continuity-study .continuity-scale span+span{color:#226346}
+@media(max-width:530px){
+  .continuity-study #continuity-graph{font-size:16px}
+  .continuity-study .continuity-bar{grid-template-columns:44px 1fr 68px;gap:6px;font-size:12px}
+  .continuity-study .continuity-scale{font-size:11px;margin:0 74px 2px 50px}
+  .continuity-study .gov-top select{max-width:60%}
+}
+@media(max-width:360px){
+  main:has(.continuity-study) h1,dialog:has(.continuity-study) h2{font-size:16px}
+  .continuity-study .gov-top strong{font-size:13px}
+  .continuity-study .gov-top select{font-size:11px}
+  .continuity-study .gov-cards strong{font-size:12px}
+  .continuity-study .gov-cards>div{font-size:10px}
+}

@@ -12,7 +12,7 @@ test.beforeEach(async ({page}) => {
 })
 
 test('다음 출생에서 부모와 자녀의 가계도, 물려받은 성격과 생애를 살펴본다', async ({page}) => {
-  const w = createWorld('해솔섬')
+  const w = createWorld('해솔섬',30,{continuity:{}})
   const result = advanceUntil(w,'birth')
   expect(result.child).not.toBeNull()
   const child = w.residents[result.child!-1]

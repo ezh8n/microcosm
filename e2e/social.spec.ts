@@ -14,7 +14,7 @@ test('성격, 기분, 방향별 신뢰와 개인 기억은 같은 시드의 엔�
   await expect.poll(()=>tick(page)).toBeGreaterThan(200)
   await page.locator('#pause').click()
   await expect(page.locator('#app')).toHaveClass(/paused/)
-  const w = createWorld('해솔섬')
+  const w = createWorld('해솔섬',30,{continuity:{}})
   step(w,await tick(page))
   const p = w.residents.find(p=>p.mind.bonds.length && p.mind.memories.some(m=>m.other))!
   expect(p).toBeTruthy()

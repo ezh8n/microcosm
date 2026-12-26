@@ -2,6 +2,8 @@ import './style.css'
 import { startYears,updateYears } from './ui/years.ts'
 import { unpackSnapshot, type WireSnapshot } from './snapshots.ts'
 import { openChronicle } from './ui/chronicle.ts'
+import { settlementSettings,bindSettlement,settlementOptions,openSettlement } from './ui/continuity.ts'
+import { openContinuityReport } from './ui/continuity-study.ts'
 import { openLongReport } from './ui/long-study.ts'
 import Simulation from './simulation.worker.ts?worker&inline'
 import { calendar } from './engine/clock.ts'
@@ -338,7 +340,7 @@ worker.onerror = () => {
   byId('app').inert = false
   notify('시뮬레이션을 실행할 수 없습니다. 페이지를 새로고침해 주세요.',true)
 }
-command({ type:'create', seed:'해솔섬', population:30 })
+command({ type:'create', seed:'해솔섬', population:30, options:{continuity:{}} })
 
 function modal(title: string, html: string) {
   cancelPick()
@@ -378,6 +380,7 @@ function newWorld() {
       <label><input type="checkbox" id="stockpile" checked>${sprite('house',17)}집에 열매 비축</label>
       <label><input type="checkbox" id="barter" checked>${icon('ArrowRightLeft',17)}이웃과 물물교환</label>
     </fieldset>
+    ${settlementSettings()}
     ${natureSettings()}
     ${civicSettings()}
     ${languageSettings()}
@@ -386,6 +389,7 @@ function newWorld() {
     <p>현재 세계의 저장하지 않은 진행 상황은 사라집니다.</p>
     <button class="primary">세계 생성</button>
   </form>`)
+  bindSettlement()
   const input = byId<HTMLInputElement>('new-seed')
   const wildlife=byId<HTMLInputElement>('wildlife')
   const language=byId<HTMLInputElement>('language')
@@ -399,6 +403,7 @@ function newWorld() {
     input.value = '해솔섬'
     byId<HTMLInputElement>('count').value = '100'
     byId<HTMLInputElement>('share').checked = true
+    bindSettlement()
     byId<HTMLInputElement>('aid').checked = true
     byId<HTMLInputElement>('stockpile').checked = true
     byId<HTMLInputElement>('barter').checked = true
@@ -411,7 +416,7 @@ function newWorld() {
     resume = 0
     preferred = 1
     command({type:'create',seed,population:byId<HTMLInputElement>('count').valueAsNumber,
-      options:{...natureOptions(),...civicOptions(),...languageOptions(),information:byId<HTMLInputElement>('share').checked,aid:byId<HTMLInputElement>('aid').checked,
+      options:{continuity:settlementOptions(),...natureOptions(),...civicOptions(),...languageOptions(),information:byId<HTMLInputElement>('share').checked,aid:byId<HTMLInputElement>('aid').checked,
         stockpile:byId<HTMLInputElement>('stockpile').checked,barter:byId<HTMLInputElement>('barter').checked}})
     dialog.close()
   }
@@ -537,6 +542,8 @@ const controls: Record<string, () => void> = {
   },()=>command({type:'stopYears'})),
   'years-open':()=>openChronicle(world,modal,dialog,linkPlace),
   'open-chronicle':()=>openChronicle(world,modal,dialog,linkPlace),
+  'settle-open':()=>openSettlement(world,modal,linkPlace),
+  'continuity-report':()=>openContinuityReport(modal,dialog),
   'long-report':()=>openLongReport(modal,dialog),
   'language-report':()=>openLanguageReport(modal,dialog),
   'language-overlay':()=>{languageLayer=!languageLayer;redraw()},
@@ -580,6 +587,9 @@ const controls: Record<string, () => void> = {
   help:()=>modal('관찰 안내',`
     <h3>주민을 따라가 보세요</h3>
     <p>지도에서 주민을 고르면 선택 이유와 소지품을 볼 수 있습니다. 별을 누르면 주민 목록 맨 위에 표시됩니다. 추적 중 지도를 끌면 추적을 멈춥니다.</p>
+    <h3>우물과 돌봄</h3>
+    <p>세계 탭에서 정착 기록을 열면 우물별 식수와 빗물, 아이에게 물자를 준 이웃과 위험을 알린 몸짓을 볼 수 있습니다. 우물이나 사건을 고르면 지도 위치와 관련 주민을 찾아갈 수 있습니다.</p>
+    <p>새 세계에서는 생존과 정착의 다섯 규칙을 각각 바꿀 수 있습니다. 이전 세계를 불러오면 저장 당시의 조건이 유지됩니다.</p>
     <h3>비축과 물물교환</h3>
     <p>경제 탭에서 겨울 첫날로 건너뛰면 섬에 남은 열매와 주민 간 재산 격차를 볼 수 있습니다. 다음 교환을 누르면 최대 1년 동안 거래를 기다렸다가 장부를 엽니다.</p>
     <p>장부에서 거래를 누르면 두 주민이 무엇을 주고받았는지, 왜 거절했는지 알 수 있습니다. 개인 화면에서는 채집 숙련도와 집에 비축한 열매를 확인하세요.</p>

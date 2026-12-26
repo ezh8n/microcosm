@@ -17,7 +17,7 @@ test.beforeEach(async({page})=>{
 test('곰을 목록과 지도에서 고르고 카메라 추적과 영역 표시를 전환한다',async({page})=>{
   await page.locator('#pause').click()
   await expect(page.locator('#app')).toHaveClass(/paused/)
-  const w=createWorld('해솔섬')
+  const w=createWorld('해솔섬',30,{continuity:{}})
   step(w,await tick(page))
   const a=w.fauna.animals[0]
   await animals(page)

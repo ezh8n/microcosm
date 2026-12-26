@@ -8,7 +8,7 @@ export const speeds = [1, 2, 5, 10, 50] as const
 export type Speed = (typeof speeds)[number]
 export type Command =
   | { type: 'received' }
-  | { type: 'create'; seed: string; population: number; options?: Pick<Options, 'information' | 'aid' | 'stockpile' | 'barter'> & Partial<NatureOptions & CivicOptions & CultureOptions> }
+  | { type: 'create'; seed: string; population: number; options?: Partial<Pick<Options, 'information' | 'aid' | 'stockpile' | 'barter'> & NatureOptions & CivicOptions & CultureOptions> & {continuity?:Partial<import('./engine/continuity.ts').ContinuityOptions>} }
   | {type:'animal'; species:Species; x:number; y:number}
   | {type:'disaster'; kind:Hazard; x:number; y:number}
   | { type: 'restore'; world: World }

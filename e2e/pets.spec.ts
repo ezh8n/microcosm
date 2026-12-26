@@ -15,7 +15,7 @@ test.beforeEach(async({page})=>{
 test('반려 관계가 형성되면 개와 보호자의 신뢰와 생애 기록을 양쪽에서 확인한다',async({page})=>{
   await page.locator('#pause').click()
   await expect(page.locator('#app')).toHaveClass(/paused/)
-  const w=createWorld('해솔섬')
+  const w=createWorld('해솔섬',30,{continuity:{}})
   step(w,Number(await page.locator('#time').getAttribute('data-tick')))
   await animals(page)
   await page.locator('[data-until="bond"]').click()

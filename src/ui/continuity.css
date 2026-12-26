@@ -1,0 +1,24 @@
+#settle-settings div{padding:12px 0 10px 12px}
+#settle-settings label:has(:disabled){opacity:.6}
+#settle-settings small{line-height:1.6}
+#settle-open{margin:2px 0 4px;padding:10px 13px;height:auto;justify-content:flex-start;gap:12px;text-align:left;background:#f1e6c1;border:1px solid #caac6a}
+#settle-open:hover{background:#eadaa7}
+#settle-open span{flex:1}
+#settle-open small{margin:4px 0 0;font-size:12px}
+#continuity-report{margin:6px 0 0;background:#446f55;border:1px solid #345640;color:#fffcec;font-size:14px}
+#continuity-report:hover{background:#355c46}
+#settle{word-break:keep-all;overflow-wrap:anywhere}
+#settle nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px}
+#settle nav button{border:1px solid #c9ac71;height:36px}
+#settle nav [aria-pressed=true]{color:#fff9e7;background:#446f55;border-color:#345640}
+.settle-stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #dfc285;border-radius:6px;background:#f4ebcd;padding:12px 4px;gap:13px 3px;margin-bottom:14px}
+.settle-stats div{display:grid;text-align:center;font-size:12px;gap:3px}
+.settle-stats b{font-size:17px;color:#315a3f}
+#settle .settle-item{height:auto;width:100%;padding:11px 2px;white-space:normal;text-align:left;font-size:14px;line-height:1.65;justify-content:space-between;border-bottom:1px dashed #c5ab70;border-radius:0;gap:5px}
+#settle .settle-item span svg{vertical-align:middle}
+#settle small{display:block;font-weight:400}
+#settle select{width:100%;background:#fff9e7;color:inherit;font:inherit;padding:7px;border:1px solid #ab9561;border-radius:4px}
+#settle summary{cursor:pointer;font-weight:bold;color:#315a3f}
+#settle .row{flex-wrap:wrap;margin-bottom:14px}
+#settle .row button{border:1px solid #cab680}
+#settle-back{margin:12px auto 0}
